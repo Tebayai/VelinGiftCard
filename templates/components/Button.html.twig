@@ -1,0 +1,9 @@
+{#
+    `attributes.defaults()` fusionne la classe calculée avec celle passée par
+    l'appelant (w-full, flex-1, flex-[2]…), sans l'écraser.
+#}
+<{{ this.tag }}
+    {% if this.tag == 'a' %}href="{{ href }}"{% else %}type="{{ type }}"{% endif %}
+    {% if disabled %}aria-disabled="true"{% endif %}
+    {{ attributes.defaults({ class: this.classes }) }}
+>{% block content %}{{ label }}{% endblock %}</{{ this.tag }}>

@@ -20,19 +20,19 @@
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body class="min-h-dvh bg-beige-50 font-corps text-base text-encre antialiased">
+    <body class="flex min-h-dvh flex-col bg-beige-50 font-corps text-base text-encre antialiased">
         {# Évitement : première cible au clavier, visible seulement au focus. #}
         <a href="#contenu"
            class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-champ focus:bg-bordeaux focus:px-4 focus:text-beige-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">
             Aller au contenu
         </a>
 
-        {% block header %}{% endblock %}
+        {% block header %}<twig:Header :links="navLinks|default([])" :homeUrl="path('app_home')" />{% endblock %}
 
-        <main id="contenu" tabindex="-1">
+        <main id="contenu" tabindex="-1" class="flex-1">
             {% block body %}{% endblock %}
         </main>
 
-        {% block footer %}{% endblock %}
+        {% block footer %}<twig:Footer />{% endblock %}
     </body>
 </html>

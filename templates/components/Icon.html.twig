@@ -1,0 +1,20 @@
+{#
+    Tracés 24×24, stroke `currentColor` : la couleur vient de la classe `text-*`
+    du parent. Pas de classe par défaut : l'appelant donne toujours la taille.
+    Un `defaults({class: …})` la dupliquerait, et deux utilitaires de même
+    propriété dans l'attribut class se départagent par l'ordre de la feuille
+    compilée, pas par l'ordre d'écriture.
+#}
+<svg {{ attributes }}
+     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {%- if name.value == 'check' %}
+        <path d="M5 12l5 5 9-10"/>
+    {%- elseif name.value == 'warning' %}
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v6M12 16.5v.5"/>
+    {%- elseif name.value == 'spinner' %}
+        <circle cx="12" cy="12" r="9" stroke-opacity=".3"/>
+        <path d="M21 12a9 9 0 0 0-9-9"/>
+    {%- endif %}
+</svg>

@@ -28,7 +28,9 @@ Priorité : un rendu visuel très soigné. Le back reste simple.
 - **Polices** : `font-titre` (Cormorant Garamond, graisse 500 minimum, 24 px minimum) et `font-corps` (Jost). Corps de texte 16 px minimum.
 - **Animations** : lentes (300 à 700 ms), `ease-velin`, sans rebond. Toujours prévoir `motion-reduce:animate-none` : rien ne doit rester invisible quand l'animation est coupée.
 - **Accessibilité AA** : label visible sur chaque champ, focus visible (`focus-visible:ring-2 ring-bordeaux`), erreurs en texte et icône (pas seulement la couleur), cibles tactiles de 44 px minimum, `aria-current="step"` sur l'étape active, stepper dans un `<ol>`.
-- Référence visuelle : `guide_de_style_velin.html` (charte vivante). Toute nouvelle variante de composant s'y ajoute.
+- **Référence visuelle** : la page `/_styleguide` est le catalogue de référence des composants ;
+  toute nouvelle variante s'y ajoute. `Guide_de_style_velin.html` reste figé : c'est la charte de
+  marque (couleurs, typographie, formes, principes), elle ne décrit plus l'inventaire des composants.
 
 ## Modèle de données : entité `GiftCard`
 | Champ | Type | Remarque |
@@ -58,7 +60,14 @@ Priorité : un rendu visuel très soigné. Le back reste simple.
 ## Conventions
 - Interface et contenu en **français**. Code, noms de classes et commits en **anglais**.
 - Un contrôleur fin, la logique dans des services (`MessageGenerator`, `CardMailer`, `CardPdfRenderer`).
-- Composants Twig réutilisables dans `templates/components/` : `Button`, `TextField`, `Stepper`, `GiftCard`, `ThemeCard`, `AmountPicker`, etc. (liste validée à l'étape 3).
+- Composants Twig dans `templates/components/`, classe PHP typée dans `src/Twig/Components/`.
+  Posés à l'étape 1 : `Button`, `TextField`, `Textarea`, `RadioPills`, `Alert`, `Loader`, `Icon`, `Header`, `Footer`.
+  À venir : `Stepper` (étape 3), `GiftCard` et `ThemeCard` (étape 4).
+- Les variantes d'un composant sont des enums PHP dans `src/Enum/` (`ButtonVariant`, `AlertVariant`, `IconName`).
+  Un `mount()` accepte la forme courte (`variant="primary"`) ; une valeur inconnue lève une erreur.
+- Les classes Tailwind restent dans `src/Twig/Components/` ou dans les gabarits, jamais dans `src/Enum/`.
+- Catalogue vivant des composants : `/_styleguide` (<http://127.0.0.1:8000/_styleguide> en local).
+  Route conditionnée à `env('APP_ENV') !== 'prod'` : visible en dev et en test, 404 en production.
 - La clé de l'API d'IA vit dans `.env.local`, jamais dans le dépôt. Prévoir un message de repli si l'API échoue.
 - Le texte généré par l'IA est du contenu non fiable : toujours échappé dans Twig.
 - Le code d'une carte ne doit jamais être déductible de l'id.
@@ -81,4 +90,6 @@ mailpit                                            # boîte locale, http://local
 2. Charte graphique et guide de style : validés
 3. Configuration Tailwind : validée
 4. Installation du projet Symfony et de Tailwind : faite
-5. À venir : wireframes, puis réalisation
+5. Wireframes : validés (`wireframes_velin.html`)
+6. Étape 1 du plan, fondations UI : faite (gabarit de base, 9 composants, styleguide interne)
+7. À venir : étape 2, entité `GiftCard` et migration

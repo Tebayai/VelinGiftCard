@@ -1,0 +1,24 @@
+<div {{ attributes }}>
+    <label for="{{ this.fieldId }}" class="block text-sm font-medium">
+        {{- label }}{% if not required %} <span class="font-normal text-chaud">(facultatif)</span>{% endif -%}
+    </label>
+
+    {#- Aucun blanc entre la balise ouvrante et la valeur : il ferait partie du contenu. -#}
+    <textarea id="{{ this.fieldId }}" name="{{ name }}" rows="{{ rows }}"
+        {%- if placeholder %} placeholder="{{ placeholder }}"{% endif %}
+        {%- if maxlength %} maxlength="{{ maxlength }}"{% endif %}
+        {%- if this.hasError %} aria-invalid="true"{% endif %}
+        {%- if this.describedBy %} aria-describedby="{{ this.describedBy }}"{% endif %}
+        class="{{ this.inputClasses }}">{{ value }}</textarea>
+
+    {% if help %}
+        <p id="{{ this.helpId }}" class="mt-2 text-sm text-chaud">{{ help }}</p>
+    {% endif %}
+
+    {% if this.hasError %}
+        <p id="{{ this.errorId }}" class="mt-2 flex items-start gap-2 text-sm text-erreur">
+            <twig:Icon name="warning" class="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{{ error }}</span>
+        </p>
+    {% endif %}
+</div>

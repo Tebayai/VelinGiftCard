@@ -1,0 +1,255 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Styleguide · Vélin{% endblock %}
+
+{% set sections = [
+    { id: 'boutons',   label: 'Boutons' },
+    { id: 'champs',    label: 'Champs' },
+    { id: 'pastilles', label: 'Pastilles radio' },
+    { id: 'alertes',   label: 'Alertes' },
+    { id: 'attente',   label: 'Attente' },
+    { id: 'structure', label: 'Structure' },
+] %}
+
+{% block body %}
+<div class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
+
+    <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Étape 1 · Fondations UI</p>
+    <h1 class="mt-4 font-titre text-5xl font-semibold leading-none text-bordeaux sm:text-6xl">Styleguide</h1>
+    <p class="mt-4 max-w-prose leading-relaxed text-chaud">
+        Catalogue des composants Twig, avec leurs états. Page de travail : elle renvoie une
+        erreur 404 hors du mode développement. La référence visuelle reste
+        <code class="text-encre">Guide_de_style_velin.html</code>.
+    </p>
+
+    <nav aria-label="Sections du styleguide" class="mt-8">
+        <ul class="flex flex-wrap gap-2 text-sm">
+            {% for section in sections %}
+                <li>
+                    <a href="#{{ section.id }}"
+                       class="inline-flex min-h-[44px] items-center rounded-champ border border-bordure px-3 transition-colors duration-300 ease-velin hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">
+                        {{ section.label }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+
+    {# ---------------------------------------------------------------- Boutons #}
+    <section id="boutons" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-boutons">
+        <h2 id="h-boutons" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Boutons</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            Hauteur de 48 px, au-dessus de la cible tactile de 44 px. Un seul bouton principal par écran.
+        </p>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Variantes</h3>
+        <div class="mt-4 flex flex-wrap items-center gap-4">
+            <twig:Button variant="primary">Créer une carte</twig:Button>
+            <twig:Button variant="secondary">Télécharger le PDF</twig:Button>
+            <twig:Button variant="link">Régénérer le message</twig:Button>
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Désactivé</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            Annoncé par <code class="text-encre">aria-disabled</code> et non par l'attribut
+            <code class="text-encre">disabled</code> : le bouton reste atteignable au clavier.
+            Il reste donc cliquable, le blocage réel se fait côté serveur.
+        </p>
+        <div class="mt-4 flex flex-wrap items-center gap-4">
+            <twig:Button variant="primary" :disabled="true">Envoyer la carte</twig:Button>
+            <twig:Button variant="secondary" :disabled="true">Retour</twig:Button>
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Rendu en lien</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            Avec <code class="text-encre">href</code>, le composant produit un
+            <code class="text-encre">&lt;a&gt;</code> : une destination se navigue, elle ne se « clique » pas.
+        </p>
+        <div class="mt-4 flex flex-wrap items-center gap-4">
+            <twig:Button variant="secondary" href="#boutons">Voir la carte</twig:Button>
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Largeurs</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            Les classes passées par l'appelant se fusionnent avec celles du composant.
+            Barre d'actions du tunnel : <code class="text-encre">flex-1</code> et <code class="text-encre">flex-[2]</code>.
+        </p>
+        <div class="mt-4 max-w-sm">
+            <twig:Button variant="primary" class="w-full">Pleine largeur</twig:Button>
+            {#
+                `flex-wrap` : à 320 px, « Retour » et « Continuer » ne tiennent pas côte
+                à côte (flex-1 et flex-[2] ne descendent pas sous la largeur du texte).
+                Ils passent alors l'un sous l'autre, en pleine largeur. Même règle à
+                reprendre pour la barre d'actions du tunnel.
+            #}
+            <div class="mt-3 flex flex-wrap gap-3">
+                <twig:Button variant="secondary" class="flex-1">Retour</twig:Button>
+                <twig:Button variant="primary" class="flex-[2]">Continuer</twig:Button>
+            </div>
+        </div>
+    </section>
+
+    {# ----------------------------------------------------------------- Champs #}
+    <section id="champs" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-champs">
+        <h2 id="h-champs" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Champs</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            Libellé toujours visible, jamais remplacé par un texte d'invite. Corps à 16 px, ce qui
+            évite le zoom automatique d'iOS.
+        </p>
+
+        <div class="mt-8 grid max-w-xl gap-6">
+            <twig:TextField name="sg-prenom" label="Prénom du destinataire" value="Camille" />
+
+            <twig:TextField name="sg-email" label="E-mail du destinataire" type="email"
+                            value="camille@exemple.fr" autocomplete="email" />
+
+            <twig:TextField name="sg-signature" label="Votre prénom" value="Julien"
+                            help="Il signera la carte." />
+
+            <twig:TextField name="sg-autre" label="Autre montant (10 à 500 €)" type="number"
+                            placeholder="75" :min="10" :max="500" :required="false" />
+        </div>
+
+        <h3 class="mt-10 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">État d'erreur</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            Bordure doublée, icône et texte : l'erreur reste perceptible sans distinction de couleur.
+            Le message est relié au champ par <code class="text-encre">aria-describedby</code>.
+        </p>
+        <div class="mt-4 grid max-w-xl gap-6">
+            <twig:TextField name="sg-prenom-ko" label="Prénom du destinataire"
+                            error="Indiquez le prénom du destinataire." />
+
+            <twig:TextField name="sg-email-ko" label="E-mail du destinataire" type="email"
+                            value="camille@exemple"
+                            error="Saisissez une adresse complète, par exemple camille@exemple.fr." />
+        </div>
+
+        <h3 class="mt-10 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Zone multiligne</h3>
+        <div class="mt-4 grid max-w-xl gap-6">
+            <twig:Textarea name="sg-detail" label="Un détail à mentionner ?" :required="false"
+                           help="Un souvenir, une anecdote : le message s'en inspirera." />
+
+            <twig:Textarea name="sg-message" label="Message de la carte"
+                           value="Pour toi, Camille, avec toute mon affection."
+                           :maxlength="120"
+                           help="120 caractères maximum. Vous pouvez le modifier." />
+
+            <twig:Textarea name="sg-message-ko" label="Message de la carte"
+                           value="Un message beaucoup trop long qui dépasse la limite autorisée."
+                           error="Le message dépasse 120 caractères." />
+        </div>
+
+        <h3 class="mt-10 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Date et heure</h3>
+        <div class="mt-4 grid max-w-xl gap-6 sm:grid-cols-2">
+            <twig:TextField name="sg-date" label="Date d'envoi" type="date" value="2026-12-24" />
+            <twig:TextField name="sg-heure" label="Heure" type="time" value="08:00" />
+        </div>
+    </section>
+
+    {# -------------------------------------------------------- Pastilles radio #}
+    <section id="pastilles" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-pastilles">
+        <h2 id="h-pastilles" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Pastilles radio</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            De vrais boutons radio masqués par <code class="text-encre">sr-only</code> : les flèches du
+            clavier, l'annonce du groupe et l'envoi du formulaire restent ceux du navigateur.
+        </p>
+
+        <div class="mt-8 grid max-w-xl gap-8">
+            <twig:RadioPills name="sg-ton" legend="Ton du message" value="chaleureux"
+                             :options="{ chaleureux: 'Chaleureux', complice: 'Complice', solennel: 'Solennel' }" />
+
+            <twig:RadioPills name="sg-montant" legend="Montant" value="50" :columns="2" :large="true"
+                             :options="{ 25: '25 €', 50: '50 €', 100: '100 €', 200: '200 €' }" />
+
+            <twig:RadioPills name="sg-envoi" legend="Envoi" value="now"
+                             :options="{ now: 'Maintenant', later: 'Programmer' }" />
+
+            <div>
+                <p class="mb-3 text-sm text-chaud">
+                    Titre de groupe masqué à l'écran (<code class="text-encre">legendHidden</code>) :
+                    toujours présent pour les lecteurs d'écran.
+                </p>
+                <twig:RadioPills name="sg-theme" legend="Thème de la carte" value="classique" :legendHidden="true"
+                                 :options="{ classique: 'Classique', noel: 'Noël', anniversaire: 'Anniversaire' }" />
+            </div>
+        </div>
+    </section>
+
+    {# --------------------------------------------------------------- Alertes #}
+    <section id="alertes" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-alertes">
+        <h2 id="h-alertes" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Alertes</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            <code class="text-encre">role="alert"</code> : le message est annoncé dès son apparition.
+            Un préfixe réservé aux lecteurs d'écran remplace l'information portée par la couleur.
+        </p>
+
+        <div class="mt-8 grid max-w-xl gap-4">
+            <twig:Alert title="2 champs à corriger">
+                <p class="mt-1 text-encre">Le prénom et l'adresse e-mail du destinataire sont à vérifier.</p>
+            </twig:Alert>
+
+            <twig:Alert title="Le message n'a pas pu être rédigé"
+                        message="Le service est momentanément indisponible. Vos choix sont conservés." />
+
+            <twig:Alert variant="success" title="Carte programmée"
+                        message="Elle partira le 24 décembre à 8 h." />
+        </div>
+    </section>
+
+    {# --------------------------------------------------------------- Attente #}
+    <section id="attente" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-attente">
+        <h2 id="h-attente" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Attente</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            <code class="text-encre">role="status"</code> annonce le texte sans interrompre la lecture.
+            Quand le mouvement est réduit, l'anneau cesse de tourner mais le texte reste visible.
+        </p>
+
+        <div class="mt-8 grid gap-4">
+            <twig:Loader label="Rédaction de votre message…" />
+            <twig:Loader label="Envoi de la carte…" />
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Icônes</h3>
+        <div class="mt-4 flex items-center gap-6 text-sm">
+            <span class="flex items-center gap-2"><twig:Icon name="check" class="h-4 w-4 text-succes" /> check</span>
+            <span class="flex items-center gap-2"><twig:Icon name="warning" class="h-4 w-4 text-erreur" /> warning</span>
+            <span class="flex items-center gap-2"><twig:Icon name="spinner" class="h-4 w-4 animate-spin text-or-fonce motion-reduce:animate-none" /> spinner</span>
+        </div>
+    </section>
+
+    {# ------------------------------------------------------------- Structure #}
+    <section id="structure" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-structure">
+        <h2 id="h-structure" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Structure</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            En-tête et pied de page sont posés par <code class="text-encre">base.html.twig</code>.
+            Les liens de navigation sont passés en propriété : les routes du tunnel et de l'aide
+            n'existent pas encore.
+        </p>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">En-tête, sans navigation</h3>
+        <div class="mt-4 overflow-hidden rounded-carte border border-bordure">
+            <twig:Header :homeUrl="path('app_home')" />
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">En-tête, avec navigation</h3>
+        <div class="mt-4 overflow-hidden rounded-carte border border-bordure">
+            <twig:Header :homeUrl="path('app_home')" :links="[
+                { label: 'Créer une carte', url: '#structure', current: true, desktopOnly: true },
+                { label: 'Aide', url: '#structure' }
+            ]" />
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Pied de page</h3>
+        <div class="mt-4 overflow-hidden rounded-carte border border-bordure">
+            <twig:Footer />
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Lien d'évitement</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            Première cible au clavier de chaque page : appuyez sur Tab depuis le haut du document
+            pour le faire apparaître.
+        </p>
+    </section>
+
+</div>
+{% endblock %}

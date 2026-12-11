@@ -1,0 +1,12 @@
+<div role="alert" {{ attributes.defaults({ class: this.classes }) }}>
+    <twig:Icon :name="variant.icon()" class="mt-0.5 h-4 w-4 shrink-0" />
+
+    <div class="text-sm">
+        {# Le préfixe remplace l'information portée par la couleur et l'icône. #}
+        <p class="font-medium"><span class="sr-only">{{ variant.screenReaderPrefix() }}</span>{{ title }}</p>
+
+        {% block content %}
+            {% if message %}<p class="mt-1 text-encre">{{ message }}</p>{% endif %}
+        {% endblock %}
+    </div>
+</div>

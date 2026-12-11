@@ -1,0 +1,15 @@
+<fieldset {{ attributes }}>
+    <legend class="{{ legendHidden ? 'sr-only' : 'text-sm font-medium' }}">{{ legend }}</legend>
+
+    <div class="mt-3 {{ this.layoutClasses }}">
+        {% for optionValue, optionLabel in options %}
+            <label class="cursor-pointer">
+                {# `sr-only` et non `hidden` : l'input reste focusable et annoncé. #}
+                <input type="radio" name="{{ name }}" value="{{ optionValue }}"
+                    {%- if this.isChecked(optionValue) %} checked{% endif %}
+                    class="peer sr-only">
+                <span class="{{ this.pillClasses }}">{{ optionLabel }}</span>
+            </label>
+        {% endfor %}
+    </div>
+</fieldset>

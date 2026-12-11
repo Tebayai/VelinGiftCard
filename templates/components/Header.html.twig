@@ -1,0 +1,23 @@
+<header {{ attributes.defaults({ class: 'flex h-14 items-center justify-between border-b border-bordure/30 px-4 md:h-20 md:px-10' }) }}>
+    <a href="{{ homeUrl }}"
+       class="rounded-champ font-titre text-2xl font-semibold tracking-wide text-bordeaux md:text-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">
+        Vélin<span class="sr-only"> · retour à l'accueil</span>
+    </a>
+
+    {% if links %}
+        <nav aria-label="Principal">
+            <ul class="flex items-center gap-6 text-sm md:gap-8">
+                {% for link in links %}
+                    <li class="{{ link.desktopOnly ?? false ? 'hidden md:block' : '' }}">
+                        <a href="{{ link.url }}"
+                           {% if link.current ?? false %}aria-current="page"{% endif %}
+                           class="rounded-champ underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50
+                                  {{ link.current ?? false ? 'text-bordeaux underline decoration-or' : 'text-chaud underline' }}">
+                            {{ link.label }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+</header>

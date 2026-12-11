@@ -7,7 +7,7 @@ Le parcours tient en quatre étapes : choisir un thème (Classique, Noël, Anniv
 ## Identité
 - Bordeaux foncé, beige et or léger, sans dégradé
 - Titres en Cormorant Garamond, interface en Jost
-- Charte complète : `Guide_de_style_velin.html`
+- Charte de marque : `Guide_de_style_velin.html` — composants : <http://127.0.0.1:8000/_styleguide>
 
 ## Stack installée
 | Brique | Version | Remarque |
@@ -69,16 +69,26 @@ symfony php bin/phpunit
 | `tailwind.config.js` | tokens Vélin (couleurs, polices, rayons, ombres, animations) |
 | `assets/styles/app.css` | directives Tailwind + le seul CSS personnalisé, justifié en commentaire |
 | `templates/base.html.twig` | gabarit : langue, polices, lien d'évitement |
-| `templates/components/` | composants Twig réutilisables |
+| `templates/components/` | gabarits des composants Twig |
+| `src/Twig/Components/` | classes PHP des composants (propriétés typées) |
+| `src/Enum/` | énumérations de variantes (`ButtonVariant`, `AlertVariant`, `IconName`) |
+| `/_styleguide` | catalogue de référence des composants, 404 en production |
 | `config/packages/symfonycasts_tailwind.yaml` | version du binaire Tailwind |
 
-`tailwind.config.js` et `Guide_de_style_velin.html` doivent rester synchronisés :
-la charte est la source de vérité, toute nouvelle variante de composant s'y ajoute.
+`tailwind.config.js` reprend les tokens de `Guide_de_style_velin.html` : la charte reste la
+source de vérité pour les couleurs, la typographie et les formes. Pour les composants, c'est
+`/_styleguide` qui fait référence, parce qu'il est rendu par le code lui-même ; toute nouvelle
+variante s'y ajoute.
 
 ## Documents du projet
 - `CLAUDE.md` : règles de conception et de code
-- `Guide_de_style_velin.html` : guide de style vivant
+- `Guide_de_style_velin.html` : charte de marque (couleurs, typographie, formes)
 
 ## Statut
-Projet installé et Tailwind opérationnel. Prochaine étape : les wireframes,
-puis les composants Twig et le stepper.
+Étape 1 du plan de réalisation terminée : gabarit de base, neuf composants Twig
+(`Button`, `TextField`, `Textarea`, `RadioPills`, `Alert`, `Loader`, `Icon`,
+`Header`, `Footer`) et le styleguide interne.
+
+Prochaine étape : l'entité `GiftCard`, ses enums et sa migration.
+
+Pour voir les composants : `symfony serve -d` puis <http://127.0.0.1:8000/_styleguide>.
