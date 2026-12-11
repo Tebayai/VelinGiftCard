@@ -15,20 +15,18 @@ On construit tôt un parcours complet mais simple (thème, montant, destinataire
 | 2 | Données et CRUD | Stocker une carte avec un code non devinable | Entité `GiftCard`, enums (thème, ton, statut), migration, code unique de 12 caractères, validations, fixtures | 1,5 j |
 | 3 | Tunnel de création | Les 4 étapes jusqu'à l'aperçu | Stepper vertical et horizontal (Stimulus), un formulaire par étape conservé en session, aperçu en direct sur desktop, modification d'une étape déjà validée, scroll automatique sur l'étape active | 4 j |
 | 4 | Carte animée | Le cœur visuel du projet | Composant `GiftCard`, 3 motifs SVG, animation de tracé, `prefers-reduced-motion`, page `/carte/{code}` avec ouverture, 404 | 3 j |
-| 5 | Message par IA | Générer, régénérer et éditer le message | Service `MessageGenerator`, prompt (120 caractères maximum), délais d'attente, message de repli, état de chargement et d'erreur, tests avec un faux client HTTP | 2 j |
-| 6 | E-mail et envoi programmé | Envoyer maintenant ou à une date | `CardMailer`, modèle d'e-mail en tables, 3 PNG par thème, envoi via Messenger, programmation (voir décision ci-dessous), statuts, page de confirmation | 3 j |
-| 7 | PDF | Télécharger une version statique | `CardPdfRenderer` (Dompdf), modèle A5 paysage en CSS simple, route `/carte/{code}/pdf` | 1,5 j |
-| 8 | Accueil et finitions | Compléter le parcours | Page d'accueil, balises meta, favicon, textes d'erreur, page de confirmation finale | 1,5 j |
-| 9 | Accessibilité et responsive | Tenir le niveau AA | Audit clavier, lecteur d'écran (NVDA ou VoiceOver), test à 320 px, vérification du mouvement réduit, Lighthouse, correctifs | 2 j |
-| 10 | Tests et qualité | Un code défendable en entretien | Tests PHPUnit (entité, services, tunnel), PHPStan, PHP CS Fixer | 2 j |
-| 11 | Déploiement | Une démo en ligne | Hébergement, variables d'environnement, migrations, HTTPS, worker Messenger ou cron, e-mail de production | 1,5 j |
-| 12 | Portfolio | Raconter le projet | README final, captures, GIF de démonstration, étude de cas (démarche, choix, difficultés) | 1,5 j |
+| 5 | E-mail et envoi programmé | Envoyer maintenant ou à une date | `CardMailer`, modèle d'e-mail en tables, 3 PNG par thème, envoi via Messenger, programmation (voir décision ci-dessous), statuts, page de confirmation | 3 j |
+| 6 | PDF | Télécharger une version statique | `CardPdfRenderer` (Dompdf), modèle A5 paysage en CSS simple, route `/carte/{code}/pdf` | 1,5 j |
+| 7 | Accueil et finitions | Compléter le parcours | Page d'accueil, balises meta, favicon, textes d'erreur, page de confirmation finale | 1,5 j |
+| 8 | Accessibilité et responsive | Tenir le niveau AA | Audit clavier, lecteur d'écran (NVDA ou VoiceOver), test à 320 px, vérification du mouvement réduit, Lighthouse, correctifs | 2 j |
+| 9 | Tests et qualité | Un code défendable en entretien | Tests PHPUnit (entité, services, tunnel), PHPStan, PHP CS Fixer | 2 j |
+| 10 | Déploiement | Une démo en ligne | Hébergement, variables d'environnement, migrations, HTTPS, worker Messenger ou cron, e-mail de production | 1,5 j |
+| 11 | Portfolio | Raconter le projet | README final, captures, GIF de démonstration, étude de cas (démarche, choix, difficultés) | 1,5 j |
 
 ## Jalons
 - **J1, fin de l'étape 4** : parcours complet sans IA ni e-mail, avec la carte animée.
-- **J2, fin de l'étape 5** : message généré par l'IA.
-- **J3, fin de l'étape 7** : envoi, programmation et PDF.
-- **J4, fin de l'étape 11** : démo en ligne.
+- **J2, fin de l'étape 7** : envoi, programmation et PDF.
+- **J3, fin de l'étape 11** : démo en ligne.
 
 ## Décisions à prendre
 1. **Envoi programmé** : Messenger avec `DelayStamp` est le plus simple (le message attend dans la file jusqu'à sa date), mais il dépend d'un worker qui tourne en continu. Le composant Scheduler lance à intervalle régulier une commande qui envoie les cartes dont `sendAt` est passé : plus robuste si le worker redémarre, et il montre une compétence de plus. **Recommandation : Scheduler, avec un statut `scheduled` en base.**
