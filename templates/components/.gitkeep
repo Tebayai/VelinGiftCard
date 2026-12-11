@@ -1,0 +1,2 @@
+Composants Twig anonymes (ex. : Button.html.twig, utilisé via <twig:Button>).
+Les composants avec logique PHP vont dans src/Twig/Components/.

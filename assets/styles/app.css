@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    /*
+     * CSS personnalisé justifié (cf. CLAUDE.md) :
+     * Vélin est un design assumé en clair. Sans `color-scheme: light`, les
+     * contrôles natifs (champs, sélecteurs de date) seraient teintés en sombre
+     * par le navigateur. Aucun utilitaire Tailwind n'expose cette propriété.
+     */
+    :root {
+        color-scheme: light;
+    }
+
+    /*
+     * Justifié : le défilement doux concerne le document entier, il n'y a pas
+     * d'élément à qui accrocher un utilitaire. Coupé si l'utilisateur a demandé
+     * moins d'animations.
+     */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+}
+
+/*
+ * Justifié : tracé progressif des illustrations SVG (animation `animate-draw`).
+ * Tailwind n'expose pas `stroke-dasharray`. La valeur 1 n'est correcte que
+ * combinée à `pathLength="1"` sur le tracé, qui normalise sa longueur.
+ * Appliquer la classe `.trace` au <svg> parent.
+ */
+.trace path,
+.trace circle,
+.trace line,
+.trace rect,
+.trace polyline,
+.trace polygon {
+    stroke-dasharray: 1;
+}

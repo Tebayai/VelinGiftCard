@@ -1,0 +1,23 @@
+{
+  "files.associations": {
+    "*.html.twig": "twig"
+  },
+  "tailwindCSS.includeLanguages": {
+    "twig": "html",
+    "php": "html"
+  },
+  "tailwindCSS.experimental.classRegex": [
+    ["class=[\"']([^\"']*)[\"']", "([a-zA-Z0-9\\-:\\[\\]\\/\\.%_]+)"]
+  ],
+  "editor.quickSuggestions": {
+    "strings": true
+  },
+  "[twig]": {
+    "editor.tabSize": 4
+  },
+  "[php]": {
+    "editor.tabSize": 4
+  },
+  "css.validate": false,
+  "scss.validate": false
+}

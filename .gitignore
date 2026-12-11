@@ -1,3 +1,4 @@
+# macOS
 .DS_Store
 .AppleDouble
 .LSOverride
@@ -11,32 +12,34 @@
 
 # Logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 
-# Environment files
-.env
-.env.*
-!.env.example
-
-# Node / Frontend
-node_modules/
-dist/
-build/
-coverage/
-.parcel-cache/
-.next/
-
-# Python
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.venv/
-venv/
-
-# Generic temporary files
+# Fichiers temporaires
 *.tmp
 *.swp
 *~
+
+###> symfony/framework-bundle ###
+# .env, .env.dev et .env.test sont versionnés : ils ne contiennent aucun secret.
+# Les vraies valeurs (base, MAILER_DSN, clé d'API) vont dans .env.local, jamais ici.
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###
+
+###> symfonycasts/tailwind-bundle ###
+/var/tailwind/
+###< symfonycasts/tailwind-bundle ###

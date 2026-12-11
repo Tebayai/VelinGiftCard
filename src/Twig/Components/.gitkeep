@@ -1,0 +1,2 @@
+Composants Twig avec classe PHP (attribut #[AsTwigComponent]).
+Le gabarit correspondant va dans templates/components/.

@@ -9,8 +9,10 @@ Le montant est fictif : aucun paiement, aucun compte utilisateur.
 Priorité : un rendu visuel très soigné. Le back reste simple.
 
 ## Stack
-- Symfony (dernière LTS), PHP 8.4, Twig, Doctrine ORM
-- Tailwind CSS via `symfonycasts/tailwind-bundle` (pas de Node)
+- Symfony 7.4 LTS, PHP 8.3 (Homebrew `php@8.3`), Twig, Doctrine ORM
+- Base SQLite (`var/data_dev.db`), suffisante pour ce projet
+- Tailwind CSS 3.4 via `symfonycasts/tailwind-bundle` (pas de Node)
+- Composants Twig via `symfony/ux-twig-component` (syntaxe `<twig:Button>`)
 - AssetMapper + Stimulus pour le JS (stepper, aperçu en direct)
 - Mailer, Messenger (transport Doctrine) et Scheduler pour l'envoi programmé
 - HttpClient pour l'API d'IA (génération du message)
@@ -62,16 +64,21 @@ Priorité : un rendu visuel très soigné. Le back reste simple.
 - Le code d'une carte ne doit jamais être déductible de l'id.
 
 ## Commandes utiles
+Le `php` du PATH est en 8.2 : **toujours passer par `symfony`**, qui lit `.php-version`
+et bascule sur PHP 8.3. Autrement dit `symfony console …`, jamais `php bin/console …`.
+
 ```bash
-symfony serve -d                      # serveur local
-php bin/console tailwind:build --watch
-php bin/console doctrine:migrations:migrate
-php bin/console messenger:consume scheduler_default async -vv
-php bin/phpunit
+symfony serve -d                                   # serveur local
+symfony console tailwind:build --watch             # recompile le CSS
+symfony console doctrine:migrations:migrate
+symfony console messenger:consume scheduler_default async -vv
+symfony php bin/phpunit                            # tests
+mailpit                                            # boîte locale, http://localhost:8025
 ```
 
 ## État d'avancement
 1. Questions, parcours, écrans et composants : validés
 2. Charte graphique et guide de style : validés
 3. Configuration Tailwind : validée
-4. À venir : wireframes, puis réalisation
+4. Installation du projet Symfony et de Tailwind : faite
+5. À venir : wireframes, puis réalisation

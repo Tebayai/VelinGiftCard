@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vélin · Cartes cadeaux{% endblock %}
+
+{% block body %}
+    {#
+        Page provisoire. Elle sert à vérifier que la chaîne Tailwind est en place :
+        tokens de couleur, polices, rayons, ombres et animations.
+        Elle sera remplacée par l'accueil défini dans les wireframes.
+    #}
+    <div class="mx-auto max-w-3xl px-4 py-12 sm:py-20">
+        <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Installation vérifiée</p>
+
+        <h1 class="mt-4 font-titre text-5xl font-semibold leading-none text-bordeaux sm:text-7xl motion-safe:animate-rise motion-reduce:animate-none">
+            Vélin
+        </h1>
+
+        <p class="mt-4 max-w-prose leading-relaxed text-chaud">
+            Symfony, Tailwind et les tokens de la charte sont en place.
+            Cette page est provisoire : elle disparaîtra avec l'accueil définitif.
+        </p>
+
+        <div class="mt-10 rounded-carte border border-bordure/40 bg-beige-100 p-6 shadow-legere">
+            <h2 class="font-titre text-3xl font-medium text-bordeaux">Contrôle des tokens</h2>
+            <ul class="mt-4 space-y-2 text-sm">
+                <li><span class="font-medium text-encre">Encre</span> · texte principal</li>
+                <li><span class="font-medium text-chaud">Gris chaud</span> · texte secondaire</li>
+                <li><span class="font-medium text-or-fonce">Or foncé</span> · texte doré sur fond clair</li>
+            </ul>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+                <span class="h-10 w-10 rounded-champ bg-bordeaux" aria-hidden="true"></span>
+                <span class="h-10 w-10 rounded-champ bg-bordeaux-profond" aria-hidden="true"></span>
+                <span class="h-10 w-10 rounded-champ bg-or" aria-hidden="true"></span>
+                <span class="h-10 w-10 rounded-champ bg-or-clair" aria-hidden="true"></span>
+                <span class="h-10 w-10 rounded-champ border border-bordure bg-beige-50" aria-hidden="true"></span>
+            </div>
+        </div>
+
+        <div class="mt-8 rounded-carte bg-bordeaux-profond p-8 shadow-carte">
+            <p class="text-xs uppercase tracking-[.2em] text-or-clair">Message de la carte</p>
+            <p class="mt-3 font-titre text-2xl font-medium italic leading-snug text-beige-50">
+                « Pour tes quarante ans, avec toute mon affection. »
+            </p>
+        </div>
+
+        <div class="mt-10 flex flex-wrap gap-4">
+            <a href="{{ path('app_home') }}"
+               class="inline-flex h-12 items-center rounded-champ bg-bordeaux px-8 text-sm font-medium uppercase tracking-[.16em] text-beige-50 transition-colors duration-300 ease-velin hover:bg-bordeaux-profond focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">
+                Bouton principal
+            </a>
+            <a href="{{ path('app_home') }}"
+               class="inline-flex h-12 items-center rounded-champ border border-bordeaux px-8 text-sm font-medium uppercase tracking-[.16em] text-bordeaux transition-colors duration-300 ease-velin hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">
+                Bouton secondaire
+            </a>
+        </div>
+    </div>
+{% endblock %}

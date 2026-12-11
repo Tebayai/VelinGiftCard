@@ -7,49 +7,78 @@ Le parcours tient en quatre étapes : choisir un thème (Classique, Noël, Anniv
 ## Identité
 - Bordeaux foncé, beige et or léger, sans dégradé
 - Titres en Cormorant Garamond, interface en Jost
-- Charte complète : `guide_de_style_velin.html`
+- Charte complète : `Guide_de_style_velin.html`
 
-## Prérequis à installer
-| Outil | Rôle | Vérification |
+## Stack installée
+| Brique | Version | Remarque |
 |---|---|---|
-| PHP 8.4 (extensions `ctype`, `iconv`, `intl`, `mbstring`, `pdo_mysql` ou `pdo_pgsql`, `xml`, `zip`, `gd`) | Exécuter Symfony. `gd` sert à Dompdf pour les images. | `php -v` |
-| Composer 2 | Gérer les dépendances PHP | `composer -V` |
-| Symfony CLI | Serveur local et vérifications | `symfony check:requirements` |
-| Git | Versionner le code | `git --version` |
-| Base de données : MariaDB/MySQL ou PostgreSQL (SQLite possible au début) | Stocker les cartes | |
-| Mailpit (via Docker ou binaire) | Recevoir les e-mails en local sans rien envoyer | interface sur `localhost:8025` |
-| Un éditeur : VS Code avec les extensions PHP Intelephense, Twig et Tailwind CSS IntelliSense | | |
+| PHP | 8.3 (Homebrew `php@8.3`) | épinglé par `.php-version` |
+| Symfony | 7.4 LTS | squelette `--webapp`, à la racine du dépôt |
+| Base de données | SQLite | `var/data_dev.db`, aucun serveur à lancer |
+| Tailwind CSS | 3.4.19 | binaire autonome, **pas de Node** |
+| Composants | `symfony/ux-twig-component` | syntaxe `<twig:Button>` |
+| E-mail | Mailpit | SMTP `localhost:1025`, interface `localhost:8025` |
+| PDF | Dompdf 3 | carte A5 paysage |
 
-Node.js n'est pas nécessaire : Tailwind est compilé par le bundle Symfony.
+Le `php` du PATH système est en 8.2. **Toutes les commandes passent par `symfony`**,
+qui lit `.php-version` et bascule sur 8.3 : `symfony console …` et non `php bin/console …`.
 
-> Vérifie les versions compatibles sur symfony.com/releases avant de commencer : Symfony publie une nouvelle LTS régulièrement.
-
-## Création du projet
+## Démarrer
 ```bash
-symfony new velin --webapp
-cd velin
-composer require symfonycasts/tailwind-bundle
-composer require symfony/uid symfony/http-client symfony/scheduler dompdf/dompdf
-composer require --dev symfony/maker-bundle symfony/test-pack
-php bin/console tailwind:init
+symfony serve -d                          # http://127.0.0.1:8000
+symfony console tailwind:build --watch    # recompile le CSS à chaque changement
+mailpit                                   # boîte de réception locale
 ```
-Puis :
-1. Copier la configuration Tailwind du projet (couleurs, polices, rayons, ombres, animations) dans `tailwind.config.js`.
-2. Ajouter le lien Google Fonts (Cormorant Garamond 500, 600 et 500 italique, Jost 400 et 500) dans `templates/base.html.twig`.
-3. Configurer `.env.local` : base de données, `MAILER_DSN` (Mailpit), clé de l'API d'IA.
-4. Créer la base : `php bin/console doctrine:database:create`, puis la première migration.
 
-## Lancer le projet
+Envois programmés (à lancer quand le Scheduler sera alimenté) :
 ```bash
-symfony serve -d
-php bin/console tailwind:build --watch
-php bin/console messenger:consume scheduler_default async -vv   # envois programmés
+symfony console messenger:consume scheduler_default async -vv
 ```
+
+Arrêter le serveur : `symfony server:stop`.
+
+## Configuration locale
+`.env` contient les valeurs par défaut et est versionné : **aucun secret dedans**.
+Les vraies valeurs vont dans `.env.local`, qui n'est jamais versionné :
+
+```dotenv
+MAILER_DSN=smtp://localhost:1025
+AI_API_KEY="…"
+```
+
+Si `AI_API_KEY` est vide, le service de génération du message bascule sur son
+message de repli : l'application reste utilisable sans clé.
+
+## Base de données
+```bash
+symfony console doctrine:migrations:diff      # après une modification d'entité
+symfony console doctrine:migrations:migrate
+```
+La table `messenger_messages` est déjà créée. Pour repartir de zéro :
+supprimer `var/data_dev.db`, puis rejouer les migrations et
+`symfony console messenger:setup-transports`.
+
+## Tests
+```bash
+symfony php bin/phpunit
+```
+
+## Où se trouve quoi
+| Chemin | Contenu |
+|---|---|
+| `tailwind.config.js` | tokens Vélin (couleurs, polices, rayons, ombres, animations) |
+| `assets/styles/app.css` | directives Tailwind + le seul CSS personnalisé, justifié en commentaire |
+| `templates/base.html.twig` | gabarit : langue, polices, lien d'évitement |
+| `templates/components/` | composants Twig réutilisables |
+| `config/packages/symfonycasts_tailwind.yaml` | version du binaire Tailwind |
+
+`tailwind.config.js` et `Guide_de_style_velin.html` doivent rester synchronisés :
+la charte est la source de vérité, toute nouvelle variante de composant s'y ajoute.
 
 ## Documents du projet
-- `CLAUDE.md` : règles de conception et de code pour Claude Code
-- `guide_de_style_velin.html` : guide de style vivant
-- Parcours, écrans, composants et plan de réalisation : voir le dossier `docs/`
+- `CLAUDE.md` : règles de conception et de code
+- `Guide_de_style_velin.html` : guide de style vivant
 
 ## Statut
-Maquettage en cours (étape 5 sur 7 terminée).
+Projet installé et Tailwind opérationnel. Prochaine étape : les wireframes,
+puis les composants Twig et le stepper.

@@ -1,0 +1,4 @@
+symfonycasts_tailwind:
+    # Tailwind 3 : même version que la charte vivante (Guide_de_style_velin.html),
+    # pour que les tokens de tailwind.config.js s'y appliquent à l'identique.
+    binary_version: 'v3.4.19'
