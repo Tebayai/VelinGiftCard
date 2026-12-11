@@ -1,0 +1,329 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Guide de style Vélin</title>
+<meta name="claude:search" content="Guide de style (design system) de Vélin, une marque fictive de cartes cadeaux de luxe. Montre les couleurs bordeaux, beige et or, les typographies, les boutons, les champs, le stepper et la carte animée en trois thèmes. Construit avec Tailwind CSS. Aussi appelé charte graphique ou style guide.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        beige: { 50: '#FAF6F0', 100: '#F1E9DD' },
+        encre: '#1F1416',
+        chaud: '#6B5A55',
+        bordeaux: { DEFAULT: '#4A1220', profond: '#2A0A13' },
+        or: { DEFAULT: '#B8924A', clair: '#D4B572', fonce: '#7A5C1E' },
+        bordure: '#8C7B73',
+        erreur: '#A32018',
+        succes: '#2F6B4F'
+      },
+      fontFamily: {
+        titre: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        corps: ['Jost', 'system-ui', 'sans-serif']
+      },
+      borderRadius: { champ: '2px', carte: '4px' },
+      boxShadow: {
+        legere: '0 1px 3px rgba(42,10,19,.08)',
+        carte: '0 18px 40px -12px rgba(42,10,19,.18)'
+      },
+      transitionTimingFunction: { velin: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      keyframes: {
+        draw: { from: { strokeDashoffset: '1' }, to: { strokeDashoffset: '0' } },
+        rise: { from: { opacity: '0', transform: 'translateY(8px)' }, to: { opacity: '1', transform: 'none' } }
+      },
+      animation: {
+        draw: 'draw 1.4s cubic-bezier(0.22,1,0.36,1) both',
+        rise: 'rise .7s cubic-bezier(0.22,1,0.36,1) both'
+      }
+    }
+  }
+}
+</script>
+<style>
+  /* Design unique et assumé en clair : fond et couleurs toujours explicites. */
+  :root { color-scheme: light; }
+  body { background: #FAF6F0; color: #1F1416; font-family: Jost, system-ui, sans-serif; font-size: 16px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  .draw path, .draw circle, .draw line, .draw rect, .draw polyline { stroke-dasharray: 1; }
+</style>
+
+<div class="mx-auto max-w-5xl font-corps text-encre">
+
+<header class="py-10 sm:py-16 border-b border-bordure/40">
+  <p class="text-xs uppercase tracking-[.28em] text-or-fonce">Guide de style · v1</p>
+  <h1 class="mt-4 font-titre text-5xl sm:text-7xl font-semibold text-bordeaux leading-none">Vélin</h1>
+  <p class="mt-4 max-w-xl text-chaud">Cartes cadeaux de luxe, sobres et animées. Ce guide regroupe les tokens et les composants à reprendre tels quels dans Tailwind.</p>
+  <nav aria-label="Sections du guide" class="mt-8 -mx-1 overflow-x-auto">
+    <ul class="flex gap-2 px-1 text-sm whitespace-nowrap">
+      <li><a class="inline-block px-3 py-2 border border-bordure rounded-champ hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux" href="#couleurs">Couleurs</a></li>
+      <li><a class="inline-block px-3 py-2 border border-bordure rounded-champ hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux" href="#typo">Typographies</a></li>
+      <li><a class="inline-block px-3 py-2 border border-bordure rounded-champ hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux" href="#formes">Formes</a></li>
+      <li><a class="inline-block px-3 py-2 border border-bordure rounded-champ hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux" href="#boutons">Boutons</a></li>
+      <li><a class="inline-block px-3 py-2 border border-bordure rounded-champ hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux" href="#champs">Champs</a></li>
+      <li><a class="inline-block px-3 py-2 border border-bordure rounded-champ hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux" href="#stepper">Stepper</a></li>
+      <li><a class="inline-block px-3 py-2 border border-bordure rounded-champ hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux" href="#carte">Carte</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section id="couleurs" class="py-12 sm:py-16" aria-labelledby="h-couleurs">
+  <h2 id="h-couleurs" class="font-titre text-3xl sm:text-4xl font-semibold text-bordeaux">Couleurs</h2>
+  <p class="mt-2 max-w-xl text-chaud">Un seul bordeaux, un or, des neutres chauds. Les rapports de contraste sont calculés (WCAG).</p>
+  <ul class="mt-8 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-beige-50 border-b border-bordure/40"></div><div class="p-4"><p class="font-medium">Beige 50 · fond de page</p><p class="text-sm text-chaud">#FAF6F0 · <code>bg-beige-50</code></p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-beige-100"></div><div class="p-4"><p class="font-medium">Beige 100 · surfaces</p><p class="text-sm text-chaud">#F1E9DD · <code>bg-beige-100</code></p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-encre"></div><div class="p-4"><p class="font-medium">Encre · texte</p><p class="text-sm text-chaud">#1F1416 · 16,67:1 sur le fond</p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-chaud"></div><div class="p-4"><p class="font-medium">Gris chaud · texte secondaire</p><p class="text-sm text-chaud">#6B5A55 · 6,06:1 sur le fond</p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-bordeaux"></div><div class="p-4"><p class="font-medium">Bordeaux · marque, boutons, focus</p><p class="text-sm text-chaud">#4A1220 · 13,95:1 avec le beige</p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-bordeaux-profond"></div><div class="p-4"><p class="font-medium">Bordeaux profond · carte, pied de page</p><p class="text-sm text-chaud">#2A0A13 · 9,25:1 avec l'or clair</p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-or-clair"></div><div class="p-4"><p class="font-medium">Or clair · illustration, texte sur bordeaux</p><p class="text-sm text-chaud">#D4B572 · 7,62:1 sur bordeaux</p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-or"></div><div class="p-4"><p class="font-medium">Or · filets décoratifs uniquement</p><p class="text-sm text-chaud">#B8924A · 2,69:1, jamais pour du texte</p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-or-fonce"></div><div class="p-4"><p class="font-medium">Or foncé · texte doré sur clair</p><p class="text-sm text-chaud">#7A5C1E · 5,78:1 sur le fond</p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-bordure"></div><div class="p-4"><p class="font-medium">Bordure · champs</p><p class="text-sm text-chaud">#8C7B73 · 3,75:1 (minimum 3:1)</p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-erreur"></div><div class="p-4"><p class="font-medium">Erreur</p><p class="text-sm text-chaud">#A32018 · 7,02:1 sur le fond</p></div></li>
+    <li class="border border-bordure/40 rounded-carte overflow-hidden bg-white/40"><div class="h-20 bg-succes"></div><div class="p-4"><p class="font-medium">Succès</p><p class="text-sm text-chaud">#2F6B4F · 5,85:1 sur le fond</p></div></li>
+  </ul>
+</section>
+
+<section id="typo" class="py-12 sm:py-16 border-t border-bordure/40" aria-labelledby="h-typo">
+  <h2 id="h-typo" class="font-titre text-3xl sm:text-4xl font-semibold text-bordeaux">Typographies</h2>
+  <p class="mt-2 max-w-xl text-chaud">Cormorant Garamond pour les titres et le message, à partir de 24 px et en graisse 500 minimum. Jost pour l'interface.</p>
+  <div class="mt-8 grid gap-8 md:grid-cols-2">
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Titre · Cormorant Garamond 600</p>
+      <p class="mt-3 font-titre text-5xl font-semibold text-bordeaux leading-tight">Une attention qui se garde</p>
+      <p class="mt-3 font-titre text-3xl font-medium leading-snug">Titre de section, 30 px</p>
+      <p class="mt-6 text-xs uppercase tracking-[.2em] text-or-fonce">Message de la carte · italique 500</p>
+      <p class="mt-3 font-titre text-2xl italic font-medium leading-snug">« Pour tes quarante ans, avec toute mon affection. »</p>
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Interface · Jost 400 / 500</p>
+      <p class="mt-3 text-base leading-relaxed">Corps de texte à 16 px, ce qui évite le zoom automatique d'iOS dans les champs. Interligne confortable, largeur limitée à environ 65 caractères.</p>
+      <p class="mt-3 text-sm text-chaud">Texte secondaire, 14 px, en gris chaud.</p>
+      <p class="mt-3 text-xs uppercase tracking-[.2em] font-medium">Étiquette en petites capitales</p>
+    </div>
+  </div>
+</section>
+
+<section id="formes" class="py-12 sm:py-16 border-t border-bordure/40" aria-labelledby="h-formes">
+  <h2 id="h-formes" class="font-titre text-3xl sm:text-4xl font-semibold text-bordeaux">Formes</h2>
+  <p class="mt-2 max-w-xl text-chaud">Angles quasi droits, ombres teintées bordeaux, aucun dégradé. Base d'espacement de 4 px.</p>
+  <div class="mt-8 grid gap-6 sm:grid-cols-3">
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Rayons</p>
+      <div class="mt-3 flex gap-3">
+        <div class="h-16 w-16 bg-beige-100 border border-bordure rounded-champ grid place-items-center text-xs">2 px</div>
+        <div class="h-16 w-16 bg-beige-100 border border-bordure rounded-carte grid place-items-center text-xs">4 px</div>
+      </div>
+      <p class="mt-2 text-sm text-chaud"><code>rounded-champ</code>, <code>rounded-carte</code></p>
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Ombres</p>
+      <div class="mt-3 flex gap-4">
+        <div class="h-16 w-20 bg-beige-50 rounded-carte shadow-legere grid place-items-center text-xs">légère</div>
+        <div class="h-16 w-20 bg-beige-50 rounded-carte shadow-carte grid place-items-center text-xs">carte</div>
+      </div>
+      <p class="mt-2 text-sm text-chaud"><code>shadow-legere</code>, <code>shadow-carte</code></p>
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Espacements</p>
+      <div class="mt-3 flex items-end gap-2">
+        <div class="h-4 w-4 bg-bordeaux"></div><div class="h-8 w-8 bg-bordeaux"></div><div class="h-12 w-12 bg-bordeaux"></div><div class="h-16 w-16 bg-bordeaux"></div>
+      </div>
+      <p class="mt-2 text-sm text-chaud">16, 32, 48, 64 px. Sections en <code>py-16</code> et plus.</p>
+    </div>
+  </div>
+</section>
+
+<section id="boutons" class="py-12 sm:py-16 border-t border-bordure/40" aria-labelledby="h-boutons">
+  <h2 id="h-boutons" class="font-titre text-3xl sm:text-4xl font-semibold text-bordeaux">Boutons</h2>
+  <p class="mt-2 max-w-xl text-chaud">Hauteur de 48 px pour une cible tactile confortable. Focus visible par un anneau bordeaux de 2 px.</p>
+  <div class="mt-8 grid gap-6 sm:grid-cols-2">
+    <div class="min-w-0 flex flex-col gap-4 items-start">
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Primaire</p>
+      <button type="button" class="h-12 px-8 bg-bordeaux text-beige-50 text-sm uppercase tracking-[.16em] font-medium rounded-champ transition-colors duration-300 ease-velin hover:bg-bordeaux-profond focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">Créer une carte</button>
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Secondaire</p>
+      <button type="button" class="h-12 px-8 border border-bordeaux text-bordeaux text-sm uppercase tracking-[.16em] font-medium rounded-champ transition-colors duration-300 ease-velin hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">Télécharger le PDF</button>
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Tertiaire</p>
+      <button type="button" class="min-h-[44px] px-1 text-bordeaux underline underline-offset-4 decoration-or hover:decoration-bordeaux focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux rounded-champ">Modifier</button>
+    </div>
+    <div class="min-w-0 flex flex-col gap-4 items-start">
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Chargement</p>
+      <button type="button" aria-busy="true" class="h-12 px-8 bg-bordeaux text-beige-50 text-sm uppercase tracking-[.16em] font-medium rounded-champ inline-flex items-center gap-3 cursor-progress">
+        <svg class="h-4 w-4 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#D4B572" stroke-opacity=".35" stroke-width="2"/><path d="M21 12a9 9 0 0 0-9-9" stroke="#D4B572" stroke-width="2" stroke-linecap="round"/></svg>
+        Envoi en cours
+      </button>
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Désactivé</p>
+      <button type="button" aria-disabled="true" class="h-12 px-8 bg-beige-100 border border-bordure text-chaud text-sm uppercase tracking-[.16em] font-medium rounded-champ cursor-not-allowed">Continuer</button>
+      <p class="text-sm text-chaud">Le libellé reste lisible (6,06:1 sur beige 50). L'état est porté par <code>aria-disabled</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="champs" class="py-12 sm:py-16 border-t border-bordure/40" aria-labelledby="h-champs">
+  <h2 id="h-champs" class="font-titre text-3xl sm:text-4xl font-semibold text-bordeaux">Champs</h2>
+  <p class="mt-2 max-w-xl text-chaud">Libellé toujours au-dessus, jamais seulement en placeholder. L'erreur combine icône, bordure et texte.</p>
+  <div class="mt-8 grid gap-8 md:grid-cols-2">
+    <div class="min-w-0 flex flex-col gap-6">
+      <div>
+        <label for="g-prenom" class="block text-sm font-medium">Prénom du destinataire</label>
+        <input id="g-prenom" type="text" value="Camille" autocomplete="off" class="mt-2 h-12 w-full px-4 bg-white border border-bordure rounded-champ text-base focus:outline-none focus:border-bordeaux focus:ring-2 focus:ring-bordeaux">
+        <p class="mt-2 text-sm text-chaud">Il apparaîtra sur la carte.</p>
+      </div>
+      <div>
+        <label for="g-mail" class="block text-sm font-medium">E-mail du destinataire</label>
+        <input id="g-mail" type="email" value="camille@exemple" aria-invalid="true" aria-describedby="g-mail-err" class="mt-2 h-12 w-full px-4 bg-white border-2 border-erreur rounded-champ text-base focus:outline-none focus:ring-2 focus:ring-erreur">
+        <p id="g-mail-err" class="mt-2 text-sm text-erreur flex items-center gap-2">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+          Saisissez une adresse complète, par exemple camille@exemple.fr.
+        </p>
+      </div>
+    </div>
+    <div class="min-w-0 flex flex-col gap-6">
+      <fieldset>
+        <legend class="text-sm font-medium">Montant</legend>
+        <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <label class="cursor-pointer"><input type="radio" name="g-montant" value="25" class="peer sr-only"><span class="grid h-12 place-items-center border border-bordure rounded-champ font-titre text-xl font-semibold transition-colors duration-300 ease-velin peer-checked:bg-bordeaux peer-checked:text-beige-50 peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">25 €</span></label>
+          <label class="cursor-pointer"><input type="radio" name="g-montant" value="50" checked class="peer sr-only"><span class="grid h-12 place-items-center border border-bordure rounded-champ font-titre text-xl font-semibold transition-colors duration-300 ease-velin peer-checked:bg-bordeaux peer-checked:text-beige-50 peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">50 €</span></label>
+          <label class="cursor-pointer"><input type="radio" name="g-montant" value="100" class="peer sr-only"><span class="grid h-12 place-items-center border border-bordure rounded-champ font-titre text-xl font-semibold transition-colors duration-300 ease-velin peer-checked:bg-bordeaux peer-checked:text-beige-50 peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">100 €</span></label>
+          <label class="cursor-pointer"><input type="radio" name="g-montant" value="200" class="peer sr-only"><span class="grid h-12 place-items-center border border-bordure rounded-champ font-titre text-xl font-semibold transition-colors duration-300 ease-velin peer-checked:bg-bordeaux peer-checked:text-beige-50 peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">200 €</span></label>
+        </div>
+        <label for="g-autre" class="mt-4 block text-sm font-medium">Autre montant (10 à 500 €)</label>
+        <input id="g-autre" type="number" inputmode="numeric" min="10" max="500" placeholder="75" class="mt-2 h-12 w-full px-4 bg-white border border-bordure rounded-champ text-base focus:outline-none focus:border-bordeaux focus:ring-2 focus:ring-bordeaux">
+      </fieldset>
+      <fieldset>
+        <legend class="text-sm font-medium">Ton du message</legend>
+        <div class="mt-3 flex flex-wrap gap-3">
+          <label class="cursor-pointer"><input type="radio" name="g-ton" checked class="peer sr-only"><span class="inline-flex min-h-[44px] items-center px-4 border border-bordure rounded-champ text-sm transition-colors duration-300 ease-velin peer-checked:bg-bordeaux peer-checked:text-beige-50 peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">Chaleureux</span></label>
+          <label class="cursor-pointer"><input type="radio" name="g-ton" class="peer sr-only"><span class="inline-flex min-h-[44px] items-center px-4 border border-bordure rounded-champ text-sm transition-colors duration-300 ease-velin peer-checked:bg-bordeaux peer-checked:text-beige-50 peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">Complice</span></label>
+          <label class="cursor-pointer"><input type="radio" name="g-ton" class="peer sr-only"><span class="inline-flex min-h-[44px] items-center px-4 border border-bordure rounded-champ text-sm transition-colors duration-300 ease-velin peer-checked:bg-bordeaux peer-checked:text-beige-50 peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">Solennel</span></label>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+<section id="stepper" class="py-12 sm:py-16 border-t border-bordure/40" aria-labelledby="h-stepper">
+  <h2 id="h-stepper" class="font-titre text-3xl sm:text-4xl font-semibold text-bordeaux">Stepper</h2>
+  <p class="mt-2 max-w-xl text-chaud">Vertical et replié sur mobile, horizontal sur desktop. L'état passe par une icône et du texte, pas seulement par la couleur.</p>
+  <div class="mt-8 grid gap-10 lg:grid-cols-2">
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Mobile · vertical</p>
+      <ol class="mt-4 border-l border-bordure/60 ml-3">
+        <li class="relative pl-8 pb-6">
+          <span class="absolute -left-3 top-0 grid h-6 w-6 place-items-center rounded-full bg-bordeaux text-beige-50" aria-hidden="true"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>
+          <div class="flex items-baseline justify-between gap-3"><p class="text-sm"><span class="sr-only">Terminé : </span><span class="text-chaud">Thème</span> · <span class="font-medium">Noël</span></p><a href="#stepper" class="text-sm text-bordeaux underline underline-offset-4 decoration-or focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux rounded-champ">Modifier</a></div>
+        </li>
+        <li class="relative pl-8 pb-6">
+          <span class="absolute -left-3 top-0 grid h-6 w-6 place-items-center rounded-full bg-bordeaux text-beige-50" aria-hidden="true"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>
+          <div class="flex items-baseline justify-between gap-3"><p class="text-sm"><span class="sr-only">Terminé : </span><span class="text-chaud">Montant</span> · <span class="font-medium">50 €</span></p><a href="#stepper" class="text-sm text-bordeaux underline underline-offset-4 decoration-or focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux rounded-champ">Modifier</a></div>
+        </li>
+        <li class="relative pl-8 pb-6" aria-current="step">
+          <span class="absolute -left-3 top-0 grid h-6 w-6 place-items-center rounded-full border-2 border-or bg-beige-50 font-titre text-sm font-semibold text-bordeaux" aria-hidden="true">3</span>
+          <p class="font-titre text-2xl font-semibold text-bordeaux leading-none"><span class="sr-only">Étape en cours : </span>Destinataire</p>
+          <div class="mt-4 rounded-carte border border-or bg-beige-100 p-4 text-sm text-chaud">Le contenu de l'étape en cours se déplie ici.</div>
+        </li>
+        <li class="relative pl-8">
+          <span class="absolute -left-3 top-0 grid h-6 w-6 place-items-center rounded-full border border-bordure bg-beige-50 font-titre text-sm text-chaud" aria-hidden="true">4</span>
+          <p class="text-sm text-chaud"><span class="sr-only">À venir : </span>Aperçu et envoi</p>
+        </li>
+      </ol>
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-[.2em] text-or-fonce">Desktop · horizontal</p>
+      <ol class="mt-4 flex items-start overflow-x-auto pb-2">
+        <li class="flex-1 min-w-[120px]"><div class="flex items-center"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-bordeaux text-beige-50" aria-hidden="true"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><span class="h-px flex-1 bg-bordeaux mx-2" aria-hidden="true"></span></div><p class="mt-2 text-sm"><span class="sr-only">Terminé : </span>Thème</p></li>
+        <li class="flex-1 min-w-[120px]"><div class="flex items-center"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-bordeaux text-beige-50" aria-hidden="true"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><span class="h-px flex-1 bg-bordeaux mx-2" aria-hidden="true"></span></div><p class="mt-2 text-sm"><span class="sr-only">Terminé : </span>Montant</p></li>
+        <li class="flex-1 min-w-[120px]" aria-current="step"><div class="flex items-center"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-or bg-beige-50 font-titre font-semibold text-bordeaux" aria-hidden="true">3</span><span class="h-px flex-1 bg-bordure/60 mx-2" aria-hidden="true"></span></div><p class="mt-2 text-sm font-medium text-bordeaux border-b-2 border-or inline-block pb-1"><span class="sr-only">Étape en cours : </span>Destinataire</p></li>
+        <li class="min-w-[100px]"><div class="flex items-center"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-bordure bg-beige-50 font-titre text-chaud" aria-hidden="true">4</span></div><p class="mt-2 text-sm text-chaud"><span class="sr-only">À venir : </span>Aperçu</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="carte" class="py-12 sm:py-16 border-t border-bordure/40" aria-labelledby="h-carte">
+  <h2 id="h-carte" class="font-titre text-3xl sm:text-4xl font-semibold text-bordeaux">Carte</h2>
+  <p class="mt-2 max-w-xl text-chaud">Fond bordeaux profond, illustration au trait en or clair, aucun dégradé. Le trait se dessine à l'ouverture, puis le texte apparaît.</p>
+  <div class="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,280px)] items-start">
+    <div class="min-w-0 flex justify-center">
+      <article id="carte-demo" aria-label="Aperçu de la carte" class="relative w-full max-w-md aspect-[3/2] bg-bordeaux-profond rounded-carte shadow-carte p-3">
+        <div class="h-full w-full border border-or-clair/70 rounded-champ p-1.5"><div class="h-full w-full border border-or-clair/30 rounded-champ grid grid-cols-[38%_1fr] items-center gap-3 px-3 sm:px-5">
+          <svg viewBox="0 0 120 120" class="draw w-full h-auto" fill="none" stroke="#D4B572" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g data-motif="classique">
+              <rect pathLength="1" x="20" y="20" width="80" height="80" class="animate-draw motion-reduce:animate-none"/>
+              <path pathLength="1" d="M44 46 L60 84 L76 46" class="animate-draw motion-reduce:animate-none" style="animation-delay:.3s"/>
+              <path pathLength="1" d="M32 78 Q24 56 40 38" class="animate-draw motion-reduce:animate-none" style="animation-delay:.5s"/>
+              <path pathLength="1" d="M88 78 Q96 56 80 38" class="animate-draw motion-reduce:animate-none" style="animation-delay:.5s"/>
+            </g>
+            <g data-motif="noel" hidden>
+              <polyline pathLength="1" points="60,26 78,54 68,54 84,80 36,80 52,54 42,54 60,26" class="animate-draw motion-reduce:animate-none"/>
+              <path pathLength="1" d="M60 80 L60 94" class="animate-draw motion-reduce:animate-none" style="animation-delay:.4s"/>
+              <path pathLength="1" d="M60 12 L60 20 M56 16 L64 16" class="animate-draw motion-reduce:animate-none" style="animation-delay:.6s"/>
+              <path pathLength="1" d="M26 40 L26 46 M23 43 L29 43 M94 58 L94 64 M91 61 L97 61" class="animate-draw motion-reduce:animate-none" style="animation-delay:.8s"/>
+            </g>
+            <g data-motif="anniversaire" hidden>
+              <rect pathLength="1" x="34" y="66" width="52" height="24" class="animate-draw motion-reduce:animate-none"/>
+              <path pathLength="1" d="M34 77 Q42 71 50 77 T66 77 T86 77" class="animate-draw motion-reduce:animate-none" style="animation-delay:.3s"/>
+              <path pathLength="1" d="M46 48 L46 66 M60 44 L60 66 M74 48 L74 66" class="animate-draw motion-reduce:animate-none" style="animation-delay:.5s"/>
+              <path pathLength="1" d="M46 40 Q43 44 46 45 Q49 44 46 40 M60 36 Q57 40 60 41 Q63 40 60 36 M74 40 Q71 44 74 45 Q77 44 74 40" class="animate-draw motion-reduce:animate-none" style="animation-delay:.8s"/>
+            </g>
+          </svg>
+          <div class="min-w-0 animate-rise motion-reduce:animate-none" style="animation-delay:.9s" id="carte-texte">
+            <p class="text-[10px] uppercase tracking-[.28em] text-or-clair">Vélin</p>
+            <p class="mt-2 font-titre text-lg sm:text-xl italic font-medium leading-snug text-beige-50" id="carte-message">Pour toi, Camille, avec toute mon affection.</p>
+            <p class="mt-3 font-titre text-3xl font-semibold text-or-clair">50 €</p>
+            <p class="mt-1 text-[11px] text-beige-100/80">De la part de Julien</p>
+          </div>
+        </div></div>
+      </article>
+    </div>
+    <div class="min-w-0 flex flex-col gap-4">
+      <fieldset>
+        <legend class="text-sm font-medium">Thème de la carte</legend>
+        <div class="mt-3 flex flex-wrap gap-3">
+          <label class="cursor-pointer"><input type="radio" name="theme" value="classique" checked class="peer sr-only"><span class="inline-flex min-h-[44px] items-center px-4 border border-bordure rounded-champ text-sm transition-colors duration-300 ease-velin peer-checked:bg-bordeaux peer-checked:text-beige-50 peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">Classique</span></label>
+          <label class="cursor-pointer"><input type="radio" name="theme" value="noel" class="peer sr-only"><span class="inline-flex min-h-[44px] items-center px-4 border border-bordure rounded-champ text-sm transition-colors duration-300 ease-velin peer-checked:bg-bordeaux peer-checked:text-beige-50 peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">Noël</span></label>
+          <label class="cursor-pointer"><input type="radio" name="theme" value="anniversaire" class="peer sr-only"><span class="inline-flex min-h-[44px] items-center px-4 border border-bordure rounded-champ text-sm transition-colors duration-300 ease-velin peer-checked:bg-bordeaux peer-checked:text-beige-50 peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">Anniversaire</span></label>
+        </div>
+      </fieldset>
+      <button type="button" id="rejouer" class="h-12 px-6 border border-bordeaux text-bordeaux text-sm uppercase tracking-[.16em] font-medium rounded-champ transition-colors duration-300 ease-velin hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">Rejouer l'animation</button>
+      <p class="text-sm text-chaud">Avec <code>prefers-reduced-motion</code>, la carte s'affiche directement, sans tracé ni fondu (<code>motion-reduce:animate-none</code>).</p>
+    </div>
+  </div>
+</section>
+
+<footer class="py-10 border-t border-bordure/40 text-sm text-chaud">
+  <p>Vélin est une marque fictive créée pour un projet de portfolio. Tokens Tailwind : couleurs, polices, rayons, ombres, animations.</p>
+</footer>
+</div>
+
+<script>
+(function () {
+  var groups = document.querySelectorAll('[data-motif]');
+  var svg = document.querySelector('#carte-demo svg');
+  var texte = document.getElementById('carte-texte');
+  var messages = {
+    classique: 'Pour toi, Camille, avec toute mon affection.',
+    noel: 'Joyeux Noël, Camille. Que cette fin d’année te ressemble.',
+    anniversaire: 'Bon anniversaire, Camille. Une belle année commence.'
+  };
+  function replay() {
+    var sel = document.querySelector('input[name="theme"]:checked');
+    var theme = sel ? sel.value : 'classique';
+    groups.forEach(function (g) { g.hidden = g.getAttribute("data-motif") !== theme; });
+    document.getElementById('carte-message').textContent = messages[theme];
+    [svg, texte].forEach(function (el) {
+      el.style.display = 'none'; void el.offsetWidth; el.style.display = '';
+    });
+  }
+  document.querySelectorAll('input[name="theme"]').forEach(function (r) { r.addEventListener('change', replay); });
+  document.getElementById('rejouer').addEventListener('click', replay);
+})();
+</script>
+
+</body></html>
