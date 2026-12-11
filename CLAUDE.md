@@ -50,6 +50,19 @@ Priorité : un rendu visuel très soigné. Le back reste simple.
 | sentAt | datetime, nullable | |
 | createdAt | datetime | |
 
+Règles tenues par le code :
+- La carte n'est écrite en base **qu'à la fin du tunnel**. Pendant les quatre étapes elle vit
+  en session. Il n'existe donc pas de ligne incomplète, et `draft` signifie « enregistrée,
+  pas encore envoyée » (par exemple une carte dont on a seulement pris le PDF).
+- Les contraintes de validation sont des attributs sur l'entité, réparties en **groupes**,
+  un par étape : `GiftCard::STEP_THEME`, `STEP_AMOUNT`, `STEP_RECIPIENT`, `STEP_MESSAGE`.
+  Chaque formulaire du tunnel ne valide que son groupe.
+- Le groupe `Default` contient `UniqueEntity` sur `code` : le valider interroge la base.
+- `status` et les dates changent ensemble, via `scheduleFor()`, `unschedule()` et `markSent()` ;
+  pas de setter public, pour qu'un `scheduled` sans date soit impossible.
+- Montants prédéfinis : **25, 50, 100 et 200 €**, plus un champ libre de 10 à 500 €
+  (écran S2 des wireframes). Message limité à **120 caractères**.
+
 ## Routes prévues
 - `/` : accueil
 - `/creer` : stepper en 4 étapes
@@ -59,7 +72,8 @@ Priorité : un rendu visuel très soigné. Le back reste simple.
 
 ## Conventions
 - Interface et contenu en **français**. Code, noms de classes et commits en **anglais**.
-- Un contrôleur fin, la logique dans des services (`MessageGenerator`, `CardMailer`, `CardPdfRenderer`).
+- Un contrôleur fin, la logique dans des services (`src/Service/`).
+  Posé à l'étape 2 : `CodeGenerator`. À venir : `MessageGenerator`, `CardMailer`, `CardPdfRenderer`.
 - Composants Twig dans `templates/components/`, classe PHP typée dans `src/Twig/Components/`.
   Posés à l'étape 1 : `Button`, `TextField`, `Textarea`, `RadioPills`, `Alert`, `Loader`, `Icon`, `Header`, `Footer`.
   À venir : `Stepper` (étape 3), `GiftCard` et `ThemeCard` (étape 4).
@@ -70,7 +84,11 @@ Priorité : un rendu visuel très soigné. Le back reste simple.
   Route conditionnée à `env('APP_ENV') !== 'prod'` : visible en dev et en test, 404 en production.
 - La clé de l'API d'IA vit dans `.env.local`, jamais dans le dépôt. Prévoir un message de repli si l'API échoue.
 - Le texte généré par l'IA est du contenu non fiable : toujours échappé dans Twig.
-- Le code d'une carte ne doit jamais être déductible de l'id.
+- Le code d'une carte ne doit jamais être déductible de l'id : `CodeGenerator` tire 12 caractères
+  avec `random_int()` dans un alphabet de 30 signes, sans les caractères ambigus (0, 1, I, L, O, U).
+  L'unicité est garantie par l'index unique de la colonne, la boucle de reprise n'est qu'un filet.
+- Fixtures de démonstration : `symfony console doctrine:fixtures:load`. Leurs codes sont écrits
+  en dur pour que les URL de test restent stables ; elles sont validées par un test.
 
 ## Commandes utiles
 Le `php` du PATH est en 8.2 : **toujours passer par `symfony`**, qui lit `.php-version`
@@ -92,4 +110,6 @@ mailpit                                            # boîte locale, http://local
 4. Installation du projet Symfony et de Tailwind : faite
 5. Wireframes : validés (`wireframes_velin.html`)
 6. Étape 1 du plan, fondations UI : faite (gabarit de base, 9 composants, styleguide interne)
-7. À venir : étape 2, entité `GiftCard` et migration
+7. Étape 2 du plan, données : faite (entité `GiftCard`, enums `Theme`/`Tone`/`CardStatus`,
+   migration, `CodeGenerator`, `GiftCardRepository`, fixtures, 41 tests)
+8. À venir : étape 3, tunnel de création en 4 étapes et composant `Stepper`

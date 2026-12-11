@@ -53,10 +53,16 @@ message de repli : l'application reste utilisable sans clé.
 ```bash
 symfony console doctrine:migrations:diff      # après une modification d'entité
 symfony console doctrine:migrations:migrate
+symfony console doctrine:fixtures:load        # jeu de démonstration (vide la base)
 ```
 La table `messenger_messages` est déjà créée. Pour repartir de zéro :
 supprimer `var/data_dev.db`, puis rejouer les migrations et
 `symfony console messenger:setup-transports`.
+
+Les fixtures posent six cartes couvrant les trois thèmes et les trois statuts, avec des
+codes stables : `/carte/K7M2QX9TPA4B` (classique, envoyée), `/carte/3F8NRTVW2HJK` (Noël,
+programmée au 25 décembre), `/carte/9QZD4MXCB7NP` (anniversaire, programmée dans dix
+minutes, pour voir un envoi partir).
 
 ## Tests
 ```bash
@@ -71,7 +77,11 @@ symfony php bin/phpunit
 | `templates/base.html.twig` | gabarit : langue, polices, lien d'évitement |
 | `templates/components/` | gabarits des composants Twig |
 | `src/Twig/Components/` | classes PHP des composants (propriétés typées) |
-| `src/Enum/` | énumérations de variantes (`ButtonVariant`, `AlertVariant`, `IconName`) |
+| `src/Entity/GiftCard.php` | la carte cadeau : champs, contraintes groupées par étape, transitions de statut |
+| `src/Repository/` | requêtes, dont `findDueForSending()` pour l'envoi programmé |
+| `src/Service/` | logique métier (`CodeGenerator`) |
+| `src/DataFixtures/` | jeu de démonstration |
+| `src/Enum/` | énumérations : variantes de composants et valeurs du modèle (`Theme`, `Tone`, `CardStatus`) |
 | `/_styleguide` | catalogue de référence des composants, 404 en production |
 | `config/packages/symfonycasts_tailwind.yaml` | version du binaire Tailwind |
 
@@ -85,10 +95,14 @@ variante s'y ajoute.
 - `Guide_de_style_velin.html` : charte de marque (couleurs, typographie, formes)
 
 ## Statut
-Étape 1 du plan de réalisation terminée : gabarit de base, neuf composants Twig
-(`Button`, `TextField`, `Textarea`, `RadioPills`, `Alert`, `Loader`, `Icon`,
-`Header`, `Footer`) et le styleguide interne.
+Étape 1 terminée : gabarit de base, neuf composants Twig (`Button`, `TextField`,
+`Textarea`, `RadioPills`, `Alert`, `Loader`, `Icon`, `Header`, `Footer`) et le
+styleguide interne.
 
-Prochaine étape : l'entité `GiftCard`, ses enums et sa migration.
+Étape 2 terminée : entité `GiftCard` avec ses contraintes groupées par étape du tunnel,
+enums `Theme`, `Tone` et `CardStatus`, migration, `CodeGenerator` (code public de douze
+caractères, non devinable), `GiftCardRepository` et fixtures de démonstration.
+
+Prochaine étape : le tunnel de création en quatre étapes et le composant `Stepper`.
 
 Pour voir les composants : `symfony serve -d` puis <http://127.0.0.1:8000/_styleguide>.
