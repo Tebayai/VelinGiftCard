@@ -1,0 +1,20 @@
+{# Étape 1 (wireframes S1 et D1) : trois cartes empilées sur mobile, en ligne sur desktop. #}
+{% set themeError = first_error(form.theme) %}
+<fieldset id="{{ form.theme.vars.id }}"{% if themeError %} aria-describedby="{{ form.theme.vars.id }}-erreur"{% endif %}>
+    <legend class="sr-only">Thème de la carte</legend>
+
+    <div class="grid gap-4 md:grid-cols-3 md:gap-5">
+        {% for choice in form.theme.vars.choices %}
+            <twig:ThemeCard :theme="choice.data" name="{{ form.theme.vars.full_name }}"
+                            :checked="choice.value == form.theme.vars.value" />
+        {% endfor %}
+    </div>
+
+    {% if themeError %}
+        <p id="{{ form.theme.vars.id }}-erreur" class="mt-3 flex items-start gap-2 text-sm text-erreur">
+            <twig:Icon name="warning" class="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{{ themeError }}</span>
+        </p>
+    {% endif %}
+</fieldset>
+{% do form.theme.setRendered() %}

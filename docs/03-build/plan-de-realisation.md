@@ -48,8 +48,9 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 | 0 | Mise en place | faite | — |
 | 1 | Fondations UI | faite (gabarit de base, 9 composants, styleguide interne) | — |
 | 2 | Données | faite (entité `GiftCard`, enums, migration, `CodeGenerator`, repository, fixtures, tests) | — |
-| 3 | Tunnel de création | **en cours** | [`etape-03-tunnel.md`](etape-03-tunnel.md) |
-| 4 à 11 | | à venir | |
+| 3 | Tunnel de création | faite, tests à confirmer (`symfony php bin/phpunit`) | [`etape-03-tunnel.md`](etape-03-tunnel.md) |
+| 4 | Carte animée | **prochaine** | `etape-04-carte.md`, à écrire |
+| 5 à 11 | | à venir | |
 
 Les étapes 0 à 2 ont été réalisées avant l'adoption de ce cycle : elles n'ont pas de plan
 détaillé, leur trace est l'historique Git.

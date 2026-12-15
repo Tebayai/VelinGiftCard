@@ -1,6 +1,6 @@
 # Étape 03 : tunnel de création en quatre étapes
 
-**Statut** : validé · **Lit** : spec §1 à §4, wireframes S1 à S5 et D1, D4
+**Statut** : fait, tests à lancer sur le Mac · **Lit** : spec §1 à §4, wireframes S1 à S5 et D1, D4
 
 ## Contexte
 Les étapes 1 (fondations UI) et 2 (données) du plan sont faites et committées. Il n'existe encore
@@ -73,6 +73,25 @@ déjà validée, voir un aperçu en direct sur desktop, et l'étape active doit 
 5. Habillage des 4 étapes et de la confirmation selon S1 à S5, D1 et D4, mobile d'abord.
 6. Contrôleurs Stimulus : amélioration progressive, tout fonctionne sans JavaScript.
 7. Mise à jour de la documentation, puis relecture selon `REVIEW.md`.
+
+## Écarts au plan
+Constatés pendant la réalisation, consignés ici comme le demande le cycle :
+- **`RadioPills` a reçu un état d'erreur** (`id`, `error`) : le ton et le montant en avaient
+  besoin. La variante est ajoutée au styleguide.
+- **`FormErrorExtension`** (`src/Twig/`) : deux fonctions Twig, `first_error()` et
+  `error_summary()`, pour passer les erreurs des formulaires Symfony aux composants sans
+  logique dans les gabarits.
+- **`StepperOrientation`** (`src/Enum/`) : les deux formes du stepper sont une variante du même
+  composant, selon la convention des enums de variantes.
+- **Pastille de l'étape active cerclée de bordeaux**, et non d'or comme dans le wireframe D1 :
+  la charte interdit `or` pour une bordure porteuse d'information. Même chose pour le
+  soulignement de l'étape active dans la barre horizontale.
+- **Cadre des cartes de thème en `border-bordure` plein** (3,75:1) plutôt qu'à 50 % : contraste
+  des composants d'interface (WCAG 1.4.11).
+- **`default_locale: fr`** : les messages intégrés de Symfony (jeton CSRF, saisie illisible)
+  s'affichent en français.
+- **Confirmation** : « Votre carte est prête », et non « Votre carte est partie » (S5) : l'e-mail
+  n'est pas encore branché, le texte ne promet pas un envoi qui n'a pas lieu.
 
 ## Risques
 - **Stepper sur deux mises en page** : sur mobile, le formulaire est dans le `<li>` actif. Sur

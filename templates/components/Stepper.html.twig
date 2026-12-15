@@ -1,0 +1,83 @@
+{% set focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50' %}
+
+{% if this.isHorizontal %}
+    {# ------------------------------------------------ Horizontal : barre de progression #}
+    <nav aria-label="Progression" {{ attributes }}>
+        <ol class="flex items-start">
+            {% for step in this.steps %}
+                <li class="{{ loop.last ? '' : 'flex-1' }}"{% if this.isCurrent(step) %} aria-current="step"{% endif %}>
+                    <div class="flex items-center">
+                        <span class="{{ this.markerClasses(step) }}" aria-hidden="true">
+                            {%- if this.isDone(step) %}<twig:Icon name="check" class="h-4 w-4" />{% else %}{{ step.number }}{% endif -%}
+                        </span>
+                        {% if not loop.last %}<span class="mx-3 h-px flex-1 bg-bordure/60" aria-hidden="true"></span>{% endif %}
+                    </div>
+
+                    <p class="mt-2 text-sm">
+                        {% if this.isCurrent(step) %}
+                            <span class="sr-only">Étape en cours : </span>
+                            <span class="border-b-2 border-bordeaux pb-1 font-medium text-bordeaux">{{ step.label }}</span>
+                        {% elseif this.isDone(step) %}
+                            {# Marge négative : la cible fait 44 px sans décaler la ligne. #}
+                            <a href="{{ path('app_create_step', { step: step.value }) }}"
+                               class="-my-3 inline-flex min-h-[44px] items-center rounded-champ text-encre underline decoration-or underline-offset-4 transition-colors duration-300 ease-velin hover:decoration-bordeaux {{ focusRing }}">
+                                <span class="sr-only">Terminé : </span>{{ step.label }}<span class="sr-only"> ({{ this.summary(step) }}), modifier</span>
+                            </a>
+                        {% else %}
+                            <span class="sr-only">À venir : </span>
+                            <span class="text-chaud">{{ step.label }}</span>
+                        {% endif %}
+                    </p>
+                </li>
+            {% endfor %}
+        </ol>
+    </nav>
+{% else %}
+    {#
+        Vertical : la page du tunnel sur mobile. À partir de `md:`, seules restent les
+        lignes de l'étape active (titre et formulaire) ; la progression passe alors à la
+        variante horizontale, posée au-dessus par la page.
+    #}
+    <ol {{ attributes.defaults({ class: 'ml-3 border-l border-bordure/60 md:ml-0 md:border-0' }) }}>
+        {% for step in this.steps %}
+            {% if this.isCurrent(step) %}
+                <li class="relative pb-6 pl-8 md:p-0" aria-current="step">
+                    <span class="{{ this.markerClasses(step) }} md:hidden" aria-hidden="true">{{ step.number }}</span>
+
+                    {#
+                        Un seul titre : le nom court sur mobile, la consigne complète sur desktop.
+                        Le span masqué (display: none) n'est pas lu. tabindex="-1" : le contrôleur
+                        stepper y place le focus après un changement d'étape, pour l'annoncer.
+                    #}
+                    <h{{ headingLevel }} tabindex="-1" data-stepper-target="heading"
+                        class="scroll-mt-6 font-titre text-3xl font-semibold leading-none text-bordeaux focus:outline-none md:text-5xl">
+                        <span class="sr-only">Étape {{ step.number }} sur {{ this.total }}, en cours : </span>
+                        <span class="md:hidden">{{ step.label }}</span>
+                        <span class="hidden md:inline">{{ step.title }}</span>
+                    </h{{ headingLevel }}>
+
+                    <div class="mt-5 md:mt-8">{% block content %}{% endblock %}</div>
+                </li>
+            {% elseif this.isDone(step) %}
+                <li class="relative pb-5 pl-8 md:hidden">
+                    <span class="{{ this.markerClasses(step) }}" aria-hidden="true"><twig:Icon name="check" class="h-3 w-3" /></span>
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-sm">
+                            <span class="sr-only">Terminé : </span>
+                            <span class="text-chaud">{{ step.summaryLabel }}</span> · <span class="font-medium">{{ this.summary(step) }}</span>
+                        </p>
+                        <a href="{{ path('app_create_step', { step: step.value }) }}"
+                           class="-my-3 inline-flex min-h-[44px] shrink-0 items-center rounded-champ px-1 text-sm text-bordeaux underline decoration-or underline-offset-4 transition-colors duration-300 ease-velin hover:decoration-bordeaux {{ focusRing }}">
+                            Modifier<span class="sr-only"> : {{ step.label }}</span>
+                        </a>
+                    </div>
+                </li>
+            {% else %}
+                <li class="relative pb-5 pl-8 md:hidden">
+                    <span class="{{ this.markerClasses(step) }}" aria-hidden="true">{{ step.number }}</span>
+                    <p class="text-sm text-chaud"><span class="sr-only">À venir : </span>{{ step.label }}</p>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ol>
+{% endif %}

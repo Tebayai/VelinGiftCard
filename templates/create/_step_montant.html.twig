@@ -1,0 +1,22 @@
+{#
+    Étape 2 (wireframe S2) : quatre montants prédéfinis, ou un montant libre de 10 à 500 €.
+    Le contrôleur amount décoche les pastilles quand on tape un montant, et vide le champ
+    quand on choisit une pastille. Sans JavaScript, la saisie libre l'emporte.
+#}
+<div class="flex flex-col gap-5" data-controller="amount">
+    <twig:RadioPills name="{{ form.preset.vars.full_name }}" :id="form.preset.vars.id"
+                     legend="Montant" :value="form.preset.vars.value" :columns="2" :large="true"
+                     :options="constant('App\\Form\\AmountStepType::PRESETS')"
+                     :error="first_error(form.preset)"
+                     data-amount-target="presets" data-action="change->amount#presetChosen" />
+
+    <twig:TextField name="{{ form.customAmount.vars.full_name }}" :id="form.customAmount.vars.id"
+                    label="Autre montant (10 à 500 €)" type="number" placeholder="75"
+                    :min="10" :max="500" :value="form.customAmount.vars.value"
+                    :error="first_error(form.customAmount)"
+                    data-amount-target="custom" data-action="input->amount#customTyped" />
+
+    <p class="text-sm text-chaud">Montants fictifs : aucun paiement n'est demandé.</p>
+</div>
+{% do form.preset.setRendered() %}
+{% do form.customAmount.setRendered() %}

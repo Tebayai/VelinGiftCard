@@ -6,6 +6,8 @@
     { id: 'boutons',   label: 'Boutons' },
     { id: 'champs',    label: 'Champs' },
     { id: 'pastilles', label: 'Pastilles radio' },
+    { id: 'themes',    label: 'Cartes de thème' },
+    { id: 'stepper',   label: 'Stepper' },
     { id: 'alertes',   label: 'Alertes' },
     { id: 'attente',   label: 'Attente' },
     { id: 'structure', label: 'Structure' },
@@ -14,7 +16,7 @@
 {% block body %}
 <div class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
 
-    <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Étape 1 · Fondations UI</p>
+    <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Étapes 1 et 3 · Composants</p>
     <h1 class="mt-4 font-titre text-5xl font-semibold leading-none text-bordeaux sm:text-6xl">Styleguide</h1>
     <p class="mt-4 max-w-prose leading-relaxed text-chaud">
         Catalogue des composants Twig, avec leurs états. Page de travail : elle renvoie une
@@ -172,6 +174,61 @@
                 <twig:RadioPills name="sg-theme" legend="Thème de la carte" value="classique" :legendHidden="true"
                                  :options="{ classique: 'Classique', noel: 'Noël', anniversaire: 'Anniversaire' }" />
             </div>
+
+            <div>
+                <p class="mb-3 text-sm text-chaud">
+                    État d'erreur : texte et icône sous le groupe, reliés au
+                    <code class="text-encre">&lt;fieldset&gt;</code> par <code class="text-encre">aria-describedby</code>.
+                </p>
+                <twig:RadioPills name="sg-ton-ko" legend="Ton du message"
+                                 :options="{ chaleureux: 'Chaleureux', complice: 'Complice', solennel: 'Solennel' }"
+                                 error="Choisissez un ton." />
+            </div>
+        </div>
+    </section>
+
+    {# ------------------------------------------------------- Cartes de thème #}
+    <section id="themes" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-themes">
+        <h2 id="h-themes" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Cartes de thème</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            Étape 1 du tunnel. Un vrai bouton radio enveloppé dans une carte : le cadre passe au
+            bordeaux et le badge « Choisi » apparaît. Le bandeau accueillera le motif SVG du thème
+            (étape 4 du plan).
+        </p>
+
+        <fieldset class="mt-8">
+            <legend class="sr-only">Thème de la carte (démonstration)</legend>
+            <div class="grid gap-4 md:grid-cols-3 md:gap-5">
+                <twig:ThemeCard theme="classique" name="sg-themecard" />
+                <twig:ThemeCard theme="noel" name="sg-themecard" :checked="true" />
+                <twig:ThemeCard theme="anniversaire" name="sg-themecard" />
+            </div>
+        </fieldset>
+    </section>
+
+    {# ---------------------------------------------------------------- Stepper #}
+    <section id="stepper" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-stepper">
+        <h2 id="h-stepper" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Stepper</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            Toujours un <code class="text-encre">&lt;ol&gt;</code>, avec <code class="text-encre">aria-current="step"</code>
+            sur l'étape active. Les étapes terminées se replient en une ligne avec « Modifier ».
+            Le tunnel pose les deux variantes : la verticale porte le formulaire sur mobile ; à partir
+            de <code class="text-encre">md:</code>, elle ne garde que l'étape active et l'horizontale
+            prend le relais. Réduisez la fenêtre pour voir la verticale complète.
+        </p>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Horizontal, étape 1</h3>
+        <twig:Stepper orientation="horizontal" current="theme" class="mt-4" />
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Horizontal, étape 3</h3>
+        <twig:Stepper orientation="horizontal" current="destinataire"
+                      :summaries="{ theme: 'Classique', montant: '50 €' }" class="mt-4" />
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Vertical, étape 2</h3>
+        <div class="mt-4 max-w-md">
+            <twig:Stepper current="montant" :summaries="{ theme: 'Classique' }" :headingLevel="4">
+                <p class="text-chaud">Contenu de l'étape active : ici, le formulaire.</p>
+            </twig:Stepper>
         </div>
     </section>
 

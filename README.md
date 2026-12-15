@@ -79,9 +79,11 @@ symfony php bin/phpunit
 | `src/Twig/Components/` | classes PHP des composants (propriétés typées) |
 | `src/Entity/GiftCard.php` | la carte cadeau : champs, contraintes groupées par étape, transitions de statut |
 | `src/Repository/` | requêtes, dont `findDueForSending()` pour l'envoi programmé |
-| `src/Service/` | logique métier (`CodeGenerator`) |
+| `src/Controller/CreateController.php` | le tunnel : une URL par étape, confirmation |
+| `src/Form/` | un formulaire par étape du tunnel |
+| `src/Service/` | logique métier (`CodeGenerator`, `CardDraft`, `FallbackMessage`, `CardCreator`) |
 | `src/DataFixtures/` | jeu de démonstration |
-| `src/Enum/` | énumérations : variantes de composants et valeurs du modèle (`Theme`, `Tone`, `CardStatus`) |
+| `src/Enum/` | énumérations : variantes de composants et valeurs du modèle (`Theme`, `Tone`, `CardStatus`, `TunnelStep`) |
 | `/_styleguide` | catalogue de référence des composants, 404 en production |
 | `config/packages/symfonycasts_tailwind.yaml` | version du binaire Tailwind |
 
@@ -117,6 +119,12 @@ styleguide interne.
 enums `Theme`, `Tone` et `CardStatus`, migration, `CodeGenerator` (code public de douze
 caractères, non devinable), `GiftCardRepository` et fixtures de démonstration.
 
-Prochaine étape : le tunnel de création en quatre étapes et le composant `Stepper`.
+Étape 3 terminée : le tunnel de création en quatre étapes (<http://127.0.0.1:8000/creer>),
+carte conservée en session, un formulaire par étape, composants `Stepper` et `ThemeCard`,
+aperçu en direct sur grand écran, enregistrement en fin de tunnel et confirmation.
+Le message est prérempli par un texte de repli tant que l'IA n'est pas branchée,
+et l'e-mail n'est pas encore envoyé (étape 5).
+
+Prochaine étape : la carte animée (composant `GiftCard`, motifs SVG, page `/carte/{code}`).
 
 Pour voir les composants : `symfony serve -d` puis <http://127.0.0.1:8000/_styleguide>.

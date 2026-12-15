@@ -28,12 +28,14 @@ Toujours via `symfony` : le `php` du PATH est en 8.2.
 | `tests/Repository/` | recherche par code, `findDueForSending()` (échéance, ordre, limite) |
 | `tests/DataFixtures/` | validité des fixtures et stabilité de leurs codes |
 | `tests/Twig/Components/` | rendu et variantes des composants (`Button`, `Alert`, `TextField`, `RadioPills`) |
-| `tests/Controller/` | accueil en français ; `/_styleguide` : chaque composant s'affiche, chaque champ a un label visible, les erreurs sont reliées à leur champ |
+| `tests/Controller/` | accueil en français ; `/_styleguide` : chaque composant s'affiche, chaque champ a un label visible, les erreurs sont reliées à leur champ ; **tunnel** (`CreateControllerTest`) : redirections entre étapes, parcours complet immédiat et programmé, dates passées, montants hors bornes, résumé d'erreurs, retour après « Modifier », rien en base avant la fin |
+| `tests/Enum/` | `TunnelStep` : ordre, voisins, slugs, groupes de validation |
+| `tests/Service/` (suite) | `CardDraft` (aller-retour en session, étapes terminées, accès), `FallbackMessage` (120 caractères au plus) |
+| `tests/Twig/Components/StepperTest.php` | états terminé et actif, formes courtes, pastille active sans `or` |
 
 ## À venir, par étape du plan
 | Étape | Tests prévus |
 |---|---|
-| 3 Tunnel | un test fonctionnel par étape du stepper, conservation en session, « Modifier » une étape validée, rien en base avant la fin |
 | 4 Carte animée | page `/carte/{code}`, 404 sur code inconnu, contenu visible sans animation |
 | 5 E-mail | `CardMailer` (destinataire, contenu échappé), envoi programmé par le Scheduler, statuts |
 | 5 IA | `MessageGenerator` avec un client HTTP simulé : réponse, erreur, clé absente, repli |

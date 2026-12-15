@@ -1,0 +1,24 @@
+<label {{ attributes.defaults({ class: 'relative block cursor-pointer' }) }}>
+    {# `sr-only` et non `hidden` : l'input reste focusable et annoncé. data-label sert à l'aperçu en direct. #}
+    <input type="radio" name="{{ name }}" value="{{ theme.value }}" data-label="{{ theme.label }}"
+        {%- if checked %} checked{% endif %}
+        class="peer sr-only">
+
+    {#
+        Badge « Choisi » : redondant avec l'annonce « coché » du lecteur d'écran, d'où aria-hidden.
+        12 px : étiquette d'état, pas du corps de texte ; la sélection se lit aussi au cadre bordeaux.
+    #}
+    <span class="absolute right-3 top-3 z-10 hidden items-center gap-1 rounded-champ bg-bordeaux px-2 py-1 text-xs uppercase tracking-[.12em] text-beige-50 peer-checked:flex" aria-hidden="true">
+        <twig:Icon name="check" class="h-3 w-3" />Choisi
+    </span>
+
+    <span class="block overflow-hidden rounded-carte border-2 border-bordure bg-white/40 transition-colors duration-300 ease-velin peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">
+        <span class="block h-20 bg-bordeaux-profond md:h-28" aria-hidden="true">
+            {%- block illustration %}{% endblock -%}
+        </span>
+        <span class="block p-4">
+            <span class="block font-titre text-2xl font-semibold text-bordeaux">{{ theme.label }}</span>
+            <span class="mt-1 block text-sm text-chaud">{{ theme.description }}</span>
+        </span>
+    </span>
+</label>

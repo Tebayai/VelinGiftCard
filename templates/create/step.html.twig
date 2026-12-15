@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ step.label }} · Créer une carte · Vélin{% endblock %}
+
+{% block body %}
+    {% set hasErrors = form.vars.submitted and not form.vars.valid %}
+
+    {#
+        Contrôleurs Stimulus, tous facultatifs (sans JavaScript, le tunnel fonctionne) :
+        - stepper : défilement et focus sur l'étape active, ou sur le résumé d'erreurs ;
+        - card-preview : aperçu en direct, à chaque saisie ;
+        - send-mode : champs de date et libellé du bouton, à l'étape 4.
+    #}
+    <div class="mx-auto max-w-6xl px-4 pb-10 md:px-10"
+         data-controller="stepper card-preview send-mode"
+         data-stepper-focus-value="{{ hasErrors ? 'errors' : (step.number > 1 ? 'heading' : '') }}"
+         data-action="input->card-preview#update change->card-preview#update change->send-mode#sync">
+
+        <twig:Stepper orientation="horizontal" :current="step" :summaries="summaries" class="hidden pt-8 md:block" />
+
+        <div class="mt-6 md:mt-10 lg:grid lg:grid-cols-[1fr_380px] lg:gap-12">
+            {#
+                novalidate : les erreurs sont celles du serveur, avec leur icône, leur texte
+                et le résumé ; les bulles du navigateur ne suivent ni la charte ni la langue.
+            #}
+            {{ form_start(form, { attr: { novalidate: 'novalidate' } }) }}
+                <twig:Stepper :current="step" :summaries="summaries" :headingLevel="1">
+                    {% if hasErrors %}
+                        {{ include('create/_error_summary.html.twig') }}
+                    {% endif %}
+
+                    {{ include('create/_step_' ~ step.value ~ '.html.twig') }}
+                </twig:Stepper>
+
+                {#
+                    Barre d'actions collée en bas de l'écran sur mobile (wireframes S1 à S4),
+                    dans le flux sur desktop. flex-wrap : à 320 px, les deux boutons passent
+                    l'un sous l'autre (voir le styleguide, « Largeurs »).
+                #}
+                <div class="sticky bottom-0 -mx-4 mt-6 border-t border-bordure/30 bg-beige-50 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] md:static md:mx-0 md:mt-10 md:border-0 md:p-0">
+                    <div class="flex flex-wrap gap-3 md:justify-end">
+                        {% if step.previous %}
+                            <twig:Button variant="secondary" href="{{ path('app_create_step', { step: step.previous.value }) }}" class="flex-1 md:flex-none">
+                                Retour
+                            </twig:Button>
+                        {% endif %}
+
+                        <twig:Button variant="primary" type="submit" class="flex-[2] md:flex-none" data-send-mode-target="submit">
+                            {%- if step.isLast %}Envoyer la carte
+                            {%- elseif step.value == 'destinataire' %}Générer l'aperçu
+                            {%- else %}Continuer{% endif -%}
+                        </twig:Button>
+                    </div>
+                </div>
+            {{ form_end(form) }}
+
+            {# Aperçu en direct, sur grand écran et jusqu'à l'étape 3. À l'étape 4, la carte est dans le contenu. #}
+            {% if not step.isLast %}
+                <aside aria-label="Aperçu de la carte" class="hidden self-start rounded-carte bg-beige-100 p-6 lg:sticky lg:top-6 lg:block">
+                    <p class="text-sm font-medium text-chaud">Aperçu en direct</p>
+                    {{ include('create/_preview.html.twig') }}
+                    <p class="mt-3 text-sm text-chaud">La carte se met à jour à chaque choix.</p>
+                </aside>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{#
+    Résumé d'erreurs en haut de l'étape (wireframe S3) : chaque message renvoie à son champ.
+    Le contrôleur stepper y place le focus après une soumission refusée.
+#}
+{% set errors = error_summary(form) %}
+<twig:Alert title="{{ errors|length }} {{ errors|length > 1 ? 'points à corriger' : 'point à corriger' }}"
+            class="mb-6" tabindex="-1" data-stepper-target="summary">
+    <ul class="mt-1 text-encre">
+        {% for error in errors %}
+            <li>
+                {% if error.id %}
+                    <a href="#{{ error.id }}"
+                       class="inline-flex min-h-[44px] items-center rounded-champ underline decoration-or underline-offset-4 hover:decoration-bordeaux focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">
+                        {{ error.message }}
+                    </a>
+                {% else %}
+                    {{ error.message }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</twig:Alert>

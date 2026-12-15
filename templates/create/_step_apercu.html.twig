@@ -1,0 +1,37 @@
+{#
+    Étape 4 (wireframes S4 et D4) : la carte, le message modifiable, le moment de l'envoi.
+    Le message vient de FallbackMessage tant que l'IA n'est pas branchée.
+#}
+<div class="flex flex-col gap-6">
+    {{ include('create/_preview.html.twig') }}
+
+    <twig:Textarea name="{{ form.message.vars.full_name }}" :id="form.message.vars.id"
+                   label="Message de la carte" :maxlength="120" :rows="3"
+                   help="120 caractères maximum. Vous pouvez le modifier."
+                   :value="form.message.vars.value" :error="first_error(form.message)" />
+
+    <twig:RadioPills name="{{ form.sendMode.vars.full_name }}" :id="form.sendMode.vars.id"
+                     legend="Envoi" :value="form.sendMode.vars.value"
+                     :options="{ now: 'Maintenant', later: 'Programmer' }"
+                     :error="first_error(form.sendMode)" />
+
+    {#
+        Visibles par défaut : sans JavaScript, on peut toujours programmer. Le contrôleur
+        send-mode les masque (attribut hidden) seulement quand « Maintenant » est choisi.
+    #}
+    <div class="grid gap-4 sm:grid-cols-2" data-send-mode-target="schedule">
+        <twig:TextField name="{{ form.sendDate.vars.full_name }}" :id="form.sendDate.vars.id"
+                        label="Date" type="date" :min="'now'|date('Y-m-d', 'Europe/Paris')"
+                        :value="form.sendDate.vars.value" :error="first_error(form.sendDate)" />
+
+        <twig:TextField name="{{ form.sendTime.vars.full_name }}" :id="form.sendTime.vars.id"
+                        label="Heure" type="time"
+                        :value="form.sendTime.vars.value" :error="first_error(form.sendTime)" />
+
+        <p class="text-sm text-chaud sm:col-span-2">Heure de Paris. L'e-mail partira à ce moment précis.</p>
+    </div>
+</div>
+{% do form.message.setRendered() %}
+{% do form.sendMode.setRendered() %}
+{% do form.sendDate.setRendered() %}
+{% do form.sendTime.setRendered() %}

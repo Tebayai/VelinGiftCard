@@ -1,0 +1,33 @@
+{# Étape 3 (wireframe S3) : tout sur un écran, le ton en trois pastilles. #}
+{% set tones = {} %}
+{% for choice in form.tone.vars.choices %}
+    {% set tones = tones|merge({ (choice.value): choice.label }) %}
+{% endfor %}
+
+<div class="flex flex-col gap-6">
+    <twig:TextField name="{{ form.recipientFirstName.vars.full_name }}" :id="form.recipientFirstName.vars.id"
+                    label="Prénom du destinataire" :value="form.recipientFirstName.vars.value"
+                    autocomplete="off" :error="first_error(form.recipientFirstName)" />
+
+    <twig:TextField name="{{ form.recipientEmail.vars.full_name }}" :id="form.recipientEmail.vars.id"
+                    label="E-mail du destinataire" type="email" :value="form.recipientEmail.vars.value"
+                    autocomplete="off" :error="first_error(form.recipientEmail)" />
+
+    <twig:TextField name="{{ form.senderName.vars.full_name }}" :id="form.senderName.vars.id"
+                    label="Votre prénom" help="Il signera la carte." :value="form.senderName.vars.value"
+                    autocomplete="given-name" :error="first_error(form.senderName)" />
+
+    <twig:RadioPills name="{{ form.tone.vars.full_name }}" :id="form.tone.vars.id"
+                     legend="Ton du message" :value="form.tone.vars.value" :options="tones"
+                     :error="first_error(form.tone)" />
+
+    <twig:Textarea name="{{ form.extraDetail.vars.full_name }}" :id="form.extraDetail.vars.id"
+                   label="Un détail à mentionner ?" :required="false" :maxlength="200"
+                   help="Un souvenir, une anecdote : le message s'en inspirera."
+                   :value="form.extraDetail.vars.value" :error="first_error(form.extraDetail)" />
+</div>
+{% do form.recipientFirstName.setRendered() %}
+{% do form.recipientEmail.setRendered() %}
+{% do form.senderName.setRendered() %}
+{% do form.tone.setRendered() %}
+{% do form.extraDetail.setRendered() %}

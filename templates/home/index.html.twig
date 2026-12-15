@@ -45,10 +45,8 @@
         </div>
 
         <div class="mt-10 flex flex-wrap gap-4">
-            <a href="{{ path('app_home') }}"
-               class="inline-flex h-12 items-center rounded-champ bg-bordeaux px-8 text-sm font-medium uppercase tracking-[.16em] text-beige-50 transition-colors duration-300 ease-velin hover:bg-bordeaux-profond focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">
-                Bouton principal
-            </a>
+            {# Entrée du tunnel, en attendant l'accueil définitif (étape 7 du plan). #}
+            <twig:Button variant="primary" href="{{ path('app_create') }}">Créer une carte</twig:Button>
             <a href="{{ path('app_home') }}"
                class="inline-flex h-12 items-center rounded-champ border border-bordeaux px-8 text-sm font-medium uppercase tracking-[.16em] text-bordeaux transition-colors duration-300 ease-velin hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">
                 Bouton secondaire

@@ -47,8 +47,12 @@ AssetMapper + Stimulus. Mailer, Messenger (transport Doctrine), Scheduler. HttpC
 Dompdf pour le PDF.
 
 ## Architecture
-- Contrôleurs fins, logique dans `src/Service/` : `CodeGenerator` posé ; à venir
+- Contrôleurs fins, logique dans `src/Service/` : `CodeGenerator`, `CardDraft` (brouillon en
+  session), `FallbackMessage`, `CardCreator` (écriture en fin de tunnel) posés ; à venir
   `MessageGenerator`, `CardMailer`, `CardPdfRenderer`.
+- Tunnel : `CreateController`, une URL par étape (`/creer/{etape}`, enum `TunnelStep`), un
+  formulaire par étape dans `src/Form/`, rendu par nos composants via `first_error()` et
+  `error_summary()` (`src/Twig/FormErrorExtension.php`), jamais par `form_row()`.
 - Composants : gabarit dans `templates/components/`, classe typée dans `src/Twig/Components/`,
   variantes en enums dans `src/Enum/`. Catalogue vivant : `/_styleguide` (404 en production).
 - `GiftCard` : écrite en base **seulement à la fin du tunnel** (session pendant les 4 étapes).
@@ -77,5 +81,6 @@ Dompdf pour le PDF.
 - Mettre des classes Tailwind dans `src/Enum/`.
 
 ## Avancement
-Étapes 1 (fondations UI) et 2 (données) faites. Prochaine : étape 3, tunnel de création et
-composant `Stepper`. Détail : `docs/03-build/plan-de-realisation.md`.
+Étapes 1 (fondations UI), 2 (données) et 3 (tunnel, `Stepper`, `ThemeCard`) faites ; tests de
+l'étape 3 à confirmer. Prochaine : étape 4, carte animée (`GiftCard`, motifs SVG, `/carte/{code}`).
+Détail : `docs/03-build/plan-de-realisation.md`.

@@ -17,15 +17,18 @@ Documents de design associés, dans ce dossier :
 | Écran | Route | Contenu | Composants |
 |---|---|---|---|
 | S0 Accueil | `/` | Une promesse, un seul bouton « Créer une carte », la carte en démonstration | Header, Button, GiftCard, Footer |
-| S1 Thème | `/creer` | Classique, Noël, Anniversaire ; « Continuer » désactivé tant que rien n'est choisi | Stepper, ThemeCard |
-| S2 Montant | `/creer` | 25, 50, 100, 200 € ou « Autre montant » de 10 à 500 € | Stepper, RadioPills, TextField |
-| S3 Destinataire | `/creer` | Prénom et e-mail du destinataire, prénom de l'expéditeur, ton, détail facultatif | TextField, Textarea, RadioPills, Alert |
-| S4 Aperçu et envoi | `/creer` | Carte animée, message de l'IA modifiable, envoi maintenant ou programmé, PDF | GiftCard, Textarea, Loader, Alert, Button |
+| S1 Thème | `/creer/theme` | Classique, Noël, Anniversaire ; « Continuer » désactivé tant que rien n'est choisi | Stepper, ThemeCard |
+| S2 Montant | `/creer/montant` | 25, 50, 100, 200 € ou « Autre montant » de 10 à 500 € | Stepper, RadioPills, TextField |
+| S3 Destinataire | `/creer/destinataire` | Prénom et e-mail du destinataire, prénom de l'expéditeur, ton, détail facultatif | TextField, Textarea, RadioPills, Alert |
+| S4 Aperçu et envoi | `/creer/apercu` | Carte animée, message de l'IA modifiable, envoi maintenant ou programmé, PDF | GiftCard, Textarea, Loader, Alert, Button |
 | S5 Confirmation | `/creer/confirmation/{code}` | Ce qui va se passer, avec la date exacte si l'envoi est programmé | Button |
 | R1 Carte du destinataire | `/carte/{code}` | Carte fermée, « Ouvrir ma carte », puis carte ouverte et PDF | GiftCard, Button |
 | R2 Introuvable | `/carte/{code}` inconnu | 404 au ton de la marque, une seule issue | Button |
 | E1 E-mail | — | Tables et styles en ligne, un PNG statique par thème, lien de secours en clair | — |
 | P1 PDF | `/carte/{code}/pdf` | A5 paysage (210 × 148 mm), version statique, code affiché `K7M2-QX9T-PA4B` | — |
+
+`/creer` redirige vers la première étape incomplète ; viser par l'URL une étape dont une
+précédente est incomplète redirige vers celle-ci.
 
 **Stepper** : vertical sur mobile, les étapes terminées se replient en une ligne avec « Modifier ».
 À partir de `md:`, horizontal, une étape à la fois, aperçu en direct collant à droite.
@@ -94,6 +97,8 @@ Règles métier :
 | D1 | Envoi programmé | Composant **Scheduler** qui envoie à intervalle régulier les cartes dont `sendAt` est passé, avec un statut `scheduled` en base. Plus robuste qu'un `DelayStamp` si le worker redémarre. | prise |
 | D2 | Base de données | SQLite (`var/data_dev.db`), suffisante pour le projet | prise |
 | D3 | CSS | Tailwind 3.4 en utilitaires, binaire autonome, sans Node | prise |
+| D6 | URL du tunnel | Une URL par étape (`/creer/{etape}`) : bouton « Retour » du navigateur, fonctionnement sans JavaScript, tests simples | prise (étape 3) |
+| D7 | Fin du tunnel avant l'e-mail | La carte est enregistrée (`draft` ou `scheduled`) et une confirmation minimale s'affiche ; l'étape 5 y branchera l'envoi | prise (étape 3) |
 | D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo | **ouverte**, avant l'étape 10 |
 | D5 | Hébergement | mutualisé avec PHP et cron, ou conteneurs | **ouverte**, étape 10 |
 
