@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service;
+
+use App\Entity\GiftCard;
+use App\Enum\Theme;
+use App\Enum\Tone;
+use App\Enum\TunnelStep;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
+
+/**
+ * La carte en cours de création, conservée en session pendant les quatre étapes.
+ *
+ * On stocke des valeurs simples plutôt que l'entité sérialisée : une session survit
+ * à une modification de la classe, et la carte n'a pas besoin de code avant la fin.
+ * Chaque requête reconstruit une GiftCard neuve à partir de ces valeurs.
+ */
+final class CardDraft
+{
+    private const string SESSION_KEY = 'velin.card_draft';
+
+    public function __construct(
+        private readonly RequestStack $requestStack,
+        private readonly ValidatorInterface $validator,
+    ) {
+    }
+
+    /**
+     * La carte telle que l'utilisateur l'a remplie jusqu'ici.
+     *
+     * Le code vide convient au tunnel, qui n'enregistre rien ; le vrai code n'est tiré
+     * qu'au moment de l'écriture en base (voir CardCreator).
+     */
+    public function card(string $code = ''): GiftCard
+    {
+        $data = $this->requestStack->getSession()->get(self::SESSION_KEY, []);
+
+        $card = (new GiftCard($code))
+            ->setTheme(Theme::tryFrom($data['theme'] ?? ''))
+            ->setAmount($data['amount'] ?? null)
+            ->setRecipientFirstName($data['recipientFirstName'] ?? null)
+            ->setRecipientEmail($data['recipientEmail'] ?? null)
+            ->setSenderName($data['senderName'] ?? null)
+            ->setTone(Tone::tryFrom($data['tone'] ?? ''))
+            ->setExtraDetail($data['extraDetail'] ?? null)
+            ->setMessage($data['message'] ?? null);
+
+        if (isset($data['sendAt'])) {
+            $card->scheduleFor(new \DateTimeImmutable($data['sendAt']));
+        }
+
+        return $card;
+    }
+
+    public function save(GiftCard $card): void
+    {
+        $this->requestStack->getSession()->set(self::SESSION_KEY, [
+            'theme' => $card->getTheme()?->value,
+            'amount' => $card->getAmount(),
+            'recipientFirstName' => $card->getRecipientFirstName(),
+            'recipientEmail' => $card->getRecipientEmail(),
+            'senderName' => $card->getSenderName(),
+            'tone' => $card->getTone()?->value,
+            'extraDetail' => $card->getExtraDetail(),
+            'message' => $card->getMessage(),
+            // Format ATOM : garde le fuseau, pour relire exactement le même instant.
+            'sendAt' => $card->isScheduled() ? $card->getSendAt()?->format(\DATE_ATOM) : null,
+        ]);
+    }
+
+    public function clear(): void
+    {
+        $this->requestStack->getSession()->remove(self::SESSION_KEY);
+    }
+
+    /**
+     * Les étapes dont le groupe de validation passe, dans l'ordre du tunnel.
+     *
+     * @return list<TunnelStep>
+     */
+    public function completedSteps(): array
+    {
+        $card = $this->card();
+
+        return array_values(array_filter(
+            TunnelStep::cases(),
+            fn (TunnelStep $step): bool => 0 === \count($this->validator->validate($card, null, [$step->validationGroup()])),
+        ));
+    }
+
+    /** La première étape à remplir, ou null si la carte est complète. */
+    public function firstIncompleteStep(): ?TunnelStep
+    {
+        $completed = $this->completedSteps();
+
+        foreach (TunnelStep::cases() as $step) {
+            if (!\in_array($step, $completed, true)) {
+                return $step;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Une étape est accessible quand toutes celles qui la précèdent sont remplies :
+     * on peut revenir en arrière, pas sauter en avant par l'URL.
+     */
+    public function isReachable(TunnelStep $step): bool
+    {
+        $first = $this->firstIncompleteStep();
+
+        return null === $first || $step->number() <= $first->number();
+    }
+}

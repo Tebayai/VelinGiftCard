@@ -25,6 +25,16 @@ enum Theme: string
         };
     }
 
+    /** Courte description sous le nom du thème, à l'étape 1 du tunnel (wireframe S1). */
+    public function description(): string
+    {
+        return match ($this) {
+            self::Classique => 'Monogramme et laurier, pour toute occasion.',
+            self::Noel => 'Un sapin au trait et quelques étoiles.',
+            self::Anniversaire => 'Trois bougies sur un gâteau.',
+        };
+    }
+
     /**
      * Phrase lue par le lecteur d'écran à la place du motif décoratif.
      */

@@ -41,6 +41,27 @@ final class RadioPills
     /** Pastilles hautes en Cormorant, pour les montants. */
     public bool $large = false;
 
+    /** Identifiant du groupe, cible des liens du résumé d'erreurs. Calculé depuis `name` s'il manque. */
+    public ?string $id = null;
+
+    /** Message d'erreur du groupe : texte et icône sous les pastilles, relié par `aria-describedby`. */
+    public ?string $error = null;
+
+    public function groupId(): string
+    {
+        return $this->id ?? 'f-'.preg_replace('/[^a-z0-9]+/i', '-', $this->name);
+    }
+
+    public function errorId(): string
+    {
+        return $this->groupId().'-erreur';
+    }
+
+    public function hasError(): bool
+    {
+        return null !== $this->error && '' !== $this->error;
+    }
+
     public function layoutClasses(): string
     {
         return match ($this->columns) {
