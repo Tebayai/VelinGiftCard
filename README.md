@@ -7,7 +7,7 @@ Le parcours tient en quatre étapes : choisir un thème (Classique, Noël, Anniv
 ## Identité
 - Bordeaux foncé, beige et or léger, sans dégradé
 - Titres en Cormorant Garamond, interface en Jost
-- Charte de marque : `Guide_de_style_velin.html` — composants : <http://127.0.0.1:8000/_styleguide>
+- Charte de marque : `docs/02-design/Guide_de_style_velin.html` — composants : <http://127.0.0.1:8000/_styleguide>
 
 ## Stack installée
 | Brique | Version | Remarque |
@@ -85,14 +85,28 @@ symfony php bin/phpunit
 | `/_styleguide` | catalogue de référence des composants, 404 en production |
 | `config/packages/symfonycasts_tailwind.yaml` | version du binaire Tailwind |
 
-`tailwind.config.js` reprend les tokens de `Guide_de_style_velin.html` : la charte reste la
+`tailwind.config.js` reprend les tokens de `docs/02-design/Guide_de_style_velin.html` : la charte reste la
 source de vérité pour les couleurs, la typographie et les formes. Pour les composants, c'est
 `/_styleguide` qui fait référence, parce qu'il est rendu par le code lui-même ; toute nouvelle
 variante s'y ajoute.
 
 ## Documents du projet
-- `CLAUDE.md` : règles de conception et de code
-- `Guide_de_style_velin.html` : charte de marque (couleurs, typographie, formes)
+La documentation suit le cycle AI-native SDLC (Plan, Design, Build, Test, Deploy, Maintain) :
+chaque étape laisse un document versionné que la suivante lit. Point d'entrée : [`docs/README.md`](docs/README.md).
+
+| Document | Rôle |
+|---|---|
+| [`docs/01-plan/intent.md`](docs/01-plan/intent.md) | intention : problème, utilisateurs, contraintes |
+| [`docs/02-design/spec.md`](docs/02-design/spec.md) | spécification : parcours, modèle de données, routes, décisions |
+| [`docs/02-design/Guide_de_style_velin.html`](docs/02-design/Guide_de_style_velin.html) | charte de marque (couleurs, typographie, formes) |
+| [`docs/02-design/wireframes_velin.html`](docs/02-design/wireframes_velin.html) | wireframes des écrans |
+| [`docs/03-build/plan-de-realisation.md`](docs/03-build/plan-de-realisation.md) | étapes, jalons, avancement |
+| [`docs/04-test/strategie-de-tests.md`](docs/04-test/strategie-de-tests.md) | ce qui est testé et comment |
+| [`docs/05-deploy/deploiement.md`](docs/05-deploy/deploiement.md) | liste de contrôle de mise en ligne |
+| [`docs/06-maintain/maintenance.md`](docs/06-maintain/maintenance.md) | surveillance et retour au début du cycle |
+| [`CLAUDE.md`](CLAUDE.md) | contexte de Claude Code (commandes, conventions, pièges) |
+| [`REVIEW.md`](REVIEW.md) | politique de relecture |
+| [`.claude/skills/velin-design/`](.claude/skills/velin-design/SKILL.md) | règles de design appliquées par Claude |
 
 ## Statut
 Étape 1 terminée : gabarit de base, neuf composants Twig (`Button`, `TextField`,

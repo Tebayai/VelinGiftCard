@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-// Tokens Vélin. Source de vérité : Guide_de_style_velin.html.
+// Tokens Vélin. Source de vérité : docs/02-design/Guide_de_style_velin.html.
 // Toute modification ici doit être reportée dans la charte, et inversement.
 module.exports = {
   content: [

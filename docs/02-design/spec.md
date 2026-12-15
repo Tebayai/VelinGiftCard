@@ -1,0 +1,104 @@
+# Spécification : Vélin
+
+**Statut** : validée · **Lit** : [`../01-plan/intent.md`](../01-plan/intent.md) ·
+**Alimente** : [`../03-build/plan-de-realisation.md`](../03-build/plan-de-realisation.md)
+
+Documents de design associés, dans ce dossier :
+- [`Guide_de_style_velin.html`](Guide_de_style_velin.html) : **charte de marque, figée**
+  (couleurs, typographie, formes, principes). Ses tokens sont reportés dans `tailwind.config.js`.
+- [`wireframes_velin.html`](wireframes_velin.html) : les écrans S0 à S5, R1, R2, E1, P1 et
+  les variantes desktop, avec leurs états (erreur, chargement, envoi programmé).
+- Le catalogue des composants est la page `/_styleguide`, rendue par le code : toute nouvelle
+  variante s'y ajoute.
+- Les règles de design applicables au code sont dans le skill
+  [`velin-design`](../../.claude/skills/velin-design/SKILL.md).
+
+## 1. Parcours
+| Écran | Route | Contenu | Composants |
+|---|---|---|---|
+| S0 Accueil | `/` | Une promesse, un seul bouton « Créer une carte », la carte en démonstration | Header, Button, GiftCard, Footer |
+| S1 Thème | `/creer` | Classique, Noël, Anniversaire ; « Continuer » désactivé tant que rien n'est choisi | Stepper, ThemeCard |
+| S2 Montant | `/creer` | 25, 50, 100, 200 € ou « Autre montant » de 10 à 500 € | Stepper, RadioPills, TextField |
+| S3 Destinataire | `/creer` | Prénom et e-mail du destinataire, prénom de l'expéditeur, ton, détail facultatif | TextField, Textarea, RadioPills, Alert |
+| S4 Aperçu et envoi | `/creer` | Carte animée, message de l'IA modifiable, envoi maintenant ou programmé, PDF | GiftCard, Textarea, Loader, Alert, Button |
+| S5 Confirmation | `/creer/confirmation/{code}` | Ce qui va se passer, avec la date exacte si l'envoi est programmé | Button |
+| R1 Carte du destinataire | `/carte/{code}` | Carte fermée, « Ouvrir ma carte », puis carte ouverte et PDF | GiftCard, Button |
+| R2 Introuvable | `/carte/{code}` inconnu | 404 au ton de la marque, une seule issue | Button |
+| E1 E-mail | — | Tables et styles en ligne, un PNG statique par thème, lien de secours en clair | — |
+| P1 PDF | `/carte/{code}/pdf` | A5 paysage (210 × 148 mm), version statique, code affiché `K7M2-QX9T-PA4B` | — |
+
+**Stepper** : vertical sur mobile, les étapes terminées se replient en une ligne avec « Modifier ».
+À partir de `md:`, horizontal, une étape à la fois, aperçu en direct collant à droite.
+
+**États de S4** (tous dessinés dans les wireframes) :
+- *message prêt* : carte animée, message modifiable, « Régénérer le message » ;
+- *chargement* : la carte garde sa forme (pas de saut de mise en page), actions désactivées ;
+- *erreur de l'IA* : « Réessayer » ou « Écrire mon message » ; les choix sont conservés,
+  l'utilisateur n'est jamais bloqué ;
+- *envoi programmé* : champs date et heure natifs, heure de Paris, le bouton devient
+  « Programmer l'envoi ».
+
+## 2. Modèle de données : entité `GiftCard`
+| Champ | Type | Règle |
+|---|---|---|
+| id | int | clé primaire, jamais exposée |
+| code | string(12), unique | public, non devinable |
+| theme | enum `Theme` | `classique`, `noel`, `anniversaire` |
+| amount | int | euros, 10 à 500, fictif |
+| recipientFirstName | string | obligatoire, 80 car. max |
+| recipientEmail | string | obligatoire, e-mail valide, 180 car. max |
+| senderName | string | obligatoire, 80 car. max, signe la carte |
+| tone | enum `Tone` | `chaleureux`, `complice`, `solennel` |
+| extraDetail | text, nullable | détail libre pour l'IA, 200 car. max |
+| message | text | généré par l'IA puis éditable, **120 caractères max** |
+| status | enum `CardStatus` | `draft`, `scheduled`, `sent` |
+| sendAt | datetime, nullable | envoi programmé |
+| sentAt | datetime, nullable | |
+| createdAt | datetime | |
+
+Règles métier :
+- La carte n'est écrite en base **qu'à la fin du tunnel** ; pendant les quatre étapes elle vit
+  en session. `draft` signifie « enregistrée, pas encore envoyée » (par exemple une carte dont
+  on n'a pris que le PDF).
+- Les contraintes sont réparties en groupes, un par étape : `STEP_THEME`, `STEP_AMOUNT`,
+  `STEP_RECIPIENT`, `STEP_MESSAGE`. Chaque formulaire ne valide que son groupe. Le groupe
+  `Default` porte `UniqueEntity` sur `code`.
+- `status` et les dates changent ensemble via `scheduleFor()`, `unschedule()` et `markSent()` :
+  un `scheduled` sans date est impossible.
+
+## 3. Exigences fonctionnelles
+- **Code de la carte** : 12 caractères tirés avec `random_int()` dans un alphabet de 30 signes,
+  sans caractères ambigus (0, 1, I, L, O, U). Jamais déductible de l'id. L'unicité est garantie
+  par l'index unique ; la boucle de reprise n'est qu'un filet.
+- **Message par l'IA** (`MessageGenerator`, HttpClient) : à partir du prénom, du ton et du détail
+  facultatif. Clé dans `.env.local`. Si la clé est vide ou si l'API échoue : message de repli,
+  l'application reste utilisable.
+- **Envoi** (`CardMailer`, Mailer, Messenger) : immédiat ou programmé. Statut et dates mis à jour.
+- **PDF** (`CardPdfRenderer`, Dompdf) : modèle dédié en CSS simple (tables, largeurs fixes) :
+  Dompdf ne gère ni flex, ni grid, ni Tailwind moderne.
+- **Page publique** : carte fermée puis ouverte au clic ; avec `prefers-reduced-motion`, elle
+  s'affiche directement ouverte.
+
+## 4. Exigences non fonctionnelles
+- **Accessibilité AA** : label visible sur chaque champ, focus visible, erreurs en texte et en
+  icône (résumé en haut et message sous chaque champ), cibles tactiles de 44 px, stepper dans un
+  `<ol>` avec `aria-current="step"`, rien d'invisible quand l'animation est coupée.
+- **Mobile first** dès 320 px.
+- **Sécurité** : le texte de l'IA est un contenu non fiable, toujours échappé dans Twig.
+  Aucun secret dans le dépôt.
+- **Langue** : interface et contenu en français ; code, classes et commits en anglais.
+
+## 5. Décisions
+| # | Sujet | Décision | État |
+|---|---|---|---|
+| D1 | Envoi programmé | Composant **Scheduler** qui envoie à intervalle régulier les cartes dont `sendAt` est passé, avec un statut `scheduled` en base. Plus robuste qu'un `DelayStamp` si le worker redémarre. | prise |
+| D2 | Base de données | SQLite (`var/data_dev.db`), suffisante pour le projet | prise |
+| D3 | CSS | Tailwind 3.4 en utilitaires, binaire autonome, sans Node | prise |
+| D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo | **ouverte**, avant l'étape 10 |
+| D5 | Hébergement | mutualisé avec PHP et cron, ou conteneurs | **ouverte**, étape 10 |
+
+## 6. Points d'attention signalés
+- **E-mail** : les clients mail ne lisent ni SVG ni animation, d'où un PNG statique par thème
+  (sans le message) et un HTML en tables avec styles en ligne.
+- **Couleur `or`** : décorative seulement (2,69:1). Le texte doré sur fond clair utilise `or-fonce`.
+- **Animations SVG** : le tracé doit rester visible au repos et sans animation.

@@ -1,0 +1,42 @@
+# Stratégie de tests : Vélin
+
+Les tests ne sont pas une porte en fin de projet : chaque étape du plan apporte ses tests, et la
+section « Preuve » de son plan dit lesquels.
+
+## Lancer
+```bash
+symfony php bin/phpunit                    # toute la suite
+symfony php bin/phpunit tests/Entity       # un dossier
+```
+Toujours via `symfony` : le `php` du PATH est en 8.2.
+
+## Règles
+- **Vérifier son travail** : une tâche n'est finie que si la suite passe. Si un test échoue,
+  on corrige le code, pas le test.
+- **Un bug commence par un test qui échoue**, écrit avant le correctif. Le correctif ne modifie
+  pas ce test.
+- **Ne jamais affaiblir une vérification** pour la faire passer (assertion retirée, test sauté).
+  Si un test est faux, le dire et le corriger dans un commit séparé, justifié.
+- Les fixtures sont validées par un test : leurs codes en dur restent valides.
+
+## Ce qui est couvert
+| Dossier | Ce qui est vérifié |
+|---|---|
+| `tests/Entity/` | état initial, format du code, transitions de statut (`scheduleFor`, `unschedule`, `markSent`) |
+| `tests/Validator/` | contraintes par groupe d'étape (`STEP_THEME` … `STEP_MESSAGE`) |
+| `tests/Service/` | `CodeGenerator` : douze caractères de l'alphabet, aucun caractère ambigu, reprise si le code est pris |
+| `tests/Repository/` | recherche par code, `findDueForSending()` (échéance, ordre, limite) |
+| `tests/DataFixtures/` | validité des fixtures et stabilité de leurs codes |
+| `tests/Twig/Components/` | rendu et variantes des composants (`Button`, `Alert`, `TextField`, `RadioPills`) |
+| `tests/Controller/` | accueil en français ; `/_styleguide` : chaque composant s'affiche, chaque champ a un label visible, les erreurs sont reliées à leur champ |
+
+## À venir, par étape du plan
+| Étape | Tests prévus |
+|---|---|
+| 3 Tunnel | un test fonctionnel par étape du stepper, conservation en session, « Modifier » une étape validée, rien en base avant la fin |
+| 4 Carte animée | page `/carte/{code}`, 404 sur code inconnu, contenu visible sans animation |
+| 5 E-mail | `CardMailer` (destinataire, contenu échappé), envoi programmé par le Scheduler, statuts |
+| 5 IA | `MessageGenerator` avec un client HTTP simulé : réponse, erreur, clé absente, repli |
+| 6 PDF | `CardPdfRenderer` : un PDF est produit, route `/carte/{code}/pdf` |
+| 8 Accessibilité | audit clavier, lecteur d'écran (NVDA ou VoiceOver), 320 px, mouvement réduit, Lighthouse |
+| 9 Qualité | PHPStan, PHP CS Fixer, ajoutés à la commande de vérification |

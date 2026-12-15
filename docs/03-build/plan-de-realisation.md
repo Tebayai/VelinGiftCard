@@ -1,5 +1,9 @@
 # Plan de réalisation : Vélin
 
+**Lit** : [`../02-design/spec.md`](../02-design/spec.md) · **Plans détaillés** : un fichier
+`etape-NN-sujet.md` par étape, écrit en mode plan depuis [`modele-plan-etape.md`](modele-plan-etape.md)
+et validé avant toute ligne de code.
+
 Estimations en jours de travail effectif (environ 6 h), marge de 25 % incluse, pour un profil en formation.
 Total : environ 26 jours, soit 5 à 6 semaines à temps plein ou 10 à 12 semaines à mi-temps.
 
@@ -28,13 +32,24 @@ On construit tôt un parcours complet mais simple (thème, montant, destinataire
 - **J2, fin de l'étape 7** : envoi, programmation et PDF.
 - **J3, fin de l'étape 11** : démo en ligne.
 
-## Décisions à prendre
-1. **Envoi programmé** : Messenger avec `DelayStamp` est le plus simple (le message attend dans la file jusqu'à sa date), mais il dépend d'un worker qui tourne en continu. Le composant Scheduler lance à intervalle régulier une commande qui envoie les cartes dont `sendAt` est passé : plus robuste si le worker redémarre, et il montre une compétence de plus. **Recommandation : Scheduler, avec un statut `scheduled` en base.**
-2. **Abus** : un formulaire public qui envoie des e-mails et appelle une API payante peut être détourné. À prévoir : limiteur de débit (`rate-limiter`), champ piège (honeypot), plafond d'e-mails par jour. Pour la démo en ligne, une option est de n'envoyer qu'à des adresses autorisées.
-3. **Hébergement** : un hébergeur mutualisé avec PHP et cron suffit (le Scheduler peut s'appuyer sur un cron), une plateforme à conteneurs est plus souple mais plus longue à configurer.
+## Décisions
+Les décisions (prises et ouvertes) sont tenues dans la spécification :
+[`../02-design/spec.md`, section 5](../02-design/spec.md#5-décisions).
 
 ## Risques
 - **Animations SVG** : le tracé doit rester visible au repos et sans animation. À tester dès l'étape 4.
 - **PDF** : Dompdf est limité en CSS. Prévoir 0,5 j de marge.
 - **API d'IA** : latence et indisponibilité. Le message de repli et le bouton « Écrire mon message » sont obligatoires.
 - **Scope** : toute idée nouvelle (paiement, comptes, nouveaux thèmes) passe après J4.
+
+## Avancement
+| # | Étape | État | Plan détaillé |
+|---|---|---|---|
+| 0 | Mise en place | faite | — |
+| 1 | Fondations UI | faite (gabarit de base, 9 composants, styleguide interne) | — |
+| 2 | Données | faite (entité `GiftCard`, enums, migration, `CodeGenerator`, repository, fixtures, tests) | — |
+| 3 | Tunnel de création | **prochaine** | `etape-03-tunnel.md`, à écrire |
+| 4 à 11 | | à venir | |
+
+Les étapes 0 à 2 ont été réalisées avant l'adoption de ce cycle : elles n'ont pas de plan
+détaillé, leur trace est l'historique Git.
