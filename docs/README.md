@@ -17,7 +17,7 @@ L'historique Git sert de trace : qui a demandé quoi, ce que Claude a produit, q
 | [02 Design](02-design/) | Quoi, exactement ? | [`spec.md`](02-design/spec.md), [charte](02-design/Guide_de_style_velin.html), [wireframes](02-design/wireframes_velin.html) | validé |
 | [03 Build](03-build/) | Dans quel ordre, avec quels fichiers ? | [`plan-de-realisation.md`](03-build/plan-de-realisation.md) + un plan par étape ([modèle](03-build/modele-plan-etape.md)) | étapes 1 et 2 faites |
 | [04 Test](04-test/) | Comment prouve-t-on que ça marche ? | [`strategie-de-tests.md`](04-test/strategie-de-tests.md) | en continu |
-| [05 Deploy](05-deploy/) | Comment ça part en ligne, et qui relit ? | [`deploiement.md`](05-deploy/deploiement.md), [`REVIEW.md`](../REVIEW.md) | à venir (étape 11 du plan) |
+| [05 Deploy](05-deploy/) | Comment ça part en ligne, et qui relit ? | [`deploiement.md`](05-deploy/deploiement.md), [`REVIEW.md`](../REVIEW.md) | à venir (étape 12 du plan) |
 | [06 Maintain](06-maintain/) | Comment la démo reste-t-elle saine ? | [`maintenance.md`](06-maintain/maintenance.md) | à venir |
 
 ## Ce qui reste hors de `docs/`

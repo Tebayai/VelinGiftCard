@@ -1,6 +1,6 @@
 # Maintenance : Vélin
 
-**Statut** : à venir, après la mise en ligne (étape 11 du plan).
+**Statut** : à venir, après la mise en ligne (étape 12 du plan).
 
 ## Fermer la boucle
 Tout problème constaté sur la démo, et toute idée nouvelle, repart au début du cycle :

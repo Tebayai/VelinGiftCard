@@ -168,6 +168,6 @@ sans raison. L'audit complet, avec ce qui reste à faire, est dans
 structure sont tenues par `tests/Controller/AccessibilityTest.php`. La passe au lecteur
 d'écran reste à faire par une personne.
 
-Prochaine étape : les tests et la qualité (PHPStan, PHP CS Fixer).
+Prochaine étape : le pied de page et la densité des écrans.
 
 Pour voir les composants : `symfony serve -d` puis <http://127.0.0.1:8000/_styleguide>.

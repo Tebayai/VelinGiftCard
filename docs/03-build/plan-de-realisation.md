@@ -24,9 +24,10 @@ On construit tôt un parcours complet mais simple (thème, montant, destinataire
 | 7 | Accueil et finitions | Compléter le parcours | Page d'accueil, balises meta, favicon, textes d'erreur, page de confirmation finale | 1,5 j |
 | 8 | Message écrit par l'IA | Le texte que personne n'a envie d'écrire | `MessageGenerator` (HttpClient), clé en `.env.local`, états de S4 (chargement, erreur, « Régénérer »), repli sur `FallbackMessage` | 2 j |
 | 9 | Accessibilité et responsive | Tenir le niveau AA | Audit clavier, lecteur d'écran (NVDA ou VoiceOver), test à 320 px, vérification du mouvement réduit, Lighthouse, correctifs | 2 j |
-| 10 | Tests et qualité | Un code défendable en entretien | Tests PHPUnit (entité, services, tunnel), PHPStan, PHP CS Fixer | 2 j |
-| 11 | Déploiement | Une démo en ligne | Hébergement, variables d'environnement, migrations, HTTPS, worker Messenger ou cron, e-mail de production | 1,5 j |
-| 12 | Portfolio | Raconter le projet | README final, captures, GIF de démonstration, étude de cas (démarche, choix, difficultés) | 1,5 j |
+| 10 | Pied de page et densité | Un site qui ne sonne pas vide | Pied de page en trois blocs, pages `/a-propos` et `/accessibilite`, correction des vides sur grand écran | 1,5 j |
+| 11 | Tests et qualité | Un code défendable en entretien | Tests PHPUnit (entité, services, tunnel), PHPStan, PHP CS Fixer | 2 j |
+| 12 | Déploiement | Une démo en ligne | Hébergement, variables d'environnement, migrations, HTTPS, worker Messenger ou cron, e-mail de production | 1,5 j |
+| 13 | Portfolio | Raconter le projet | README final, captures, GIF de démonstration, étude de cas (démarche, choix, difficultés) | 1,5 j |
 
 ## Jalons
 - **J1, fin de l'étape 4** : parcours complet sans IA ni e-mail, avec la carte animée.
@@ -65,7 +66,8 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 | 7 | Accueil et finitions | faite (accueil S0, métadonnées, favicons, `robots.txt`, page d'erreur générique) | [`etape-07-finitions.md`](etape-07-finitions.md) |
 | 8 | Message écrit par l'IA | faite (`MessageGenerator`, repli, régénération plafonnée) | [`etape-08-ia.md`](etape-08-ia.md) |
 | 9 | Accessibilité et responsive | faite (audit AA, 4 correctifs, `AccessibilityTest`) | [`etape-09-accessibilite.md`](etape-09-accessibilite.md) |
-| 10 à 12 | | à venir | |
+| 10 | Pied de page et densité | **plan écrit, à valider** | [`etape-10-pied-de-page.md`](etape-10-pied-de-page.md) |
+| 11 à 13 | | à venir | |
 
 Les étapes 0 à 2 ont été réalisées avant l'adoption de ce cycle : elles n'ont pas de plan
 détaillé, leur trace est l'historique Git.

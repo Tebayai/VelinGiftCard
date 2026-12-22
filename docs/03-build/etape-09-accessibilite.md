@@ -113,7 +113,7 @@ Les correctifs ne sont pas connus d'avance — c'est le principe d'un audit. Ce 
 - **Lighthouse** : sa catégorie accessibilité est axe-core en plus étroit, et le reste de
   l'outil ne traite pas ce sujet. Autant lancer axe.
 - **Ajouter `axe` au projet** (dépendance, tâche de build, CI) : le projet n'a pas Node, et
-  l'étape 10 décidera de ce qui va en intégration continue. Le harnais reste temporaire.
+  l'étape 11 décidera de ce qui va en intégration continue. Le harnais reste temporaire.
 - **`pa11y`, `@axe-core/cli`** : même moteur, une installation Node en plus.
 - **Un test par règle axe dans PHPUnit** : PHPUnit n'exécute pas de JavaScript et ne calcule
   pas de style. Les tests tiendront ce qui se lit dans le HTML rendu — structure, noms, rôles,

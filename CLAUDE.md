@@ -124,7 +124,7 @@ Dompdf pour le PDF.
 confirmation S5), 6 (PDF : `CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées),
 7 (accueil S0, métadonnées de partage, favicons, `robots.txt`, page d'erreur générique),
 8 (`MessageGenerator`, repli, régénération plafonnée) et 9 (audit AA, `AccessibilityTest`)
-faites. Prochaine : étape 10, tests et qualité (PHPStan, PHP CS Fixer).
+faites. Prochaine : étape 10, pied de page et densité des écrans.
 
 Accessibilité : l'audit est dans `docs/04-test/audit-accessibilite.md`. Les règles de structure
 sont tenues par `tests/Controller/AccessibilityTest.php`. **La passe au lecteur d'écran reste à

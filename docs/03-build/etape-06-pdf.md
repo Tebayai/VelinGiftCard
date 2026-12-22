@@ -184,7 +184,7 @@ faite ici. Corrigé à l'étape 7, qui s'appelle « finitions ».
 - **Attacher le PDF à l'e-mail** : le wireframe E1 ne le montre pas, et une pièce jointe de
   plusieurs centaines de kilo-octets nuit à la délivrabilité. Le lien suffit.
 - **Une bibliothèque qui pilote un navigateur** (wkhtmltopdf, Gotenberg, Chrome sans fenêtre) :
-  bien meilleur rendu, mais un binaire ou un service de plus à déployer à l'étape 11. Dompdf est
+  bien meilleur rendu, mais un binaire ou un service de plus à déployer à l'étape 12. Dompdf est
   déjà installé et la spec l'a choisi.
 - **Un PDF A4 portrait** : le format de la carte est 3/2 ; l'A5 paysage s'en approche et se
   glisse dans une enveloppe.

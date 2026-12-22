@@ -9,7 +9,7 @@ quatre états), §3 (« Message par l'IA »), §4 (sécurité) · wireframes **S
 détail facultatif — et ne jamais le bloquer quand l'IA ne répond pas.
 
 ## Ce que l'étape ne fait pas
-- Pas de limiteur de débit général : c'est la **décision D4**, ouverte jusqu'à l'étape 11. On
+- Pas de limiteur de débit général : c'est la **décision D4**, ouverte jusqu'à l'étape 12. On
   pose seulement un garde-fou local, le nombre de régénérations par brouillon, parce que chaque
   clic coûte de l'argent réel et que la démo sera publique.
 - Pas de streaming du texte : le message fait une phrase, il arrive d'un bloc.
