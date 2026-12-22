@@ -9,7 +9,36 @@
         {# Métas propres à une page : `noindex` sur les liens privés, par exemple. #}
         {% block metas %}{% endblock %}
 
+        {#
+            Adresse canonique : le schéma, l'hôte et le chemin, sans la requête. On ne
+            passe pas par `url(_route)` : les pages d'erreur n'ont pas toujours de route,
+            et `?ouverte=1` ne doit pas créer une seconde adresse pour la même carte.
+        #}
+        {% set canonical = app.request.schemeAndHttpHost ~ app.request.pathInfo %}
+        <link rel="canonical" href="{{ canonical }}">
+
+        {#
+            Partage : `og_title` et `og_description` valent par défaut le titre et la
+            description de la page, mais une page privée les remplace par du texte
+            générique — l'aperçu d'un lien collé dans une messagerie ne doit rien
+            révéler d'une carte. L'image, elle, ne change jamais.
+        #}
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Vélin">
+        <meta property="og:locale" content="fr_FR">
+        <meta property="og:url" content="{{ canonical }}">
+        <meta property="og:title" content="{% block og_title %}{{ block('title') }}{% endblock %}">
+        <meta property="og:description" content="{% block og_description %}{{ block('description') }}{% endblock %}">
+        <meta property="og:image" content="{{ absolute_url(asset('og-image.png')) }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="Une carte Vélin sur fond bordeaux, filets et monogramme dorés.">
+        <meta name="twitter:card" content="summary_large_image">
+
+        {# Le SVG d'abord ; les deux PNG pour Safari et les écrans d'accueil, qui l'ignorent. #}
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        <link rel="icon" href="{{ asset('favicon-32.png') }}" type="image/png" sizes="32x32">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
         {# Cormorant Garamond 500/600 + italique 500 (titres, message) · Jost 400/500 (interface) #}
         <link rel="preconnect" href="https://fonts.googleapis.com">

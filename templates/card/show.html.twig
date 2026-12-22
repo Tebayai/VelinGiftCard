@@ -7,6 +7,13 @@
 #}
 {% block metas %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
+{#
+    Aperçu de partage volontairement muet : collé dans une messagerie, le lien ne doit
+    laisser voir ni le message, ni le montant, ni le prénom de l'expéditeur.
+#}
+{% block og_title %}Vélin{% endblock %}
+{% block og_description %}Une carte cadeau Vélin vous attend.{% endblock %}
+
 {% set open_param = constant('App\\Controller\\CardController::OPEN_PARAM') %}
 
 {#

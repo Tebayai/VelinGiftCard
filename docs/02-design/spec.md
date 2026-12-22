@@ -89,6 +89,12 @@ Règles métier :
   balisé, c'est la page `/carte/{code}` qui tient ce rôle.
 - **Page publique** : carte fermée puis ouverte au clic ; avec `prefers-reduced-motion`, elle
   s'affiche directement ouverte.
+- **Accueil** : une promesse, **un seul** bouton, la carte en démonstration (thème Classique,
+  valeurs fictives) et trois arguments. Rien d'autre : la page doit se comprendre en trois
+  secondes.
+- **Pages d'erreur** : une silhouette commune au ton de la marque, une seule issue, et rien de
+  la panne — ni classe, ni trace. La 404 parle des cartes introuvables, la page générique
+  couvre tous les autres codes.
 
 ## 4. Exigences non fonctionnelles
 - **Accessibilité AA** : label visible sur chaque champ, focus visible, erreurs en texte et en
@@ -110,6 +116,7 @@ Règles métier :
 | D7 | Fin du tunnel avant l'e-mail | La carte est enregistrée (`draft` ou `scheduled`) et une confirmation minimale s'affiche ; l'étape 5 y branchera l'envoi | prise (étape 3) |
 | D10 | Le PDF à la dernière étape | « Télécharger le PDF » est un **second bouton de soumission** de S4, pas un lien : la carte n'a pas encore de code. Il l'enregistre et mène à la confirmation, d'où le PDF se télécharge. Avec « Maintenant », il remplace l'envoi et la carte reste `draft` — c'est le seul chemin qui produit ce statut. Avec « Programmer », la date saisie est conservée : on ne jette pas une intention exprimée. | prise (étape 6) |
 | D9 | Envoi immédiat | Un envoi « maintenant » est un envoi **programmé à l'instant même** : la carte passe `scheduled` avec `sendAt = maintenant`, et le message part en file dans la foulée. Un seul chemin d'envoi, la base porte l'intention, et le balayage du Scheduler rattrape un message perdu ou un worker arrêté. `draft` garde son sens : enregistrée, aucun envoi demandé. | prise (étape 5) |
+| D11 | Métadonnées et indexation | `base.html.twig` porte `canonical` et Open Graph pour tout le site. L'image de partage est un PNG statique fabriqué depuis un SVG du styleguide, jamais une carte réelle. Le tunnel, la confirmation, la page d'une carte et les pages d'erreur sont en `noindex` ; `robots.txt` ferme `/carte/`, `/creer/` et `/_styleguide`. Un lien de carte collé dans une messagerie n'affiche ni message, ni montant, ni prénom. | prise (étape 7) |
 | D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo | **ouverte**, avant l'étape 11 |
 | D5 | Hébergement | mutualisé avec PHP et cron, ou conteneurs | **ouverte**, étape 11 |
 

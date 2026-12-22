@@ -55,6 +55,20 @@ final class CreateControllerTest extends WebTestCase
         self::assertCount(3, $crawler->filter('input[name="theme_step[theme]"]'));
     }
 
+    /** Un brouillon en session et un code de carte : rien de tout cela ne s'indexe. */
+    public function testTheTunnelAndItsConfirmationAreKeptOutOfIndexes(): void
+    {
+        $crawler = $this->client->request('GET', '/creer/theme');
+        self::assertSame('noindex, nofollow', $crawler->filter('meta[name="robots"]')->attr('content'));
+
+        $this->completeFirstThreeSteps();
+        $apercu = $this->client->request('GET', '/creer/apercu');
+        $this->client->submit($apercu->selectButton('Télécharger le PDF')->form());
+        $confirmation = $this->client->followRedirect();
+
+        self::assertSame('noindex, nofollow', $confirmation->filter('meta[name="robots"]')->attr('content'));
+    }
+
     public function testCannotSkipAStepThroughTheUrl(): void
     {
         $this->client->request('GET', '/creer/destinataire');

@@ -4,6 +4,9 @@
     {{ card.sent ? 'Carte envoyée' : (card.scheduled ? 'Carte programmée' : 'Carte enregistrée') }} · Vélin
 {% endblock %}
 
+{# L'adresse porte le code d'une carte : elle n'a rien à faire dans un index. #}
+{% block metas %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
 {#
     Confirmation (wireframe S5). Elle dit ce qui va se passer au moment où elle est
     rendue, pas ce qui a été demandé : l'e-mail part par la file, le worker peut donc

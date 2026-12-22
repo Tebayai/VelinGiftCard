@@ -82,6 +82,19 @@ final class StyleguideController extends AbstractController
     }
 
     /**
+     * L'image d'aperçu des liens partagés, en SVG : c'est la source de
+     * `public/og-image.png`. La commande de capture est en tête du gabarit.
+     */
+    #[Route(path: '/_styleguide/og.svg', name: 'app_styleguide_og', methods: ['GET'])]
+    public function og(): Response
+    {
+        return new Response(
+            $this->renderView('styleguide/og.svg.twig'),
+            headers: ['Content-Type' => 'image/svg+xml'],
+        );
+    }
+
+    /**
      * Le motif seul sur un carré bordeaux : c'est la source des PNG de l'e-mail.
      * Une capture de cette image donne le PNG, qui ne peut donc pas diverger du
      * composant. La commande est en tête de `templates/email/card.html.twig`.

@@ -2,6 +2,9 @@
 
 {% block title %}{{ step.label }} · Créer une carte · Vélin{% endblock %}
 
+{# Le tunnel porte un brouillon en session : rien à indexer, rien à suivre. #}
+{% block metas %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
 {% block body %}
     {% set hasErrors = form.vars.submitted and not form.vars.valid %}
 
@@ -34,18 +37,23 @@
 
                 {#
                     Barre d'actions collée en bas de l'écran sur mobile (wireframes S1 à S4),
-                    dans le flux sur desktop. flex-wrap : à 320 px, les deux boutons passent
-                    l'un sous l'autre (voir le styleguide, « Largeurs »).
+                    dans le flux sur desktop.
+
+                    Les boutons s'empilent sous `sm:` et se rangent côte à côte au-dessus.
+                    Les wireframes les montrent côte à côte dès 390 px, mais avec le même
+                    `px-8` et la même chasse que nous : « Envoyer la carte » n'y tient pas
+                    davantage, le dessin ne le montre pas parce qu'il est tronqué. Empilés,
+                    les deux libellés s'écrivent en entier et les cibles sont plus larges.
                 #}
                 <div class="sticky bottom-0 -mx-4 mt-6 border-t border-bordure/30 bg-beige-50 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] md:static md:mx-0 md:mt-10 md:border-0 md:p-0">
                     <div class="flex flex-wrap gap-3 md:justify-end">
                         {% if step.previous %}
-                            <twig:Button variant="secondary" href="{{ path('app_create_step', { step: step.previous.value }) }}" class="flex-1 md:flex-none">
+                            <twig:Button variant="secondary" href="{{ path('app_create_step', { step: step.previous.value }) }}" class="w-full sm:w-auto sm:flex-1 md:flex-none">
                                 Retour
                             </twig:Button>
                         {% endif %}
 
-                        <twig:Button variant="primary" type="submit" class="flex-[2] md:flex-none" data-send-mode-target="submit">
+                        <twig:Button variant="primary" type="submit" class="w-full sm:w-auto sm:flex-[2] md:flex-none" data-send-mode-target="submit">
                             {%- if step.isLast %}Envoyer la carte
                             {%- elseif step.value == 'destinataire' %}Générer l'aperçu
                             {%- else %}Continuer{% endif -%}

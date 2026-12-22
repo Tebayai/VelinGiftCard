@@ -1,56 +1,63 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Vélin · Cartes cadeaux{% endblock %}
+{#
+    S0 · Accueil. Une promesse, une seule action possible, et la carte en démonstration
+    juste dessous : on doit comprendre le produit en trois secondes.
+
+    La grille tient l'ordre des wireframes sans le dupliquer : sur mobile une colonne
+    (texte, carte, arguments) ; à partir de `md:` la carte passe à droite sur deux rangées,
+    et les arguments glissent sous le texte.
+#}
+{% block title %}Vélin · Une attention qui se garde{% endblock %}
+
+{% block description %}Choisissez un thème, un montant, quelques mots : Vélin compose une carte cadeau animée et la fait parvenir à la bonne personne, même à la dernière minute.{% endblock %}
 
 {% block body %}
-    {#
-        Page provisoire. Elle sert à vérifier que la chaîne Tailwind est en place :
-        tokens de couleur, polices, rayons, ombres et animations.
-        Elle sera remplacée par l'accueil défini dans les wireframes.
-    #}
-    <div class="mx-auto max-w-3xl px-4 py-12 sm:py-20">
-        <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Installation vérifiée</p>
+    <div class="mx-auto grid max-w-5xl gap-10 px-4 py-12 sm:px-6 sm:py-16 md:grid-cols-2 md:gap-x-12 lg:gap-x-16 lg:py-24">
+        <div class="md:col-start-1 md:row-start-1">
+            <p class="text-xs font-medium uppercase tracking-[.22em] text-or-fonce">Cartes cadeaux</p>
 
-        <h1 class="mt-4 font-titre text-5xl font-semibold leading-none text-bordeaux sm:text-7xl motion-safe:animate-rise motion-reduce:animate-none">
-            Vélin
-        </h1>
+            <h1 class="mt-3 font-titre text-5xl font-semibold leading-[1.02] text-bordeaux lg:text-6xl motion-safe:animate-rise motion-reduce:animate-none">
+                Une attention qui se garde
+            </h1>
 
-        <p class="mt-4 max-w-prose leading-relaxed text-chaud">
-            Symfony, Tailwind et les tokens de la charte sont en place.
-            Cette page est provisoire : elle disparaîtra avec l'accueil définitif.
-        </p>
+            <p class="mt-4 max-w-prose leading-relaxed text-chaud">
+                Choisissez un thème, un montant, quelques mots. Vélin compose la carte et la fait
+                parvenir à la bonne personne, même à la dernière minute.
+            </p>
 
-        <div class="mt-10 rounded-carte border border-bordure/40 bg-beige-100 p-6 shadow-legere">
-            <h2 class="font-titre text-3xl font-medium text-bordeaux">Contrôle des tokens</h2>
-            <ul class="mt-4 space-y-2 text-sm">
-                <li><span class="font-medium text-encre">Encre</span> · texte principal</li>
-                <li><span class="font-medium text-chaud">Gris chaud</span> · texte secondaire</li>
-                <li><span class="font-medium text-or-fonce">Or foncé</span> · texte doré sur fond clair</li>
-            </ul>
-
-            <div class="mt-6 flex flex-wrap gap-3">
-                <span class="h-10 w-10 rounded-champ bg-bordeaux" aria-hidden="true"></span>
-                <span class="h-10 w-10 rounded-champ bg-bordeaux-profond" aria-hidden="true"></span>
-                <span class="h-10 w-10 rounded-champ bg-or" aria-hidden="true"></span>
-                <span class="h-10 w-10 rounded-champ bg-or-clair" aria-hidden="true"></span>
-                <span class="h-10 w-10 rounded-champ border border-bordure bg-beige-50" aria-hidden="true"></span>
+            <div class="mt-8">
+                <twig:Button variant="primary" href="{{ path('app_create') }}" class="w-full sm:w-auto">
+                    Créer une carte
+                </twig:Button>
             </div>
         </div>
 
-        <div class="mt-8 rounded-carte bg-bordeaux-profond p-8 shadow-carte">
-            <p class="text-xs uppercase tracking-[.2em] text-or-clair">Message de la carte</p>
-            <p class="mt-3 font-titre text-2xl font-medium italic leading-snug text-beige-50">
-                « Pour tes quarante ans, avec toute mon affection. »
-            </p>
-        </div>
+        {# `aria-hidden` serait faux : le texte de la carte est du contenu, et il se lit.
+           En revanche il n'est pas une offre réelle, d'où la légende qui le dit. #}
+        <figure class="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
+            <twig:GiftCard theme="classique" :amount="50"
+                           message="Pour toi, Camille, avec toute mon affection."
+                           sender="Julien" />
+            <figcaption class="mt-3 text-center text-sm text-chaud">
+                Exemple de carte · thème Classique
+            </figcaption>
+        </figure>
 
-        <div class="mt-10 flex flex-wrap gap-4">
-            {# Entrée du tunnel, en attendant l'accueil définitif (étape 7 du plan). #}
-            <twig:Button variant="primary" href="{{ path('app_create') }}">Créer une carte</twig:Button>
-            <a href="{{ path('app_home') }}"
-               class="inline-flex h-12 items-center rounded-champ border border-bordeaux px-8 text-sm font-medium uppercase tracking-[.16em] text-bordeaux transition-colors duration-300 ease-velin hover:bg-beige-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50">
-                Bouton secondaire
-            </a>
-        </div>
+        <ul class="flex flex-col gap-3 md:col-start-1 md:row-start-2">
+            {% for argument in [
+                'Prête en deux minutes, sans compte',
+                'Envoi immédiat ou programmé',
+                'Carte à télécharger en PDF',
+            ] %}
+                <li class="flex items-center gap-3">
+                    {# Pastille carrée : le rond est réservé aux pastilles du stepper. #}
+                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-carte bg-bordeaux text-beige-50">
+                        <twig:Icon name="check" class="h-3.5 w-3.5" />
+                    </span>
+                    {{ argument }}
+                </li>
+            {% endfor %}
+        </ul>
     </div>
 {% endblock %}

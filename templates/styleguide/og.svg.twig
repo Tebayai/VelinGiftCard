@@ -1,0 +1,48 @@
+{#
+    Source de `public/og-image.png`, l'image d'aperçu des liens partagés (1200 × 630,
+    le format attendu par Open Graph et les cartes Twitter).
+
+    Document SVG autonome, comme `motif.svg.twig` : la capture ne dépend ni de la
+    feuille Tailwind compilée, ni du gabarit de base, ni de la barre de débogage, qui
+    ne s'injecte que dans les réponses HTML. Les couleurs de la charte y sont écrites
+    en hexadécimal : un SVG ne lit pas Tailwind. Les polices viennent du réseau, comme
+    sur le site ; Chrome les charge parce qu'il rend ce fichier comme un document.
+
+    Refabriquer le PNG après toute retouche, serveur lancé :
+
+      /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome \
+        --headless --disable-gpu --hide-scrollbars --default-background-color=00000000 \
+        --window-size=1200,630 --screenshot=public/og-image.png \
+        http://localhost:8000/_styleguide/og.svg
+#}
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"
+     color="#D4B572" role="img" aria-label="Vélin, cartes cadeaux">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Jost:wght@400;500&amp;display=swap');
+        .titre { font-family: 'Cormorant Garamond', Georgia, serif; }
+        .corps { font-family: 'Jost', system-ui, sans-serif; }
+    </style>
+
+    <rect width="1200" height="630" fill="#2A0A13"/>
+
+    {# Le double filet de la carte, à l'échelle de l'image. #}
+    <rect x="40" y="40" width="1120" height="550" fill="none" stroke="#D4B572" stroke-width="2"/>
+    <rect x="54" y="54" width="1092" height="522" fill="none" stroke="#D4B572" stroke-width="1" opacity=".35"/>
+
+    <twig:CardMotif theme="classique" :animated="false" x="120" y="165" width="300" height="300" />
+
+    <text class="corps" x="480" y="212" fill="#D4B572" font-size="24" font-weight="500" letter-spacing="6.5">
+        CARTES CADEAUX
+    </text>
+
+    <text class="titre" x="478" y="320" fill="#FAF6F0" font-size="76" font-weight="600">
+        Une attention
+    </text>
+    <text class="titre" x="478" y="400" fill="#FAF6F0" font-size="76" font-weight="600">
+        qui se garde
+    </text>
+
+    <text class="corps" x="480" y="492" fill="#F1E9DD" font-size="24" opacity=".8">
+        Vélin · marque fictive, projet de portfolio
+    </text>
+</svg>

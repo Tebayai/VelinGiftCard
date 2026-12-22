@@ -1,29 +1,9 @@
-{% extends 'base.html.twig' %}
+{% extends 'error/layout.html.twig' %}
 
 {#
     La 404 du site, au ton de la marque (wireframe R2). Elle sert d'abord aux cartes
     introuvables, mais couvre toutes les adresses inconnues : une seule page à tenir.
-
-    En dev et en test, Symfony affiche la page d'exception à la place de celle-ci ;
-    on la voit avec APP_ENV=prod, ou dans un test avec `createClient(['debug' => false])`.
 #}
-{% block title %}Page introuvable · Vélin{% endblock %}
-
-{% block metas %}<meta name="robots" content="noindex">{% endblock %}
-
-{% block body %}
-    <div class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center sm:py-24">
-        {# Décoratif : le titre dit déjà ce qui s'est passé, inutile de le faire lire deux fois. #}
-        <p class="font-titre text-7xl font-semibold text-or-fonce" aria-hidden="true">404</p>
-
-        <h1 class="mt-4 font-titre text-4xl font-semibold leading-tight text-bordeaux">
-            Cette carte est introuvable
-        </h1>
-
-        <p class="mt-3 text-chaud">
-            Le lien est peut-être incomplet. Vérifiez l'e-mail reçu et copiez l'adresse en entier.
-        </p>
-
-        <twig:Button variant="primary" class="mt-8" href="{{ path('app_home') }}">Retour à l'accueil</twig:Button>
-    </div>
-{% endblock %}
+{% block code %}404{% endblock %}
+{% block heading %}Cette carte est introuvable{% endblock %}
+{% block text %}Le lien est peut-être incomplet. Vérifiez l'e-mail reçu et copiez l'adresse en entier.{% endblock %}

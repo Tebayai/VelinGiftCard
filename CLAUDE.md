@@ -71,6 +71,12 @@ Dompdf pour le PDF.
   en dur. Le fond pleine page est hors flux (`position: absolute`, `z-index: -1`), sinon il
   déborde sur une deuxième feuille. Polices de la charte dans `assets/fonts/` (OFL).
   Le PDF n'est pas accessible (Dompdf ne balise pas) : c'est la page HTML qui l'est.
+- Métadonnées : `base.html.twig` pose `canonical` et Open Graph pour toutes les pages.
+  L'image de partage est **générique** (`public/og-image.png`) ; une page privée remplace
+  `og_title` et `og_description` par du texte muet, et porte `noindex, nofollow`.
+- Pages d'erreur : silhouette commune dans `templates/error/layout.html.twig`, gabarits servis
+  dans `templates/bundles/TwigBundle/Exception/` (`error404` et `error`, qui attrape tout le
+  reste). Invisibles en dev : les tester avec `createClient(['debug' => false])`.
 - `GiftCard` : écrite en base **seulement à la fin du tunnel** (session pendant les 4 étapes).
   Contraintes en attributs, un groupe par étape (`GiftCard::STEP_THEME`, `STEP_AMOUNT`,
   `STEP_RECIPIENT`, `STEP_MESSAGE`). `status` et dates changent ensemble via `scheduleFor()`,
@@ -99,13 +105,14 @@ Dompdf pour le PDF.
   300×150 et fait déborder son conteneur sur mobile.
 - Construire un lien dans un worker sans penser à `DEFAULT_URI` : hors requête HTTP, `path()` et
   `generate()` retombent dessus, et le destinataire reçoit un lien vers `localhost`.
-- Écrire un hex dans un gabarit : seuls `templates/email/`, `templates/pdf/` et
-  `templates/styleguide/motif.svg.twig` y ont droit, parce que ni un client mail, ni Dompdf,
-  ni un SVG autonome ne lit Tailwind.
+- Écrire un hex dans un gabarit : seuls `templates/email/`, `templates/pdf/` et les SVG
+  autonomes de `templates/styleguide/` (`motif.svg.twig`, `og.svg.twig`) y ont droit, parce que
+  ni un client mail, ni Dompdf, ni un SVG autonome ne lit Tailwind.
 
 ## Avancement
 Étapes 1 (fondations UI), 2 (données), 3 (tunnel, `Stepper`, `ThemeCard`), 4 (carte animée :
 `GiftCard`, `CardMotif`, `/carte/{code}`, 404 de marque), 5 (e-mail, Messenger, Scheduler,
-confirmation S5) et 6 (PDF : `CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées) faites.
-Prochaine : étape 7, accueil et finitions.
+confirmation S5), 6 (PDF : `CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées) et
+7 (accueil S0, métadonnées de partage, favicons, `robots.txt`, page d'erreur générique) faites.
+Prochaine : étape 8, le message écrit par l'IA (`MessageGenerator`).
 Détail : `docs/03-build/plan-de-realisation.md`.

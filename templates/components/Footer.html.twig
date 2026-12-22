@@ -1,5 +1,14 @@
 <footer {{ attributes.defaults({ class: 'bg-bordeaux-profond px-4 py-8 text-center md:px-10' }) }}>
-    <p class="font-titre text-2xl font-semibold text-or-clair">Vélin</p>
+    {#
+        La marque ramène à l'accueil : sur la page de la carte ouverte, c'est la seule
+        sortie vers le site. `app_home` existe depuis l'étape 0, le `path()` est sûr.
+        Anneau de focus en or clair : le bordeaux serait invisible sur ce fond.
+    #}
+    <a href="{{ path('app_home') }}"
+       class="rounded-champ font-titre text-2xl font-semibold text-or-clair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-or-clair focus-visible:ring-offset-2 focus-visible:ring-offset-bordeaux-profond">
+        Vélin<span class="sr-only"> · retour à l'accueil</span>
+    </a>
+
     {# 12 px : mention légale, pas du corps de texte. Contraste beige-100 sur bordeaux profond. #}
-    <p class="mt-2 text-xs text-beige-100/80">{{ mention }}</p>
+    <p class="mt-2 text-xs text-beige-100/80">{{ "now"|date("Y") }} · {{ mention }}</p>
 </footer>

@@ -116,6 +116,20 @@ final class StyleguideControllerTest extends WebTestCase
         self::assertStringContainsString('data-motif="noel"', (string) $client->getResponse()->getContent());
     }
 
+    /** La source de l'image de partage, d'où sort `public/og-image.png`. */
+    public function testTheShareImageSourceIsServedAsAnSvg(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/_styleguide/og.svg');
+
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'image/svg+xml');
+
+        $svg = (string) $client->getResponse()->getContent();
+        self::assertStringContainsString('width="1200" height="630"', $svg);
+        self::assertStringContainsString('data-motif="classique"', $svg);
+    }
+
     public function testEveryFieldHasAVisibleLabel(): void
     {
         $client = static::createClient();

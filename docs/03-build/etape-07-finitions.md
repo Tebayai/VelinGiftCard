@@ -1,6 +1,6 @@
 # Étape 7 : Accueil et finitions
 
-**Statut** : brouillon · **Lit** : [`../02-design/spec.md`](../02-design/spec.md) §1 (S0),
+**Statut** : fait · **Lit** : [`../02-design/spec.md`](../02-design/spec.md) §1 (S0),
 §3 (page publique), §4 · wireframes **S0**, **R2** · charte, sections « Couleurs », « Carte »,
 « Pied de page »
 
@@ -28,11 +28,10 @@ une page d'erreur générique et les dernières finitions visibles.
 | `templates/base.html.twig` | modification | blocs `og_*`, Open Graph et Twitter card, favicons PNG, `canonical` |
 | `templates/bundles/TwigBundle/Exception/error.html.twig` | création | page d'erreur générique (500 et le reste), au ton de la marque |
 | `templates/bundles/TwigBundle/Exception/error404.html.twig` | modification | partager la mise en forme avec la page générique, garder son texte propre aux cartes |
-| `templates/create/step.html.twig` | modification | `noindex, nofollow` : le tunnel n'a rien à faire dans un index |
+| `templates/create/step.html.twig` | modification | `noindex, nofollow`, et la barre d'actions qui débordait sur mobile |
 | `templates/create/confirmation.html.twig` | modification | idem, et la page porte un code de carte |
-| `templates/create/_step_apercu.html.twig` | modification | finition : la barre d'actions déborde à 320 px |
-| `src/Controller/HomeController.php` | modification | passer à la vue les arguments et la carte de démonstration |
-| `src/Twig/Components/Footer.php` + gabarit | modification | année courante et lien de retour à l'accueil |
+| `src/Twig/Components/Button.php` | modification | la hauteur devient un minimum : un libellé long n'est plus coupé |
+| `templates/components/Footer.html.twig` | modification | année courante et lien de retour à l'accueil |
 | `public/robots.txt` | création | interdire `/carte/`, `/creer/` et `/_styleguide` aux robots |
 | `public/favicon-32.png`, `public/apple-touch-icon.png` | création | Safari et les écrans d'accueil ne lisent pas le SVG |
 | `public/og-image.png` | création | image de partage 1200 × 630, fabriquée depuis un gabarit SVG |
@@ -124,3 +123,51 @@ Ce qui démontre que l'étape est faite :
 - **styleguide** : section « Partage » avec l'image et la commande de fabrication ; aucune
   nouvelle variante de composant n'est attendue — si la pastille carrée de l'accueil en
   introduisait une, elle s'y ajoute.
+
+---
+
+## Écarts au plan
+Le plan a été suivi, à six détails près, tous constatés en cours de route.
+
+1. **`HomeController` n'a pas bougé.** Le plan prévoyait de lui faire passer les arguments et
+   la carte de démonstration. Ce sont trois phrases et quatre valeurs fixes, c'est-à-dire du
+   contenu de gabarit : les faire transiter par le contrôleur l'épaissit sans rien apporter.
+   Le contrôleur rend la vue, point.
+2. **La barre d'actions s'empile sous `sm:` (640 px), pas sous 360 px.** Première tentative :
+   côte à côte dès 360 px, pour coller aux wireframes dessinés à 390 px. La capture a tranché :
+   à 390 px, « Envoyer la carte » passe quand même sur deux lignes. En relisant le wireframe,
+   on y retrouve exactement les mêmes classes (`h-12 px-8`, `flex-[2]`, chasse de 0,16 em) :
+   le dessin ne montre pas le défaut parce qu'il y est tronqué, lui aussi. Empilés jusqu'à
+   640 px, les deux libellés s'écrivent en entier, et les cibles tactiles y gagnent.
+3. **`Button` passe de `h-12` à `min-h-12`**, avec `py-2` et `text-center`. La hauteur fixe
+   était la vraie cause de la coupe ; le reste n'était que du débordement. Aucun autre bouton
+   du site ne change de taille, puisqu'ils tiennent tous sur une ligne.
+4. **La démonstration « Largeurs » du styleguide reproduit maintenant la vraie barre**, avec le
+   libellé le plus long et la largeur de la colonne du tunnel. Elle montrait `flex-1` et
+   `flex-[2]` dans une boîte de 384 px, ce qui ne disait plus la vérité.
+5. **`og:title` et `og:description` sont des blocs Twig**, et non des valeurs calculées dans le
+   contrôleur : `/carte/{code}` les remplace par du texte muet. Sans cela, le titre de la page
+   — « Une attention de la part de Julien » — serait parti dans l'aperçu de tout lien collé
+   dans une messagerie.
+6. **Le favicon porte sa propre commande de fabrication**, en commentaire dans
+   `public/favicon.svg`, puisque c'est lui la source des deux PNG. Le plan la plaçait dans le
+   gabarit de base, où elle n'aurait rien eu à voir avec le reste.
+
+## Vérifications passées
+- `symfony php bin/phpunit` : **172 tests, 677 assertions**, dont neuf nouveaux
+  (`HomeControllerTest`, `ErrorPageTest`, `noindex` du tunnel, source de l'image de partage).
+- `lint:twig` (33 fichiers) et `lint:container` verts ; `php -l` sur les fichiers touchés.
+- Aucun hex hors des supports contraints, aucun dégradé, aucun rayon interdit, aucun texte en
+  `or` nu dans le diff.
+- `/_styleguide` et `/_styleguide/og.svg` : 404 en production (`router:match --env=prod`).
+- Accueil regardé à **320 px**, 390 px et 1280 px, et en **mouvement réduit** : la carte de
+  démonstration reste entièrement lisible sans animation.
+- Barre d'actions de S4 regardée à 320 px et 390 px, sur la vraie page du tunnel : les deux
+  libellés s'écrivent en entier, rien n'est coupé.
+- `og-image.png` ouverte et regardée : les deux polices de la charte sont bien chargées.
+
+## À signaler, hors périmètre
+Sans JavaScript, l'étape 4 du tunnel affiche les champs « Date » et « Heure » même en mode
+« Maintenant » (Stimulus les replie quand il est là). C'est visible sur les captures faites
+ici. Le tunnel reste utilisable et l'envoi immédiat fonctionne : le défaut est cosmétique,
+antérieur à cette étape, et relève de l'étape 9.

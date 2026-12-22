@@ -87,6 +87,8 @@ symfony php bin/phpunit
 | `src/Schedule.php` | l'horloge : balayage des cartes dues toutes les minutes |
 | `templates/email/` | l'e-mail du destinataire : tables, styles en ligne, un PNG par thème |
 | `templates/pdf/` | la carte en PDF : A5 paysage, table en millimètres |
+| `templates/error/layout.html.twig` | silhouette commune aux pages d'erreur ; les gabarits servis sont dans `templates/bundles/TwigBundle/Exception/` |
+| `public/` | fichiers servis tels quels : `robots.txt`, favicons, `og-image.png` |
 | `assets/images/motifs/` | un PNG par thème, pour l'e-mail et le PDF |
 | `assets/fonts/` | les polices embarquées dans le PDF (licence OFL, voir son README) |
 | `src/DataFixtures/` | jeu de démonstration |
@@ -146,6 +148,11 @@ avec les polices de la marque embarquées. Il se télécharge depuis la page du 
 page de confirmation, et depuis la dernière étape du tunnel, qui enregistre alors la carte sans
 l'envoyer.
 
-Prochaine étape : l'accueil et les finitions.
+Étape 7 terminée : l'accueil et les finitions. La page d'accueil tient la promesse, un seul
+bouton et la carte en démonstration ; métadonnées de partage (`og:image` générique, jamais une
+carte réelle), favicons, `robots.txt`, page d'erreur générique au ton de la marque, tunnel et
+confirmation hors des index. La barre d'actions du tunnel ne coupe plus son libellé sur mobile.
+
+Prochaine étape : le message écrit par l'IA.
 
 Pour voir les composants : `symfony serve -d` puis <http://127.0.0.1:8000/_styleguide>.

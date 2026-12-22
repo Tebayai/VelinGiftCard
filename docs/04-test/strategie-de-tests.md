@@ -28,7 +28,7 @@ Toujours via `symfony` : le `php` du PATH est en 8.2.
 | `tests/Repository/` | recherche par code, `findDueForSending()` (échéance, ordre, limite) |
 | `tests/DataFixtures/` | validité des fixtures et stabilité de leurs codes |
 | `tests/Twig/Components/` | rendu et variantes des composants (`Button`, `Alert`, `TextField`, `RadioPills`) |
-| `tests/Controller/` | accueil en français ; `/_styleguide` : chaque composant s'affiche, chaque champ a un label visible, les erreurs sont reliées à leur champ ; **tunnel** (`CreateControllerTest`) : redirections entre étapes, parcours complet immédiat et programmé, dates passées, montants hors bornes, résumé d'erreurs, retour après « Modifier », rien en base avant la fin |
+| `tests/Controller/` | `HomeControllerTest` : accueil en français, une seule action, carte de démonstration, page indexable, `canonical` et `og:image`, fichiers statiques présents ; `/_styleguide` : chaque composant s'affiche, chaque champ a un label visible, les erreurs sont reliées à leur champ ; **tunnel** (`CreateControllerTest`) : redirections entre étapes, parcours complet immédiat et programmé, dates passées, montants hors bornes, résumé d'erreurs, retour après « Modifier », rien en base avant la fin |
 | `tests/Enum/` | `TunnelStep` : ordre, voisins, slugs, groupes de validation |
 | `tests/Service/` (suite) | `CardDraft` (aller-retour en session, étapes terminées, accès), `FallbackMessage` (120 caractères au plus) |
 | `tests/Twig/Components/StepperTest.php` | états terminé et actif, formes courtes, pastille active sans `or` |
@@ -38,10 +38,11 @@ Toujours via `symfony` : le `php` du PATH est en 8.2.
 | `tests/MessageHandler/` | `SendCardEmail` (idempotence, code inconnu), `SendDueCards` (échéance, ordre) |
 | `tests/ScheduleTest.php` | la tâche de balayage existe et bat chaque minute |
 | `tests/Service/CardPdfRendererTest.php` | le PDF : contenu et code formaté, rien de privé, texte échappé, une seule page avec les valeurs les plus longues, nom du fichier |
+| `tests/Controller/ErrorPageTest.php` | les pages d'erreur en `debug => false` : 404 au ton de la marque, repli générique sur un 405, `noindex`, retour vers l'accueil, aucune fuite d'exception |
 
 ## À venir, par étape du plan
 | Étape | Tests prévus |
 |---|---|
-| IA, aucune étape ne la porte | `MessageGenerator` avec un client HTTP simulé : réponse, erreur, clé absente, repli. À trancher avant l'étape 7 (voir le plan de réalisation) |
-| 8 Accessibilité | audit clavier, lecteur d'écran (NVDA ou VoiceOver), 320 px, mouvement réduit, Lighthouse |
-| 9 Qualité | PHPStan, PHP CS Fixer, ajoutés à la commande de vérification |
+| 8 Message par l'IA | `MessageGenerator` avec un client HTTP simulé : réponse, erreur, clé absente, repli ; texte de l'IA échappé dans l'aperçu |
+| 9 Accessibilité | audit clavier, lecteur d'écran (NVDA ou VoiceOver), 320 px, mouvement réduit, Lighthouse |
+| 10 Qualité | PHPStan, PHP CS Fixer, ajoutés à la commande de vérification |

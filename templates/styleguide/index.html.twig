@@ -10,6 +10,7 @@
     { id: 'carte',     label: 'Carte' },
     { id: 'email',     label: 'E-mail' },
     { id: 'pdf',       label: 'PDF' },
+    { id: 'partage',   label: 'Partage' },
     { id: 'stepper',   label: 'Stepper' },
     { id: 'alertes',   label: 'Alertes' },
     { id: 'attente',   label: 'Attente' },
@@ -19,7 +20,7 @@
 {% block body %}
 <div class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
 
-    <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Étapes 1 et 3 à 6 · Composants</p>
+    <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Étapes 1 et 3 à 7 · Composants</p>
     <h1 class="mt-4 font-titre text-5xl font-semibold leading-none text-bordeaux sm:text-6xl">Styleguide</h1>
     <p class="mt-4 max-w-prose leading-relaxed text-chaud">
         Catalogue des composants Twig, avec leurs états. Page de travail : elle renvoie une
@@ -87,19 +88,22 @@
         <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Largeurs</h3>
         <p class="mt-2 max-w-prose text-sm text-chaud">
             Les classes passées par l'appelant se fusionnent avec celles du composant.
-            Barre d'actions du tunnel : <code class="text-encre">flex-1</code> et <code class="text-encre">flex-[2]</code>.
+            La barre d'actions du tunnel est reproduite telle quelle ci-dessous, avec son
+            libellé le plus long : empilée sous 640 px, côte à côte au-dessus.
         </p>
-        <div class="mt-4 max-w-sm">
+        {# La boîte suit la largeur du contenu du tunnel, sans quoi la démonstration
+           retomberait côte à côte dans une colonne trop étroite pour être honnête. #}
+        <div class="mt-4 max-w-sm sm:max-w-xl">
             <twig:Button variant="primary" class="w-full">Pleine largeur</twig:Button>
             {#
-                `flex-wrap` : à 320 px, « Retour » et « Continuer » ne tiennent pas côte
-                à côte (flex-1 et flex-[2] ne descendent pas sous la largeur du texte).
-                Ils passent alors l'un sous l'autre, en pleine largeur. Même règle à
-                reprendre pour la barre d'actions du tunnel.
+                Les mêmes classes que `templates/create/step.html.twig`. Sur mobile,
+                « Envoyer la carte » n'a pas la place de s'écrire sur deux tiers d'écran :
+                les deux boutons passent en pleine largeur, l'un sous l'autre. Et la
+                hauteur du bouton est un minimum, jamais une coupe.
             #}
             <div class="mt-3 flex flex-wrap gap-3">
-                <twig:Button variant="secondary" class="flex-1">Retour</twig:Button>
-                <twig:Button variant="primary" class="flex-[2]">Continuer</twig:Button>
+                <twig:Button variant="secondary" class="w-full sm:w-auto sm:flex-1">Retour</twig:Button>
+                <twig:Button variant="primary" class="w-full sm:w-auto sm:flex-[2]">Envoyer la carte</twig:Button>
             </div>
         </div>
     </section>
@@ -332,6 +336,30 @@
                     {{ theme.label }}
                 </twig:Button>
             {% endfor %}
+        </div>
+    </section>
+
+    {# ---------------------------------------------------------------- Partage #}
+    <section id="partage" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-partage">
+        <h2 id="h-partage" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Partage</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            L'image d'aperçu des liens collés dans une messagerie ou un réseau
+            (<code class="text-encre">og:image</code>), 1200 × 630. Sa source est un SVG,
+            <code class="text-encre">templates/styleguide/og.svg.twig</code> ; le PNG servi est
+            une capture de cette image, et la commande est écrite en tête du gabarit.
+        </p>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            Elle ne montre jamais une carte réelle : un lien de carte est privé, et son aperçu
+            reste muet (<code class="text-encre">og_title</code> et
+            <code class="text-encre">og_description</code> génériques).
+        </p>
+
+        <img src="{{ asset('og-image.png') }}" width="1200" height="630"
+             alt="Image de partage : le monogramme Vélin et la promesse, en doré sur bordeaux."
+             class="mt-6 w-full rounded-carte border border-bordure/40">
+
+        <div class="mt-4 flex flex-wrap gap-3">
+            <twig:Button variant="secondary" href="{{ path('app_styleguide_og') }}">Voir la source SVG</twig:Button>
         </div>
     </section>
 

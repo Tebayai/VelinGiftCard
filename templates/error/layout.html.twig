@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{#
+    Silhouette commune aux pages d'erreur (wireframe R2) : un grand nombre décoratif,
+    un titre, une phrase, une seule issue. Les pages de `bundles/TwigBundle/Exception/`
+    n'en redéfinissent que les trois blocs de texte.
+
+    En dev et en test, Symfony affiche sa page d'exception à la place : on voit celles-ci
+    avec `APP_ENV=prod`, ou dans un test avec `createClient(['debug' => false])`.
+#}
+{% block code %}500{% endblock %}
+{% block heading %}Cette page n'a pas pu s'afficher{% endblock %}
+{% block text %}Un incident est survenu de notre côté. Réessayez dans un instant.{% endblock %}
+
+{% block title %}{{ block('heading') }} · Vélin{% endblock %}
+
+{% block metas %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block body %}
+    <div class="mx-auto flex max-w-xl flex-col items-center px-6 py-16 text-center sm:py-24">
+        {# Décoratif : le titre dit déjà ce qui s'est passé, inutile de le faire lire deux fois. #}
+        <p class="font-titre text-7xl font-semibold text-or-fonce" aria-hidden="true">{{ block('code') }}</p>
+
+        <h1 class="mt-4 font-titre text-4xl font-semibold leading-tight text-bordeaux">
+            {{ block('heading') }}
+        </h1>
+
+        <p class="mt-3 text-chaud">{{ block('text') }}</p>
+
+        <twig:Button variant="primary" class="mt-8" href="{{ path('app_home') }}">Retour à l'accueil</twig:Button>
+    </div>
+{% endblock %}

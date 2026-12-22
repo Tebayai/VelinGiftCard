@@ -1,0 +1,6 @@
+# Vélin. Seuls l'accueil et le tunnel vide ont vocation à être indexés.
+# Les liens de cartes sont privés ; les pages de travail n'existent pas en production.
+User-agent: *
+Disallow: /carte/
+Disallow: /creer/
+Disallow: /_styleguide

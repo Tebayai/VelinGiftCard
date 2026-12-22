@@ -1,4 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vélin">
+  <!--
+    Source des deux PNG que Safari et les écrans d'accueil réclament. Les refabriquer
+    après toute retouche, serveur lancé (Chrome refuse une fenêtre de moins de 500 px,
+    d'où le rendu en 512 puis la réduction) :
+
+      /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome \
+        --headless --disable-gpu --hide-scrollbars --window-size=512,512 \
+        --screenshot=/tmp/favicon-512.png http://localhost:8000/favicon.svg
+      sips -z 32 32   /tmp/favicon-512.png --out public/favicon-32.png
+      sips -z 180 180 /tmp/favicon-512.png --out public/apple-touch-icon.png
+  -->
   <rect width="64" height="64" fill="#4A1220"/>
   <path d="M18 20 L32 46 L46 20" fill="none" stroke="#D4B572" stroke-width="4" stroke-linecap="square"/>
 </svg>

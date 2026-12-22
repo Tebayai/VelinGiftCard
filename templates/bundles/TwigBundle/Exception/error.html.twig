@@ -1,0 +1,10 @@
+{% extends 'error/layout.html.twig' %}
+
+{#
+    Page d'erreur générique : Symfony la sert pour tout code HTTP sans gabarit dédié,
+    la 500 comprise. Elle ne dit rien de la panne — ni classe, ni trace, ni message —
+    et propose la seule issue utile.
+
+    `status_code` et `status_text` sont fournis par TwigBundle.
+#}
+{% block code %}{{ status_code|default(500) }}{% endblock %}

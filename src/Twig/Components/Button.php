@@ -65,8 +65,10 @@ final class Button
                 .$this->focusClasses();
         }
 
-        $base = 'inline-flex h-12 items-center justify-center px-8 text-sm font-medium uppercase tracking-[.16em] '
-            .'rounded-champ transition-colors duration-300 ease-velin '
+        // `min-h-12` et non `h-12` : à 320 px, « Envoyer la carte » tient sur deux lignes,
+        // et une hauteur fixe en coupait la seconde. Le bouton grandit, le texte reste lu.
+        $base = 'inline-flex min-h-12 items-center justify-center px-8 py-2 text-center text-sm font-medium '
+            .'uppercase tracking-[.16em] rounded-champ transition-colors duration-300 ease-velin '
             .$this->focusClasses();
 
         if ($this->disabled) {
