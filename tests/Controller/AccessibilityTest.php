@@ -43,6 +43,27 @@ final class AccessibilityTest extends WebTestCase
         $this->assertPageIsSound($this->client->request('GET', '/'));
     }
 
+    public function testTheTextPagesAreAccessible(): void
+    {
+        $this->assertPageIsSound($this->client->request('GET', '/a-propos'));
+        $this->assertPageIsSound($this->client->request('GET', '/accessibilite'));
+    }
+
+    /** Le pied de page est sur chaque page : ses liens doivent être atteignables. */
+    public function testTheFooterIsReachableFromEveryPage(): void
+    {
+        foreach (['/', '/a-propos', '/accessibilite', '/creer/theme'] as $url) {
+            $crawler = $this->client->request('GET', $url);
+
+            self::assertSelectorExists('footer a[href="/accessibilite"]', $url);
+            self::assertStringContainsString(
+                'Marque fictive',
+                $crawler->filter('footer')->text(),
+                $url.' : la mention est partout.',
+            );
+        }
+    }
+
     public function testEachStepOfTheTunnelIsAccessible(): void
     {
         $this->assertPageIsSound($this->client->request('GET', '/creer/theme'));

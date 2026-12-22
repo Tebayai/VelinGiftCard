@@ -9,6 +9,11 @@ import { Controller } from '@hotwired/stimulus';
  *
  * Le thème ne change pas du texte mais un dessin : les trois motifs sont déjà dans
  * le SVG (composant CardMotif, `all`), on ne fait que basculer celui qui est visible.
+ *
+ * Cibles au pluriel : à l'étape 4, la page porte deux rendus de la carte — l'un dans
+ * le flux pour mobile, l'autre dans la colonne de droite pour le grand écran, un seul
+ * affiché à la fois. Les deux doivent suivre la saisie, sans quoi la mauvaise copie
+ * resterait figée selon la largeur de l'écran.
  */
 export default class extends Controller {
     static targets = ['motifs', 'amount', 'sender', 'message'];
@@ -26,26 +31,30 @@ export default class extends Controller {
         } else if (name.endsWith('[senderName]')) {
             this.write('sender', field.value.trim() || '…');
         } else if (name.endsWith('[message]')) {
-            this.write('message', field.value.trim() || this.messageTarget.dataset.placeholder);
+            this.writeMessage(field.value.trim());
         }
     }
 
     showMotif(theme) {
-        // Scope limité au SVG de l'aperçu : les cartes de thème de l'étape 1 portent
+        // Scope limité aux SVG d'aperçu : les cartes de thème de l'étape 1 portent
         // elles aussi un [data-motif], et les masquer les viderait de leur illustration.
-        if (!this.hasMotifsTarget) {
-            return;
-        }
+        this.motifsTargets.forEach((svg) => {
+            svg.querySelectorAll('[data-motif]').forEach((group) => {
+                group.classList.toggle('hidden', group.dataset.motif !== theme);
+            });
+        });
+    }
 
-        this.motifsTarget.querySelectorAll('[data-motif]').forEach((group) => {
-            group.classList.toggle('hidden', group.dataset.motif !== theme);
+    writeMessage(text) {
+        // Chaque copie porte son propre texte de remplacement : on le relit sur elle.
+        this.messageTargets.forEach((node) => {
+            node.textContent = text || node.dataset.placeholder;
         });
     }
 
     write(target, text) {
-        const key = `has${target.charAt(0).toUpperCase()}${target.slice(1)}Target`;
-        if (this[key]) {
-            this[`${target}Target`].textContent = text;
-        }
+        this[`${target}Targets`].forEach((node) => {
+            node.textContent = text;
+        });
     }
 }

@@ -1,14 +1,77 @@
-<footer {{ attributes.defaults({ class: 'bg-bordeaux-profond px-4 py-8 text-center md:px-10' }) }}>
-    {#
-        La marque ramène à l'accueil : sur la page de la carte ouverte, c'est la seule
-        sortie vers le site. `app_home` existe depuis l'étape 0, le `path()` est sûr.
-        Anneau de focus en or clair : le bordeaux serait invisible sur ce fond.
-    #}
-    <a href="{{ path('app_home') }}"
-       class="rounded-champ font-titre text-2xl font-semibold text-or-clair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-or-clair focus-visible:ring-offset-2 focus-visible:ring-offset-bordeaux-profond">
-        Vélin<span class="sr-only"> · retour à l'accueil</span>
-    </a>
+{#
+    Pied de page. Trois blocs côte à côte à partir de `md:`, empilés en dessous, puis un
+    filet et la mention.
 
-    {# 12 px : mention légale, pas du corps de texte. Contraste beige-100 sur bordeaux profond. #}
-    <p class="mt-2 text-xs text-beige-100/80">{{ "now"|date("Y") }} · {{ mention }}</p>
+    La marque ramène à l'accueil : sur la page de la carte ouverte, c'est la seule sortie
+    vers le site. Anneau de focus en or clair : le bordeaux serait invisible sur ce fond.
+
+    Liens à 44 px de haut (`min-h-[44px]`), cible tactile tenue sans écarter les lignes les
+    unes des autres grâce à `-my-2`.
+
+    `compact` ne garde que la marque, l'accessibilité et la mention : voir la classe `Footer`
+    pour la raison.
+#}
+{% set linkClasses = '-my-2 inline-flex min-h-[44px] items-center rounded-champ text-beige-100 underline decoration-or-clair underline-offset-4 transition-colors duration-300 ease-velin hover:text-or-clair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-or-clair focus-visible:ring-offset-2 focus-visible:ring-offset-bordeaux-profond' %}
+{% set headingClasses = 'text-[11px] uppercase tracking-[.22em] text-or-clair' %}
+{% set brandClasses = 'rounded-champ font-titre text-2xl font-semibold text-or-clair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-or-clair focus-visible:ring-offset-2 focus-visible:ring-offset-bordeaux-profond' %}
+
+<footer {{ attributes.defaults({ class: 'bg-bordeaux-profond px-4 py-10 md:px-10' }) }}>
+    <div class="mx-auto max-w-6xl">
+        {% if compact %}
+            {# La carte d'un destinataire : la marque, une sortie, la mention. Rien de plus. #}
+            <div class="flex flex-col items-center gap-2 text-center">
+                <a href="{{ path('app_home') }}" class="{{ brandClasses }}">
+                    Vélin<span class="sr-only"> · retour à l'accueil</span>
+                </a>
+                <a href="{{ path('app_accessibility') }}" class="{{ linkClasses }} text-sm">Accessibilité</a>
+            </div>
+        {% else %}
+            <div class="grid gap-10 md:grid-cols-[2fr_1fr_1fr] md:gap-12">
+                <div>
+                    <a href="{{ path('app_home') }}" class="{{ brandClasses }}">
+                        Vélin<span class="sr-only"> · retour à l'accueil</span>
+                    </a>
+                    <p class="mt-3 max-w-xs font-titre text-lg italic text-beige-100/80">{{ promise }}</p>
+                </div>
+
+                {#
+                    Le nom du repère est porté par `aria-label`, pas par un `aria-labelledby`
+                    vers l'intitulé : un identifiant rendu deux fois dans la même page — le
+                    styleguide montre le pied de page en plus du sien — ne serait plus unique.
+                    L'intitulé visible devient alors décoratif, sinon il serait lu deux fois.
+                #}
+                <nav aria-label="{{ this.headings().site }}">
+                    <p class="{{ headingClasses }}" aria-hidden="true">{{ this.headings().site }}</p>
+                    <ul class="mt-4 grid gap-3 text-sm">
+                        <li><a href="{{ path('app_home') }}" class="{{ linkClasses }}">Accueil</a></li>
+                        <li><a href="{{ path('app_create') }}" class="{{ linkClasses }}">Créer une carte</a></li>
+                    </ul>
+                </nav>
+
+                <nav aria-label="{{ this.headings().project }}">
+                    <p class="{{ headingClasses }}" aria-hidden="true">{{ this.headings().project }}</p>
+                    <ul class="mt-4 grid gap-3 text-sm">
+                        <li><a href="{{ path('app_about') }}" class="{{ linkClasses }}">À propos</a></li>
+                        <li><a href="{{ path('app_accessibility') }}" class="{{ linkClasses }}">Accessibilité</a></li>
+                        <li>
+                            <a href="{{ repository }}" class="{{ linkClasses }}">
+                                Code source<span class="sr-only"> du projet, sur GitHub</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        {% endif %}
+
+        {#
+            Filet décoratif : `or-clair/30` ne tient pas le 3:1, et n'a pas à le tenir —
+            il ne porte aucune information (audit de l'étape 9).
+
+            12 px : mention légale, pas du corps de texte. `beige-100/80` sur bordeaux
+            profond vaut 9,85:1.
+        #}
+        <p class="mt-8 border-t border-or-clair/30 pt-6 text-center text-xs text-beige-100/80">
+            {{ "now"|date("Y") }} · {{ mention }}
+        </p>
+    </div>
 </footer>

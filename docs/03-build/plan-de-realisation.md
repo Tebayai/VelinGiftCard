@@ -66,7 +66,7 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 | 7 | Accueil et finitions | faite (accueil S0, métadonnées, favicons, `robots.txt`, page d'erreur générique) | [`etape-07-finitions.md`](etape-07-finitions.md) |
 | 8 | Message écrit par l'IA | faite (`MessageGenerator`, repli, régénération plafonnée) | [`etape-08-ia.md`](etape-08-ia.md) |
 | 9 | Accessibilité et responsive | faite (audit AA, 4 correctifs, `AccessibilityTest`) | [`etape-09-accessibilite.md`](etape-09-accessibilite.md) |
-| 10 | Pied de page et densité | **plan écrit, à valider** | [`etape-10-pied-de-page.md`](etape-10-pied-de-page.md) |
+| 10 | Pied de page et densité | faite (pied de page, `/a-propos`, `/accessibilite`, colonne d'aperçu) | [`etape-10-pied-de-page.md`](etape-10-pied-de-page.md) |
 | 11 à 13 | | à venir | |
 
 Les étapes 0 à 2 ont été réalisées avant l'adoption de ce cycle : elles n'ont pas de plan

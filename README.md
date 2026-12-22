@@ -168,6 +168,14 @@ sans raison. L'audit complet, avec ce qui reste à faire, est dans
 structure sont tenues par `tests/Controller/AccessibilityTest.php`. La passe au lecteur
 d'écran reste à faire par une personne.
 
-Prochaine étape : le pied de page et la densité des écrans.
+Étape 10 terminée : le pied de page et la densité des écrans. Le pied de page porte
+désormais trois blocs et mène à deux pages neuves — [`/a-propos`](http://127.0.0.1:8000/a-propos),
+qui dit ce qui est fictif, ce que le site enregistre et ce qui part vers l'IA, et
+[`/accessibilite`](http://127.0.0.1:8000/accessibilite), la déclaration tirée de l'audit, qui
+nomme aussi ce qui n'est pas conforme. Sur la carte reçue, il se réduit à la marque et à la
+mention. À la dernière étape du tunnel, la carte rejoint la colonne de droite : la grille
+réservait jusque-là une piste de 380 px qu'elle ne remplissait pas.
+
+Prochaine étape : les tests et la qualité (PHPStan, PHP CS Fixer).
 
 Pour voir les composants : `symfony serve -d` puis <http://127.0.0.1:8000/_styleguide>.

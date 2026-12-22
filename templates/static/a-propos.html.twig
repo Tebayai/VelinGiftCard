@@ -1,0 +1,75 @@
+{% extends 'static/layout.html.twig' %}
+
+{% block description %}Vélin est une marque inventée et un projet de portfolio : ce que le site enregistre, ce qui part vers l'IA, et ce qui n'existe pas.{% endblock %}
+
+{% block kicker %}Le projet{% endblock %}
+{% block heading %}À propos de Vélin{% endblock %}
+{% block lead %}
+    Vélin est une marque inventée. Le site, lui, fonctionne vraiment : il compose une carte,
+    l'anime, l'envoie par e-mail et la rend en PDF. C'est un projet de portfolio.
+{% endblock %}
+
+{% block content %}
+    <section aria-labelledby="h-fictif">
+        <h2 id="h-fictif" class="font-titre text-2xl font-semibold text-bordeaux">Ce qui est fictif</h2>
+        <ul class="mt-4 grid gap-3 text-encre">
+            <li class="flex gap-3">
+                <twig:Icon name="check" class="mt-1 h-4 w-4 shrink-0 text-or-fonce" />
+                <span><strong class="font-medium">La marque.</strong> Vélin n'existe pas, n'a pas
+                    d'éditeur et ne vend rien.</span>
+            </li>
+            <li class="flex gap-3">
+                <twig:Icon name="check" class="mt-1 h-4 w-4 shrink-0 text-or-fonce" />
+                <span><strong class="font-medium">Le montant.</strong> Il s'affiche sur la carte et
+                    s'arrête là. Aucun paiement n'est demandé, aucun moyen de paiement n'est collecté,
+                    et la carte ne vaut rien.</span>
+            </li>
+            <li class="flex gap-3">
+                <twig:Icon name="check" class="mt-1 h-4 w-4 shrink-0 text-or-fonce" />
+                <span><strong class="font-medium">Le compte.</strong> Il n'y en a pas. Rien à créer,
+                    rien à retenir.</span>
+            </li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="h-donnees" class="mt-12">
+        <h2 id="h-donnees" class="font-titre text-2xl font-semibold text-bordeaux">Ce que le site enregistre</h2>
+        <p class="mt-4 text-encre">
+            Pendant que vous composez la carte, tout reste dans votre session : rien n'est écrit tant
+            que vous n'avez pas terminé. À l'envoi, la carte est enregistrée avec le prénom et
+            l'adresse e-mail du destinataire, votre prénom, le thème, le montant affiché, le message
+            et la date d'envoi.
+        </p>
+        <p class="mt-4 text-encre">
+            L'adresse du destinataire ne sert qu'à lui envoyer sa carte. Elle n'apparaît sur aucune
+            page publique : la page de la carte ne montre que le prénom.
+        </p>
+    </section>
+
+    <section aria-labelledby="h-ia" class="mt-12">
+        <h2 id="h-ia" class="font-titre text-2xl font-semibold text-bordeaux">Ce qui part vers l'IA</h2>
+        <p class="mt-4 text-encre">
+            La dédicace est proposée par un modèle de langage. Trois choses seulement lui sont
+            transmises : le <strong class="font-medium">prénom du destinataire</strong>, le
+            <strong class="font-medium">ton choisi</strong> et le
+            <strong class="font-medium">détail facultatif</strong> que vous écrivez.
+        </p>
+        <p class="mt-4 text-encre">
+            Jamais l'adresse e-mail, jamais votre nom, jamais le montant. Si le service ne répond
+            pas, un message de repli est écrit à la place et la page vous le dit — vous pouvez de
+            toute façon réécrire la dédicace vous-même.
+        </p>
+    </section>
+
+    <section aria-labelledby="h-technique" class="mt-12">
+        <h2 id="h-technique" class="font-titre text-2xl font-semibold text-bordeaux">Sous le capot</h2>
+        <p class="mt-4 text-encre">
+            Symfony, Twig et Tailwind, sans framework JavaScript : les animations sont en SVG et en
+            CSS, et le parcours entier fonctionne sans JavaScript. Le code, la charte, les
+            maquettes et les documents de conception sont publics.
+        </p>
+        <twig:Button variant="secondary" class="mt-6" href="{{ repository }}">
+            Voir le code sur GitHub
+        </twig:Button>
+    </section>
+{% endblock %}

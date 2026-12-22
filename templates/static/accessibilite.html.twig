@@ -1,0 +1,108 @@
+{% extends 'static/layout.html.twig' %}
+
+{#
+    Déclaration d'accessibilité. Sa source est `docs/04-test/audit-accessibilite.md`,
+    réécrite pour un visiteur : ce qu'il peut attendre, ce qui ne marchera pas, où le dire.
+
+    Deux règles pour cette page : ne jamais annoncer une conformité qui n'a pas été
+    vérifiée, et la redater quand un nouvel audit a lieu.
+#}
+{% set auditedOn = '2026-12-22'|date('d/m/Y') %}
+
+{% block description %}Vélin vise le niveau AA des WCAG 2.1 et s'en déclare partiellement conforme : ce qui a été vérifié, ce qui ne l'a pas été, et où signaler un problème.{% endblock %}
+
+{% block kicker %}Déclaration{% endblock %}
+{% block heading %}Accessibilité{% endblock %}
+{% block lead %}
+    Vélin vise le niveau AA du référentiel WCAG 2.1. Le site est
+    <strong class="font-medium text-encre">partiellement conforme</strong> : la page qui suit dit
+    ce qui a été vérifié, et ce qui ne l'a pas été.
+{% endblock %}
+
+{% block content %}
+    <section aria-labelledby="h-etat">
+        <h2 id="h-etat" class="font-titre text-2xl font-semibold text-bordeaux">Où en est le site</h2>
+        <p class="mt-4 text-encre">
+            Un audit a été mené le {{ auditedOn }} sur l'ensemble des pages publiques, dans tous
+            leurs états : l'accueil, les quatre étapes de création, les formulaires refusés, la
+            carte reçue, les confirmations et les pages d'erreur.
+        </p>
+        <p class="mt-4 text-encre">
+            Aucun défaut de structure n'a été relevé. Quatre corrections ont été apportées à la
+            suite de cet audit, dont une qui laissait un message d'attente s'annoncer aux lecteurs
+            d'écran sans raison.
+        </p>
+    </section>
+
+    <section aria-labelledby="h-verifie" class="mt-12">
+        <h2 id="h-verifie" class="font-titre text-2xl font-semibold text-bordeaux">Ce qui a été vérifié</h2>
+        <ul class="mt-4 grid gap-3 text-encre">
+            {% for item in [
+                'Navigation complète au clavier, avec un lien « Aller au contenu » en première position et un contour de focus visible partout.',
+                'Un libellé visible sur chaque champ, des erreurs données en texte et en icône — jamais par la couleur seule — et résumées en tête de formulaire.',
+                'Des contrastes calculés sur les couleurs réellement affichées : aucun texte en dessous de 5:1, là où la norme en demande 4,5.',
+                'Des animations qui s\'arrêtent si votre système demande moins de mouvement, sans qu\'aucun contenu disparaisse.',
+                'Un affichage lisible de 320 pixels de large jusqu\'au grand écran, et jusqu\'à 400 % de zoom, sans défilement horizontal.',
+                'Un texte qui supporte d\'être espacé — interligne, lettres, mots — sans rien perdre.',
+                'Des cibles tactiles d\'au moins 44 pixels.',
+            ] %}
+                <li class="flex gap-3">
+                    <twig:Icon name="check" class="mt-1 h-4 w-4 shrink-0 text-or-fonce" />
+                    <span>{{ item }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section aria-labelledby="h-limites" class="mt-12">
+        <h2 id="h-limites" class="font-titre text-2xl font-semibold text-bordeaux">Ce qui ne l'est pas</h2>
+
+        <div class="mt-4 grid gap-5 text-encre">
+            <div>
+                <h3 class="font-medium">Le PDF de la carte n'est pas accessible</h3>
+                <p class="mt-1 text-chaud">
+                    L'outil qui le fabrique ne structure pas le document : un lecteur d'écran n'y
+                    trouvera ni titres ni ordre de lecture. La page de la carte, elle, porte les
+                    mêmes informations et est accessible. Le PDF est une version à imprimer, pas
+                    une version à lire.
+                </p>
+            </div>
+
+            <div>
+                <h3 class="font-medium">Aucun essai avec un lecteur d'écran</h3>
+                <p class="mt-1 text-chaud">
+                    Les noms, les rôles et les relations ont été vérifiés dans le code, et ils sont
+                    tenus par des tests automatiques. Mais personne n'a encore parcouru le site
+                    avec NVDA, JAWS ou VoiceOver. C'est la limite principale de cet audit, et elle
+                    est dite telle quelle.
+                </p>
+            </div>
+
+            <div>
+                <h3 class="font-medium">Un lien ambigu sur une page interne</h3>
+                <p class="mt-1 text-chaud">
+                    Le catalogue de composants, réservé au développement, comporte des liens de
+                    même intitulé vers des destinations différentes. Cette page n'est pas servie
+                    en ligne.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="h-signaler" class="mt-12">
+        <h2 id="h-signaler" class="font-titre text-2xl font-semibold text-bordeaux">Signaler un problème</h2>
+        <p class="mt-4 text-encre">
+            Si une page vous bloque, dites-le : c'est le seul moyen de la corriger. Décrivez ce que
+            vous tentiez de faire, la page concernée, et votre navigateur ou votre aide technique
+            si vous en utilisez une.
+        </p>
+        <twig:Button variant="secondary" class="mt-6" href="{{ repository }}/issues">
+            Signaler sur GitHub
+        </twig:Button>
+        <p class="mt-6 text-sm text-chaud">
+            Vélin est un projet de portfolio, sans organisme derrière lui : il n'existe donc ni
+            voie de recours ni délai de réponse garanti. Le rapport d'audit complet, avec sa
+            méthode et ses mesures, est dans le dépôt.
+        </p>
+    </section>
+{% endblock %}

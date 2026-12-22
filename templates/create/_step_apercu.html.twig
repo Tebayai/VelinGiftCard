@@ -14,7 +14,13 @@
         </twig:Alert>
     {% endif %}
 
-    {{ include('create/_preview.html.twig') }}
+    {#
+        La carte, en dessous de `lg:` seulement : au-dessus, c'est la colonne de droite
+        qui la porte (`_aside_preview.html.twig`), et deux cartes visibles à la fois
+        n'auraient pas de sens. Les deux copies suivent la saisie — `card-preview` écrit
+        dans toutes ses cibles.
+    #}
+    <div class="lg:hidden">{{ include('create/_preview.html.twig') }}</div>
 
     <div>
         <twig:Textarea name="{{ form.message.vars.full_name }}" :id="form.message.vars.id"

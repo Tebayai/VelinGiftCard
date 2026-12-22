@@ -76,6 +76,17 @@ Dompdf pour le PDF.
   il n'appelle rien lui-même. Le service ne lève jamais : clé absente, panne, refus ou texte
   hors bornes finissent sur `FallbackMessage`, et l'échec s'annonce dans la page. Plafond de
   régénérations par brouillon (`CardDraft::MAX_REGENERATIONS`) : chaque clic est payant.
+- Pied de page : trois blocs (marque, « Le site », « Le projet ») et la mention « marque
+  fictive », sur toutes les pages. `:compact="true"` sur `/carte/{code}` seulement. Les deux
+  repères sont nommés par `aria-label`, jamais par `aria-labelledby` : le styleguide rend un
+  second pied de page, et l'identifiant ne serait plus unique.
+- Pages de texte : `/a-propos` et `/accessibilite` (`StaticPageController`, silhouette
+  `templates/static/layout.html.twig`). Avec l'accueil, les seules pages indexables. La
+  déclaration d'accessibilité a pour source `docs/04-test/audit-accessibilite.md` : la
+  redater et la corriger quand un nouvel audit a lieu.
+- Aperçu du tunnel : un seul gabarit, `_aside_preview.html.twig`, à toutes les étapes. À
+  l'étape 4, la carte est **aussi** rendue dans le flux sous `lg:` — jamais les deux visibles
+  à la fois. `card-preview` écrit donc dans des cibles **au pluriel**.
 - Métadonnées : `base.html.twig` pose `canonical` et Open Graph pour toutes les pages.
   L'image de partage est **générique** (`public/og-image.png`) ; une page privée remplace
   `og_title` et `og_description` par du texte muet, et porte `noindex, nofollow`.
@@ -123,8 +134,9 @@ Dompdf pour le PDF.
 `GiftCard`, `CardMotif`, `/carte/{code}`, 404 de marque), 5 (e-mail, Messenger, Scheduler,
 confirmation S5), 6 (PDF : `CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées),
 7 (accueil S0, métadonnées de partage, favicons, `robots.txt`, page d'erreur générique),
-8 (`MessageGenerator`, repli, régénération plafonnée) et 9 (audit AA, `AccessibilityTest`)
-faites. Prochaine : étape 10, pied de page et densité des écrans.
+8 (`MessageGenerator`, repli, régénération plafonnée), 9 (audit AA, `AccessibilityTest`) et
+10 (pied de page, `/a-propos`, `/accessibilite`, colonne d'aperçu à l'étape 4) faites.
+Prochaine : étape 11, tests et qualité (PHPStan, PHP CS Fixer).
 
 Accessibilité : l'audit est dans `docs/04-test/audit-accessibilite.md`. Les règles de structure
 sont tenues par `tests/Controller/AccessibilityTest.php`. **La passe au lecteur d'écran reste à

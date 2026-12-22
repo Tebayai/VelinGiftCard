@@ -489,8 +489,8 @@
         <h2 id="h-structure" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Structure</h2>
         <p class="mt-2 max-w-prose text-chaud">
             En-tête et pied de page sont posés par <code class="break-words text-encre">base.html.twig</code>.
-            Les liens de navigation sont passés en propriété : les routes du tunnel et de l'aide
-            n'existent pas encore.
+            Les liens de navigation de l'en-tête sont passés en propriété ; ceux du pied de page
+            sont fixes, parce que les pages qu'ils désignent le sont aussi.
         </p>
 
         <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">En-tête, sans navigation</h3>
@@ -507,8 +507,21 @@
         </div>
 
         <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Pied de page</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            Trois blocs à partir de <code class="break-words text-encre">md:</code>, empilés en
+            dessous. Les liens font 44 px de haut, soulignés en or clair (9,25:1 sur ce fond).
+        </p>
         <div class="mt-4 overflow-hidden rounded-carte border border-bordure">
             <twig:Footer />
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Pied de page réduit</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            Sur <code class="break-words text-encre">/carte/{code}</code> seulement : le
+            destinataire vient voir sa carte. La marque, l'accessibilité, la mention.
+        </p>
+        <div class="mt-4 overflow-hidden rounded-carte border border-bordure">
+            <twig:Footer :compact="true" />
         </div>
 
         <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Lien d'évitement</h3>

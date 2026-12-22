@@ -99,6 +99,12 @@ Règles métier :
 - **Pages d'erreur** : une silhouette commune au ton de la marque, une seule issue, et rien de
   la panne — ni classe, ni trace. La 404 parle des cartes introuvables, la page générique
   couvre tous les autres codes.
+- **Pages de texte** : `/a-propos` dit ce qui est fictif, ce que le site enregistre et ce qui
+  part vers l'IA ; `/accessibilite` porte la déclaration, tirée de l'audit, et nomme ce qui
+  n'est pas conforme. Avec l'accueil, ce sont les seules pages indexables.
+- **Pied de page** : sur toutes les pages. Trois blocs — la marque et sa promesse, « Le site »,
+  « Le projet » — puis la mention « marque fictive · aucun paiement ». Sur `/carte/{code}`, il
+  se réduit à la marque, à l'accessibilité et à la mention (D15).
 
 ## 4. Exigences non fonctionnelles
 - **Accessibilité AA** : label visible sur chaque champ, focus visible, erreurs en texte et en
@@ -124,6 +130,7 @@ Règles métier :
 | D12 | Appel HTTP direct | `MessageGenerator` parle à l'API avec **HttpClient** et non avec le SDK officiel : une dépendance de moins, une vingtaine de lignes pour une requête sans outils ni streaming, et `MockHttpClient` donne des tests déterministes. À reconsidérer le jour où il faudrait des outils, du streaming ou de la reprise. | prise (étape 8) |
 | D13 | Un seul point de génération | Le message est écrit **à l'arrivée sur `/creer/apercu`**, puis enregistré dans le brouillon : recharger la page ne rappelle rien. « Régénérer » n'appelle pas l'API, il efface le message et redirige (303) ; c'est la règle d'arrivée qui rejoue. Génération synchrone, sans file ni JavaScript : le tunnel doit marcher sans JavaScript (D6). | prise (étape 8) |
 | D14 | Ce que voit l'utilisateur quand l'IA ne répond pas | Le repli remplit **toujours** le champ : personne ne se retrouve devant une carte vide, contrairement au wireframe « erreur de l'IA ». Quand l'API a été appelée et a échoué, une alerte le dit et propose « Réessayer » et « Écrire mon message ». Quand il n'y a pas de clé, il n'y a pas d'échec à annoncer : le repli s'écrit en silence. | prise (étape 8) |
+| D15 | Pied de page étendu | Le wireframe dessine un pied de page d'une ligne. Le site a depuis gagné un audit d'accessibilité, des pages d'erreur, un PDF, un dépôt public : il lui faut un pied de page qui les atteigne, et l'accessibilité doit se voir depuis **toutes** les pages. **Écart assumé au wireframe.** Pas de « mentions légales » : inventer un éditeur et un hébergeur pour une marque qui n'existe pas serait fabriquer des informations qui ont l'air vraies — `/a-propos` dit la même chose honnêtement. Le mode réduit de `/carte/{code}` est une réduction de contenu, pas une variante visuelle : un booléen, pas un enum. | prise (étape 10) |
 | D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo. Le plafond de régénérations posé à l'étape 8 tient d'ici là, mais ne la remplace pas. | **ouverte**, avant l'étape 12 |
 | D5 | Hébergement | mutualisé avec PHP et cron, ou conteneurs | **ouverte**, étape 12 |
 

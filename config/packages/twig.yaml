@@ -1,6 +1,12 @@
 twig:
     file_name_pattern: '*.twig'
 
+    globals:
+        # Le dépôt public du projet. Lié depuis le pied de page et depuis `/a-propos` :
+        # une seule valeur, un seul endroit. Vélin est un projet de portfolio, le code
+        # fait partie de ce qu'il y a à montrer.
+        repository: 'https://github.com/Tebayai/VelinGiftCard'
+
 when@test:
     twig:
         strict_variables: true

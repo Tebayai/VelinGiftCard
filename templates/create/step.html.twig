@@ -64,14 +64,11 @@
                 </div>
             {{ form_end(form) }}
 
-            {# Aperçu en direct, sur grand écran et jusqu'à l'étape 3. À l'étape 4, la carte est dans le contenu. #}
-            {% if not step.isLast %}
-                <aside aria-label="Aperçu de la carte" class="hidden self-start rounded-carte bg-beige-100 p-6 lg:sticky lg:top-6 lg:block">
-                    <p class="text-sm font-medium text-chaud">Aperçu en direct</p>
-                    {{ include('create/_preview.html.twig') }}
-                    <p class="mt-3 text-sm text-chaud">La carte se met à jour à chaque choix.</p>
-                </aside>
-            {% endif %}
+            {#
+                La colonne d'aperçu, à toutes les étapes désormais : à la dernière, elle
+                remplissait auparavant une piste de grille réservée pour rien.
+            #}
+            {{ include('create/_aside_preview.html.twig') }}
         </div>
     </div>
 {% endblock %}

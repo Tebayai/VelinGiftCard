@@ -1,0 +1,25 @@
+{#
+    La colonne d'aperçu du tunnel, réservée au grand écran : en dessous de `lg:`, il n'y a
+    pas de place pour une deuxième colonne, et la carte vit alors dans le flux de l'étape.
+
+    Étapes 1 à 3 : la carte n'existe que dans cette colonne.
+    Étape 4 : elle est aussi rendue dans le flux, au-dessus du champ de message (wireframe
+    S4). Les deux copies ne sont jamais affichées en même temps — `lg:hidden` d'un côté,
+    `hidden lg:block` de l'autre — et `card-preview` les met toutes les deux à jour.
+#}
+{% set isPreviewStep = step.isLast %}
+
+<aside aria-label="Aperçu de la carte"
+       class="hidden self-start rounded-carte bg-beige-100 p-6 lg:sticky lg:top-6 lg:block">
+    <p class="text-sm font-medium text-chaud">
+        {{ isPreviewStep ? 'Votre carte' : 'Aperçu en direct' }}
+    </p>
+
+    {{ include('create/_preview.html.twig') }}
+
+    <p class="mt-3 text-sm text-chaud">
+        {{ isPreviewStep
+            ? 'Le message se met à jour pendant que vous l\'écrivez.'
+            : 'La carte se met à jour à chaque choix.' }}
+    </p>
+</aside>

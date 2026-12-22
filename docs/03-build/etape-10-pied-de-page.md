@@ -1,6 +1,6 @@
 # Étape 10 : Pied de page et densité des écrans
 
-**Statut** : brouillon · **Lit** : [`../02-design/spec.md`](../02-design/spec.md) §3 et §4 ·
+**Statut** : fait · **Lit** : [`../02-design/spec.md`](../02-design/spec.md) §3 et §4 ·
 [`../04-test/audit-accessibilite.md`](../04-test/audit-accessibilite.md) · la charte ·
 le skill [`velin-design`](../../.claude/skills/velin-design/SKILL.md) · wireframes S0 à S4 et D1
 
@@ -159,9 +159,65 @@ Ce qui démontre que l'étape est faite :
 - les contrastes de toute couleur nouvelle calculés, et conformes ;
 - le pied de page enrichi visible dans `/_styleguide`.
 
-## Questions ouvertes à trancher avant de coder
-1. **Adresse de signalement** sur `/accessibilite` : laquelle ? Une adresse réelle engage à
-   répondre ; à défaut, renvoyer vers les *issues* du dépôt GitHub.
-2. **Le pied de page sur `/carte/{code}`** : complet, ou réduit à la marque et à la mention ?
-3. **Le lien vers le dépôt** : en dur dans le gabarit, ou en variable d'environnement pour que
-   la démo en ligne puisse le changer sans redéploiement de code ?
+## Questions tranchées avant de coder
+1. **Adresse de signalement** sur `/accessibilite` : les *issues* du dépôt GitHub. Rien à
+   inventer, rien à maintenir, et aucune adresse personnelle exposée sur une page publique.
+2. **Le pied de page sur `/carte/{code}`** : réduit à la marque, au lien « Accessibilité » et à
+   la mention. Le destinataire vient voir sa carte, pas découvrir une arborescence. Le composant
+   reçoit donc un mode `compact` — une réduction de contenu, pas une variante visuelle : c'est
+   pourquoi un booléen suffit là où la charte demanderait un enum.
+3. **Le lien vers le dépôt** : propriété du composant `Footer`, valeur par défaut en dur. Une
+   variable d'environnement serait du réglage pour un réglage ; la propriété permet déjà de le
+   changer à un seul endroit.
+4. **L'étape 4** : la carte passe dans la colonne de droite, en position collante, comme aux
+   étapes 1 à 3. La grille redevient identique sur les quatre étapes, et l'aperçu reste sous les
+   yeux pendant qu'on retouche le message.
+
+
+---
+
+## Écarts au plan
+
+**Le réagencement de l'étape 4 a été refait une fois.** La première version plaçait la carte
+avant le formulaire dans le document et la remettait à droite par `grid-column`, pour n'avoir
+qu'un seul rendu — le contrôleur `card-preview` visait des cibles uniques, et deux cartes en
+auraient figé une. Le rendu à 320 px a montré le défaut : la carte passait **avant le stepper
+et avant le titre de l'étape**, ce qui cassait la hiérarchie de la page.
+
+Deuxième version, conservée : le contrôleur passe aux **cibles au pluriel**, et la carte est
+rendue deux fois — dans le flux sous `lg:`, dans la colonne au-dessus — jamais les deux
+visibles à la fois. Le DOM porte deux cartes, mais chaque palier garde l'ordre de lecture qui
+lui convient, et aucun `order` CSS ne vient désynchroniser le visuel et le document.
+
+**Les repères du pied de page sont nommés par `aria-label`, pas par `aria-labelledby`.**
+L'analyse statique de l'étape 9, relancée sur les pages, a relevé deux identifiants dupliqués
+sur `/_styleguide` : la page y montre le pied de page en plus du sien. Un identifiant rendu
+deux fois n'en est plus un. L'intitulé visible devient donc décoratif (`aria-hidden`), et le
+repère porte son nom lui-même.
+
+**Pas de palier 1600 px distinct.** Le conteneur est en `max-w-6xl` : au-delà de 1152 px, la
+page est centrée et ne change plus. Les rendus ont été faits à 320, 768 et 1280 px ; un
+quatrième palier n'aurait rien montré de neuf.
+
+**La spec a bien reçu une décision** (D15), contrairement à l'étape 9 : l'enrichissement du
+pied de page est un écart assumé au wireframe, et le refus d'inventer des mentions légales est
+un choix qui doit se retrouver.
+
+## Vérifications passées
+- `symfony php bin/phpunit` : **211 tests, 1318 assertions, OK**, dont `FooterTest` (6),
+  `StaticPageControllerTest` (5) et `AccessibilityTest` étendu (11).
+- Analyse statique de l'étape 9 relancée sur les quinze pages, `/a-propos` et
+  `/accessibilite` comprises : **zéro constat**, après correction des identifiants dupliqués.
+- Rendus regardés à 320 px et 1280 px : les quatre étapes, les deux pages neuves, l'accueil,
+  la carte reçue, les confirmations. Plus aucune piste de grille vide à l'étape 4 ; à 320 px,
+  l'ordre reste stepper, titre, carte, message.
+- Pied de page réduit vérifié à l'écran sur `/carte/{code}?ouverte=1`.
+- Contrastes des couleurs du pied de page : `beige-100` sur bordeaux profond 16,9:1,
+  `or-clair` 9,25:1, `beige-100/80` 9,85:1, filet `or-clair/30` décoratif. Aucun texte en `or`.
+- `lint:twig` (37 fichiers) et `lint:container` sans erreur.
+
+## À signaler, hors périmètre
+- Le lien « Code source » pointe vers un dépôt public. S'il passait en privé, il mènerait à
+  une page d'erreur de GitHub : à revoir au déploiement (étape 12).
+- La déclaration d'accessibilité porte une date en dur dans le gabarit. Elle devra être
+  redatée à chaque nouvel audit — rien ne le rappellera automatiquement.

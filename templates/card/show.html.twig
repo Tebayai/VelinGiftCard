@@ -21,7 +21,11 @@
     découverte n'a qu'une seule issue, et rien autour pour en distraire.
 #}
 {% block header %}{% if opened %}{{ parent() }}{% endif %}{% endblock %}
-{% block footer %}{% if opened %}{{ parent() }}{% endif %}{% endblock %}
+{#
+    Pied de page réduit : le destinataire vient voir sa carte, pas découvrir une
+    arborescence. La marque, l'accessibilité, la mention — et c'est tout (étape 10).
+#}
+{% block footer %}{% if opened %}<twig:Footer :compact="true" />{% endif %}{% endblock %}
 
 {% block body %}
     {% if not opened %}
