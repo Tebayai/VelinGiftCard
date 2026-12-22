@@ -50,7 +50,7 @@ Dompdf pour le PDF.
 - Contrôleurs fins, logique dans `src/Service/` : `CodeGenerator`, `CardDraft` (brouillon en
   session), `FallbackMessage`, `CardCreator` (écriture en fin de tunnel), `CardMailer` (construit
   et envoie l'e-mail, marque la carte), `CardSender` (demande l'envoi immédiat) posés ; à venir
-  `MessageGenerator`, `CardPdfRenderer`.
+  `MessageGenerator`. `CardPdfRenderer` (le PDF) est posé.
 - Tunnel : `CreateController`, une URL par étape (`/creer/{etape}`, enum `TunnelStep`), un
   formulaire par étape dans `src/Form/`, rendu par nos composants via `first_error()` et
   `error_summary()` (`src/Twig/FormErrorExtension.php`), jamais par `form_row()`.
@@ -64,8 +64,13 @@ Dompdf pour le PDF.
   ramasser les cartes dues. `SendCardEmailHandler` est le seul à envoyer, et il est idempotent.
   Rien ne part sans `messenger:consume scheduler_default async`.
 - E-mail (`templates/email/`) : tables, styles en ligne, hex de la charte posés une fois en tête
-  du gabarit, Georgia au lieu de Cormorant. Un PNG par thème dans `assets/images/email/`,
+  du gabarit, Georgia au lieu de Cormorant. Un PNG par thème dans `assets/images/motifs/`,
   fabriqué depuis `CardMotif` par la commande en tête du gabarit, attaché en `cid:`.
+- PDF (`templates/pdf/`) : A5 paysage, une page, table et largeurs **en millimètres**. Dompdf
+  rapporte un `width: 100%` de table à la page et n'étire pas une table : largeurs et hauteurs
+  en dur. Le fond pleine page est hors flux (`position: absolute`, `z-index: -1`), sinon il
+  déborde sur une deuxième feuille. Polices de la charte dans `assets/fonts/` (OFL).
+  Le PDF n'est pas accessible (Dompdf ne balise pas) : c'est la page HTML qui l'est.
 - `GiftCard` : écrite en base **seulement à la fin du tunnel** (session pendant les 4 étapes).
   Contraintes en attributs, un groupe par étape (`GiftCard::STEP_THEME`, `STEP_AMOUNT`,
   `STEP_RECIPIENT`, `STEP_MESSAGE`). `status` et dates changent ensemble via `scheduleFor()`,
@@ -94,12 +99,13 @@ Dompdf pour le PDF.
   300×150 et fait déborder son conteneur sur mobile.
 - Construire un lien dans un worker sans penser à `DEFAULT_URI` : hors requête HTTP, `path()` et
   `generate()` retombent dessus, et le destinataire reçoit un lien vers `localhost`.
-- Écrire un hex dans un gabarit : seuls `templates/email/` et `templates/styleguide/motif.svg.twig`
-  y ont droit, parce que ni un client mail ni un SVG autonome ne lit Tailwind.
+- Écrire un hex dans un gabarit : seuls `templates/email/`, `templates/pdf/` et
+  `templates/styleguide/motif.svg.twig` y ont droit, parce que ni un client mail, ni Dompdf,
+  ni un SVG autonome ne lit Tailwind.
 
 ## Avancement
 Étapes 1 (fondations UI), 2 (données), 3 (tunnel, `Stepper`, `ThemeCard`), 4 (carte animée :
-`GiftCard`, `CardMotif`, `/carte/{code}`, 404 de marque) et 5 (e-mail, Messenger, Scheduler,
-confirmation S5) faites. Prochaine : étape 6, le PDF (`CardPdfRenderer`, Dompdf,
-`/carte/{code}/pdf`).
+`GiftCard`, `CardMotif`, `/carte/{code}`, 404 de marque), 5 (e-mail, Messenger, Scheduler,
+confirmation S5) et 6 (PDF : `CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées) faites.
+Prochaine : étape 7, accueil et finitions.
 Détail : `docs/03-build/plan-de-realisation.md`.

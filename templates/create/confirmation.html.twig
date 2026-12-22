@@ -73,7 +73,8 @@
         {# « Voir la carte » mène à la page du destinataire, fermée : c'est ce qu'il recevra. #}
         <div class="mt-8 flex flex-wrap gap-3">
             <twig:Button variant="primary" href="{{ path('app_card', { code: card.code }) }}">Voir la carte</twig:Button>
-            <twig:Button variant="secondary" href="{{ path('app_create') }}">Créer une autre carte</twig:Button>
+            <twig:Button variant="secondary" href="{{ path('app_card_pdf', { code: card.code }) }}">Télécharger le PDF</twig:Button>
+            <twig:Button variant="link" href="{{ path('app_create') }}">Créer une autre carte</twig:Button>
         </div>
     </div>
 {% endblock %}

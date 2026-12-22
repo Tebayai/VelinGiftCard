@@ -87,6 +87,25 @@ final class StyleguideControllerTest extends WebTestCase
         }
     }
 
+    /** Le PDF se retouche dans le navigateur : relancer Dompdf à chaque essai est intenable. */
+    public function testThePdfPreviewRendersForTheThreeThemes(): void
+    {
+        $client = static::createClient();
+
+        foreach (['classique', 'noel', 'anniversaire'] as $theme) {
+            $crawler = $client->request('GET', '/_styleguide/pdf/'.$theme);
+
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextContains('body', 'K7M2-QX9T-PA4B');
+            self::assertSelectorTextContains('body', 'montant fictif');
+            // AssetMapper ajoute une empreinte au nom du fichier : on vise le thème.
+            self::assertMatchesRegularExpression(
+                '#/images/motifs/'.$theme.'-\w+\.png$#',
+                (string) $crawler->filter('img')->attr('src'),
+            );
+        }
+    }
+
     public function testTheMotifImageIsServedAsAnSvg(): void
     {
         $client = static::createClient();

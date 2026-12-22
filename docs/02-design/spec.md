@@ -82,8 +82,11 @@ Règles métier :
   HTTP, donc à partir de `DEFAULT_URI`.
 - **E-mail** : il annonce, il ne dévoile pas — ni le message, ni le montant. Il porte la mention
   du montant fictif, sans quoi il ressemblerait à un hameçonnage.
-- **PDF** (`CardPdfRenderer`, Dompdf) : modèle dédié en CSS simple (tables, largeurs fixes) :
-  Dompdf ne gère ni flex, ni grid, ni Tailwind moderne.
+- **PDF** (`CardPdfRenderer`, Dompdf) : modèle dédié en CSS simple (tables, largeurs fixes en
+  millimètres) : Dompdf ne gère ni flex, ni grid, ni Tailwind moderne. Les polices de la charte
+  sont embarquées depuis `assets/fonts/` (licence OFL). Une page, A5 paysage, jamais deux.
+  Ce n'est **pas** la version accessible de la carte : Dompdf ne produit pas de document
+  balisé, c'est la page `/carte/{code}` qui tient ce rôle.
 - **Page publique** : carte fermée puis ouverte au clic ; avec `prefers-reduced-motion`, elle
   s'affiche directement ouverte.
 
@@ -105,6 +108,7 @@ Règles métier :
 | D6 | URL du tunnel | Une URL par étape (`/creer/{etape}`) : bouton « Retour » du navigateur, fonctionnement sans JavaScript, tests simples | prise (étape 3) |
 | D8 | Ouverture de la carte | Un **lien** vers `?ouverte=1`, et non un bouton JavaScript : la carte s'ouvre sans JS, le « Retour » du navigateur la referme, Turbo évite déjà le rechargement, et le message reste absent de la page fermée | prise (étape 4) |
 | D7 | Fin du tunnel avant l'e-mail | La carte est enregistrée (`draft` ou `scheduled`) et une confirmation minimale s'affiche ; l'étape 5 y branchera l'envoi | prise (étape 3) |
+| D10 | Le PDF à la dernière étape | « Télécharger le PDF » est un **second bouton de soumission** de S4, pas un lien : la carte n'a pas encore de code. Il l'enregistre et mène à la confirmation, d'où le PDF se télécharge. Avec « Maintenant », il remplace l'envoi et la carte reste `draft` — c'est le seul chemin qui produit ce statut. Avec « Programmer », la date saisie est conservée : on ne jette pas une intention exprimée. | prise (étape 6) |
 | D9 | Envoi immédiat | Un envoi « maintenant » est un envoi **programmé à l'instant même** : la carte passe `scheduled` avec `sendAt = maintenant`, et le message part en file dans la foulée. Un seul chemin d'envoi, la base porte l'intention, et le balayage du Scheduler rattrape un message perdu ou un worker arrêté. `draft` garde son sens : enregistrée, aucun envoi demandé. | prise (étape 5) |
 | D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo | **ouverte**, avant l'étape 10 |
 | D5 | Hébergement | mutualisé avec PHP et cron, ou conteneurs | **ouverte**, étape 10 |

@@ -30,6 +30,10 @@ use Symfony\Component\Routing\Requirement\EnumRequirement;
 #[Route('/creer')]
 final class CreateController extends AbstractController
 {
+    /** Le second bouton de soumission de la dernière étape (wireframe S4). */
+    public const string ACTION_PARAM = 'action';
+    public const string ACTION_PDF = 'pdf';
+
     public function __construct(private readonly CardDraft $draft)
     {
     }
@@ -75,7 +79,14 @@ final class CreateController extends AbstractController
 
                 // « Programmer » a déjà posé la date à la soumission du formulaire ;
                 // « Maintenant » laisse la carte sans envoi demandé, c'est ici qu'il part.
-                if (!$created->isScheduled()) {
+                //
+                // Sauf si l'utilisateur a cliqué « Télécharger le PDF » (décision D10) :
+                // il repart alors avec sa carte sans l'envoyer, et elle reste `draft`.
+                // Une date déjà saisie n'est pas perdue pour autant : elle a été posée à
+                // la validation, la carte reste programmée et partira.
+                $wantsPdf = self::ACTION_PDF === $request->request->get(self::ACTION_PARAM);
+
+                if (!$wantsPdf && !$created->isScheduled()) {
                     $sender->sendNow($created);
                 }
 

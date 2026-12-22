@@ -30,6 +30,21 @@
 
         <p class="text-sm text-chaud sm:col-span-2">Heure de Paris. L'e-mail partira à ce moment précis.</p>
     </div>
+
+    {#
+        Second bouton de soumission (wireframe S4). Ce n'est pas un lien : la carte
+        n'existe pas encore, elle n'a donc pas de code. Il l'enregistre et mène à la
+        confirmation, d'où le PDF se télécharge. Avec « Maintenant », il remplace
+        l'envoi ; avec « Programmer », la date saisie est conservée (décision D10).
+    #}
+    <div>
+        <twig:Button variant="secondary" type="submit"
+                     name="{{ constant('App\\Controller\\CreateController::ACTION_PARAM') }}"
+                     value="{{ constant('App\\Controller\\CreateController::ACTION_PDF') }}">
+            Télécharger le PDF
+        </twig:Button>
+        <p class="mt-2 text-sm text-chaud">Enregistre la carte et prépare le PDF, sans l'envoyer.</p>
+    </div>
 </div>
 {% do form.message.setRendered() %}
 {% do form.sendMode.setRendered() %}

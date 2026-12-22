@@ -210,6 +210,9 @@ validation en tête reprend `<twig:Icon name="check">`.
 ## Écarts au plan
 Constatés pendant la réalisation, consignés ici comme le demande le cycle :
 
+- **`assets/images/email/` a été renommé `assets/images/motifs/` à l'étape 6** : le PDF a besoin
+  des mêmes images. Le dossier ne dépend plus de l'usage.
+
 - **Un service `CardSender` en plus.** Le plan mettait le `scheduleFor(maintenant)` et le
   dispatch dans `CreateController`. C'est de la logique métier : elle est partie dans
   `src/Service/CardSender.php`, le contrôleur n'a plus qu'un `if`.

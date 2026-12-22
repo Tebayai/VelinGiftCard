@@ -40,7 +40,8 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 - **Animations SVG** : le tracé doit rester visible au repos et sans animation. Levé à l'étape 4 :
   `motion-reduce:animate-none` sur chaque tracé, et le styleguide montre l'état au repos à côté
   de l'état animé pour que l'écart se voie.
-- **PDF** : Dompdf est limité en CSS. Prévoir 0,5 j de marge.
+- **PDF** : Dompdf est limité en CSS. Levé à l'étape 6, au prix de trois contournements
+  consignés dans son plan (fond hors flux, largeurs en millimètres, hauteurs sur les cellules).
 - **API d'IA** : latence et indisponibilité. Le message de repli et le bouton « Écrire mon message » sont obligatoires.
 - **`MessageGenerator` n'est porté par aucune étape** : le message écrit par l'IA (spec §3) est
   absent du tableau ci-dessus. `FallbackMessage` tient le rôle depuis l'étape 3. À trancher avant
@@ -56,8 +57,9 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 | 3 | Tunnel de création | faite | [`etape-03-tunnel.md`](etape-03-tunnel.md) |
 | 4 | Carte animée | faite (`GiftCard`, `CardMotif`, `/carte/{code}`, 404) | [`etape-04-carte.md`](etape-04-carte.md) |
 | 5 | E-mail et envoi programmé | faite (`CardMailer`, `SendCardEmail`, Scheduler, S5) | [`etape-05-email.md`](etape-05-email.md) |
-| 6 | PDF | **prochaine** | `etape-06-pdf.md`, à écrire |
-| 7 à 11 | | à venir | |
+| 6 | PDF | faite (`CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées) | [`etape-06-pdf.md`](etape-06-pdf.md) |
+| 7 | Accueil et finitions | **prochaine** | `etape-07-finitions.md`, à écrire |
+| 8 à 11 | | à venir | |
 
 Les étapes 0 à 2 ont été réalisées avant l'adoption de ce cycle : elles n'ont pas de plan
 détaillé, leur trace est l'historique Git.

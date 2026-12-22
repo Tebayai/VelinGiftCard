@@ -48,8 +48,36 @@ final class StyleguideController extends AbstractController
             'recipient_first_name' => 'Camille',
             'sender_name' => 'Julien',
             'url' => $this->generateUrl('app_card', ['code' => 'K7M2QX9TPA4B'], UrlGeneratorInterface::ABSOLUTE_URL),
-            'motif_src' => $assets->getUrl('images/email/'.$theme->value.'.png'),
+            'motif_src' => $assets->getUrl('images/motifs/'.$theme->value.'.png'),
             'motif_alt' => $theme->illustrationLabel(),
+        ]);
+    }
+
+    /**
+     * Le gabarit du PDF, rendu en HTML avec des données de démonstration : c'est le
+     * seul moyen de le retoucher sans relancer Dompdf à chaque essai. Mêmes réserves
+     * que pour l'e-mail : seules les adresses des images et des polices changent.
+     */
+    #[Route(
+        path: '/_styleguide/pdf/{theme}',
+        name: 'app_styleguide_pdf',
+        requirements: ['theme' => new EnumRequirement(Theme::class)],
+        methods: ['GET'],
+    )]
+    public function pdf(Theme $theme, Packages $assets): Response
+    {
+        return $this->render('pdf/card.html.twig', [
+            'code' => 'K7M2-QX9T-PA4B',
+            'message' => 'Pour toi, Camille, avec toute mon affection.',
+            'amount' => 50,
+            'sender_name' => 'Julien',
+            'motif_path' => $assets->getUrl('images/motifs/'.$theme->value.'.png'),
+            'motif_alt' => $theme->illustrationLabel(),
+            'fonts' => [
+                'titre' => $assets->getUrl('fonts/CormorantGaramond-SemiBold.ttf'),
+                'titre_italique' => $assets->getUrl('fonts/CormorantGaramond-MediumItalic.ttf'),
+                'corps' => $assets->getUrl('fonts/Jost-Regular.ttf'),
+            ],
         ]);
     }
 

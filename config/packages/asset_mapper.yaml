@@ -3,6 +3,12 @@ framework:
         # The paths to make available to the asset mapper.
         paths:
             - assets/
+        # Les polices servent au PDF (Dompdf les lit sur le disque) et à la page d'aperçu
+        # du gabarit, qui les charge par URL : elles restent donc dans la carte des assets.
+        # Leur licence et leur mode d'emploi, non.
+        excluded_patterns:
+            - '*/assets/fonts/*.md'
+            - '*/assets/fonts/OFL-*.txt'
         missing_import_mode: strict
 
 when@prod:

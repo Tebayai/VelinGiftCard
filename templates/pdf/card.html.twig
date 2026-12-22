@@ -1,0 +1,169 @@
+{#
+    P1 · La carte en PDF, A5 paysage (210 × 148 mm).
+
+    Support contraint, comme l'e-mail : Dompdf ne lit ni flex, ni grid, ni Tailwind, et
+    n'embarque aucune des polices de la charte. D'où, assumés :
+    - une table à deux colonnes et des largeurs en millimètres ;
+    - les couleurs de la charte en hexadécimal, posées une seule fois ci-dessous ;
+    - les polices déclarées en `@font-face` depuis `assets/fonts/` (voir son README).
+
+    Le format du papier est posé en PHP (`setPaper('a5', 'landscape')`) : Dompdf lit mal
+    `@page { size: … }`. Version statique : pas d'animation, et le motif est le PNG du
+    thème, celui de l'e-mail.
+
+    Les trois polices sont passées en adresses complètes (`fonts.titre`, `fonts.titre_italique`,
+    `fonts.corps`) : des chemins de fichiers pour Dompdf, des URL pour la page d'aperçu du
+    styleguide. Le même gabarit sert aux deux.
+#}
+{%- set couleur = {
+    profond:   '#2A0A13',
+    beige:     '#FAF6F0',
+    surface:   '#F1E9DD',
+    or_clair:  '#D4B572',
+    filet:     '#5D3D2F',
+    mention:   '#A1908C',
+} -%}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Carte Vélin {{ code }}</title>
+    <style>
+        @font-face {
+            font-family: 'Cormorant Garamond';
+            font-weight: 600;
+            font-style: normal;
+            src: url('{{ fonts.titre }}') format('truetype');
+        }
+        @font-face {
+            font-family: 'Cormorant Garamond';
+            font-weight: 500;
+            font-style: italic;
+            src: url('{{ fonts.titre_italique }}') format('truetype');
+        }
+        @font-face {
+            font-family: 'Jost';
+            font-weight: 400;
+            font-style: normal;
+            src: url('{{ fonts.corps }}') format('truetype');
+        }
+
+        @page { margin: 0; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Jost', sans-serif;
+            color: {{ couleur.surface }};
+        }
+
+        /* Toutes les boîtes sont dimensionnées en millimètres, bordures comprises :
+           une hauteur en pourcentage est comprise de travers par Dompdf, qui la
+           rapporte à la page et déborde sur une deuxième feuille.
+
+           Le fond pleine page est un bloc hors flux : une boîte de 148 mm dans le flux
+           occupe la page au millimètre près, et le moindre arrondi la fait basculer sur
+           une deuxième feuille. Hors flux, elle peint et ne pousse rien. */
+        .fond {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 210mm;
+            height: 148mm;
+            background-color: {{ couleur.profond }};
+            z-index: -1;
+        }
+        .feuille {
+            box-sizing: border-box;
+            width: 210mm;
+            padding: 13mm 12mm 0 12mm;
+        }
+
+        /* Le double filet doré de la carte, rendu en deux bordures imbriquées :
+           Dompdf est capricieux sur les couleurs semi-transparentes, le filet
+           intérieur est donc l'or clair déjà mélangé à 30 % sur le bordeaux. */
+        .cadre {
+            box-sizing: border-box;
+            width: 100%;
+            height: 118mm;
+            margin: 0;
+            padding: 1.6mm;
+            border: 0.5mm solid {{ couleur.or_clair }};
+        }
+        .filet {
+            box-sizing: border-box;
+            width: 181.8mm;   /* 186 − les bordures et le rembourrage du cadre */
+            height: 113.8mm;
+            border: 0.3mm solid {{ couleur.filet }};
+        }
+
+        /* Largeurs en millimètres et non en pourcentage : Dompdf rapporte le `width: 100%`
+           d'une table à la page, pas à son conteneur, et le texte sort du cadre.
+           La hauteur est posée sur les cellules : Dompdf n'étire pas une table. */
+        .grille { width: 181.2mm; border-collapse: collapse; }
+        .motif { width: 68mm; height: 113mm; text-align: center; vertical-align: middle; }
+        .motif img { width: 54mm; height: 54mm; }
+        .texte { width: 113.2mm; height: 113mm; vertical-align: middle; padding: 0 10mm 0 2mm; }
+
+        .marque {
+            margin: 0;
+            font-size: 9pt;
+            letter-spacing: 3pt;
+            text-transform: uppercase;
+            color: {{ couleur.or_clair }};
+        }
+        .message {
+            margin: 6mm 0 0 0;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 500;
+            font-size: 20pt;
+            line-height: 1.35;
+            color: {{ couleur.beige }};
+        }
+        .montant {
+            margin: 7mm 0 0 0;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            font-size: 30pt;
+            color: {{ couleur.or_clair }};
+        }
+        .signature { margin: 3mm 0 0 0; font-size: 10pt; color: {{ couleur.surface }}; }
+        .code { margin: 6mm 0 0 0; font-size: 8pt; letter-spacing: 1pt; color: {{ couleur.or_clair }}; }
+
+        .mention {
+            margin: 4mm 0 0 0;
+            font-size: 7pt;
+            text-align: center;
+            color: {{ couleur.mention }};
+        }
+    </style>
+</head>
+<body>
+<div class="fond"></div>
+<div class="feuille">
+    <div class="cadre">
+        <div class="filet">
+            <table class="grille">
+                <tr>
+                    <td class="motif">
+                        <img src="{{ motif_path }}" alt="{{ motif_alt }}">
+                    </td>
+                    <td class="texte">
+                        <p class="marque">Vélin</p>
+                        <p class="message">{{ message }}</p>
+                        <p class="montant">{{ amount }} €</p>
+                        <p class="signature">De la part de {{ sender_name }}</p>
+                        <p class="code">Code {{ code }}</p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    {# Même raison que dans l'e-mail : un document qui annonce une carte cadeau sans
+       dire qu'elle est fictive se ferait passer pour un bon d'achat. #}
+    <p class="mention">Vélin · marque fictive · montant fictif, aucun paiement n'est rattaché à cette carte.</p>
+</div>
+</body>
+</html>

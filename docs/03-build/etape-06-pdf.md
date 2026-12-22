@@ -1,6 +1,6 @@
 # Étape 06 : le PDF
 
-**Statut** : brouillon · **Lit** : spec §1 (S4, S5, R1, P1), §2, §3, §4, §6,
+**Statut** : fait · **Lit** : spec §1 (S4, S5, R1, P1), §2, §3, §4, §6,
 wireframes S4, S5, R1, P1 · **Skill** : [`velin-design`](../../.claude/skills/velin-design/SKILL.md)
 
 ## Contexte
@@ -40,10 +40,10 @@ Le PDF a besoin du motif que l'e-mail a déjà. `assets/images/email/` devient
 `assets/images/motifs/` : le dossier ne dépend plus de l'usage. Touche `CardMailer`, la section
 « E-mail » du styleguide et le commentaire de fabrication.
 
-### Les polices : à trancher avec vous
+### Les polices (option A retenue)
 Dompdf n'a ni Cormorant Garamond ni Jost, et ne sait pas aller les chercher chez Google.
 
-- **Option A, retenue dans ce plan** : verser trois fichiers TTF dans `assets/fonts/`
+- **Option A, retenue** : verser trois fichiers TTF dans `assets/fonts/`
   (Cormorant Garamond SemiBold et Medium Italic, Jost Regular), avec leur licence `OFL.txt`.
   Les deux familles sont sous licence SIL OFL : la redistribution est permise. Environ 600 ko
   versionnés, déclarés par `@font-face` avec un chemin local. Le PDF ressemble alors à la carte.
@@ -124,6 +124,37 @@ HTML, qui est le chemin principal : le PDF est un souvenir à garder, pas le sup
 5. `CardPdfRenderer`, la route, le nom du fichier, les en-têtes.
 6. Les trois boutons, dont le second bouton de soumission de S4 et la carte `draft`.
 7. Styleguide, documentation, relecture selon `REVIEW.md`, `symfony php bin/phpunit`.
+
+## Écarts au plan
+Constatés pendant la réalisation, consignés ici comme le demande le cycle. Les trois premiers
+sont des contournements de Dompdf, trouvés en regardant le PDF, pas en lisant la documentation :
+
+- **Le fond pleine page est hors flux** (`position: absolute`, `z-index: -1`). Une boîte de
+  148 mm dans le flux occupe la page au millimètre près : le moindre arrondi la fait basculer
+  sur une deuxième feuille. Sans `z-index: -1`, elle recouvre tout le reste — le premier essai
+  a donné une page entièrement bordeaux.
+- **Les largeurs sont en millimètres, pas en pourcentage.** Dompdf rapporte le `width: 100%`
+  d'une table à la **page** et non à son conteneur : le texte sortait du cadre doré par la
+  droite. Mesuré sur le rendu, avec le message le plus long.
+- **Les hauteurs sont posées sur les cellules**, pas sur la table : Dompdf n'étire pas une
+  table, et le texte restait collé en haut au lieu d'être centré.
+- **Trois adresses de polices plutôt qu'un dossier.** AssetMapper ajoute une empreinte au nom
+  des fichiers (`Jost-Regular-a1b2c3.ttf`) : un préfixe commun ne suffit pas pour la page
+  d'aperçu. Le gabarit reçoit `fonts.titre`, `fonts.titre_italique` et `fonts.corps`.
+- **D10 précisée en cours de route** : avec « Programmer », le bouton PDF **conserve** la date
+  saisie. La première version l'effaçait, ce qui jetait une intention exprimée par
+  l'utilisateur sans rien lui dire.
+- **Le test de page unique compte `/Type /Page` moins `/Type /Pages`** : la chaîne du nœud de
+  l'arbre contient celle de la feuille, et un document d'une page en affiche donc deux.
+- **Les licences et le README des polices sont exclus d'AssetMapper** : les `.ttf` restent dans
+  la carte des assets (la page d'aperçu les charge par URL), leur documentation n'a rien à
+  faire dans `public/`.
+
+## À signaler, hors périmètre
+À 320 px, le bouton « Envoyer la carte » de la barre d'actions du tunnel passe sur trois lignes
+et son texte est coupé par la hauteur fixe du bouton. Le défaut est antérieur à cette étape
+(barre posée à l'étape 3) et n'a rien à voir avec le PDF ; il est visible sur la capture de S4
+faite ici. À corriger à l'étape 8, ou avant si vous préférez.
 
 ## Risques
 - **Les polices.** C'est le risque principal et il est connu d'avance : chemin introuvable,

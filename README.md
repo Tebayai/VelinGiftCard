@@ -86,6 +86,9 @@ symfony php bin/phpunit
 | `src/Message/`, `src/MessageHandler/` | l'envoi asynchrone : `SendCardEmail` (une carte) et `SendDueCards` (le balayage) |
 | `src/Schedule.php` | l'horloge : balayage des cartes dues toutes les minutes |
 | `templates/email/` | l'e-mail du destinataire : tables, styles en ligne, un PNG par thème |
+| `templates/pdf/` | la carte en PDF : A5 paysage, table en millimètres |
+| `assets/images/motifs/` | un PNG par thème, pour l'e-mail et le PDF |
+| `assets/fonts/` | les polices embarquées dans le PDF (licence OFL, voir son README) |
 | `src/DataFixtures/` | jeu de démonstration |
 | `src/Enum/` | énumérations : variantes de composants et valeurs du modèle (`Theme`, `Tone`, `CardStatus`, `TunnelStep`) |
 | `/_styleguide` | catalogue de référence des composants, 404 en production |
@@ -138,6 +141,11 @@ envoi programmé par le Scheduler, page de confirmation qui dit l'état réel de
 Un envoi immédiat est un envoi programmé à l'instant même : la base porte l'intention,
 le worker fait partir l'e-mail et marque la carte envoyée.
 
-Prochaine étape : le PDF (`CardPdfRenderer`, Dompdf, `/carte/{code}/pdf`).
+Étape 6 terminée : le PDF. `/carte/K7M2QX9TPA4B/pdf` rend la carte en A5 paysage, une page,
+avec les polices de la marque embarquées. Il se télécharge depuis la page du destinataire, la
+page de confirmation, et depuis la dernière étape du tunnel, qui enregistre alors la carte sans
+l'envoyer.
+
+Prochaine étape : l'accueil et les finitions.
 
 Pour voir les composants : `symfony serve -d` puis <http://127.0.0.1:8000/_styleguide>.

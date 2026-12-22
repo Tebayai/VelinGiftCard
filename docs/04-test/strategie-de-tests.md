@@ -37,11 +37,11 @@ Toujours via `symfony` : le `php` du PATH est en 8.2.
 | `tests/Service/CardMailerTest.php` | l'e-mail : destinataire et expéditeur, lien absolu, ni message ni montant dévoilés, mention du montant fictif dans les deux parties, image attachée et décrite, saisie utilisateur échappée, carte marquée envoyée |
 | `tests/MessageHandler/` | `SendCardEmail` (idempotence, code inconnu), `SendDueCards` (échéance, ordre) |
 | `tests/ScheduleTest.php` | la tâche de balayage existe et bat chaque minute |
+| `tests/Service/CardPdfRendererTest.php` | le PDF : contenu et code formaté, rien de privé, texte échappé, une seule page avec les valeurs les plus longues, nom du fichier |
 
 ## À venir, par étape du plan
 | Étape | Tests prévus |
 |---|---|
 | IA, aucune étape ne la porte | `MessageGenerator` avec un client HTTP simulé : réponse, erreur, clé absente, repli. À trancher avant l'étape 7 (voir le plan de réalisation) |
-| 6 PDF | `CardPdfRenderer` : un PDF est produit, route `/carte/{code}/pdf` |
 | 8 Accessibilité | audit clavier, lecteur d'écran (NVDA ou VoiceOver), 320 px, mouvement réduit, Lighthouse |
 | 9 Qualité | PHPStan, PHP CS Fixer, ajoutés à la commande de vérification |

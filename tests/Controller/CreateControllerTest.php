@@ -250,6 +250,46 @@ final class CreateControllerTest extends WebTestCase
     }
 
     /**
+     * Le second bouton de la dernière étape : repartir avec la carte sans l'envoyer.
+     * C'est le seul chemin qui produit une carte « enregistrée, aucun envoi demandé »
+     * (décision D10), et donc le seul emploi du statut `draft`.
+     */
+    public function testTakingThePdfSavesTheCardWithoutSendingIt(): void
+    {
+        $this->completeFirstThreeSteps();
+
+        $crawler = $this->client->request('GET', '/creer/apercu');
+        $this->client->submit($crawler->selectButton('Télécharger le PDF')->form());
+
+        $card = $this->onlyCard();
+        self::assertSame(CardStatus::Draft, $card->getStatus());
+        self::assertNull($card->getSendAt());
+        self::assertSame([], $this->queued(), 'Aucun e-mail n\'est demandé.');
+
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('h1', 'Votre carte est prête');
+        self::assertSelectorExists('a[href="/carte/'.$card->getCode().'/pdf"]');
+    }
+
+    /** Une date déjà saisie n'est pas perdue parce qu'on a pris le PDF. */
+    public function testTakingThePdfKeepsAScheduledSending(): void
+    {
+        $this->completeFirstThreeSteps();
+        $tomorrow = new \DateTimeImmutable('tomorrow', new \DateTimeZone('Europe/Paris'));
+
+        $crawler = $this->client->request('GET', '/creer/apercu');
+        $this->client->submit($crawler->selectButton('Télécharger le PDF')->form(), [
+            'message_step[sendMode]' => 'later',
+            'message_step[sendDate]' => $tomorrow->format('Y-m-d'),
+            'message_step[sendTime]' => '08:00',
+        ]);
+
+        $card = $this->onlyCard();
+        self::assertSame(CardStatus::Scheduled, $card->getStatus());
+        self::assertEquals($tomorrow->setTime(8, 0), $card->getSendAt());
+    }
+
+    /**
      * Le worker peut être plus rapide que le clic : la page dit ce qui est vrai au
      * moment où elle est rendue, pas ce qui a été demandé.
      */

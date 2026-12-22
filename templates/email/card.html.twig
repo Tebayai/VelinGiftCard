@@ -13,7 +13,7 @@
         symfony serve -d
         for t in classique noel anniversaire; do
           chrome --headless=new --disable-gpu --hide-scrollbars --window-size=640,640 \
-            --screenshot="assets/images/email/$t.png" \
+            --screenshot="assets/images/motifs/$t.png" \
             "http://127.0.0.1:8000/_styleguide/motif/$t.svg"
         done
 #}

@@ -54,11 +54,11 @@
                            :theme="card.theme" :amount="card.amount"
                            :message="card.message" :sender="card.senderName" />
 
-            {#
-                « Télécharger le PDF » (wireframe R1) arrivera avec la route
-                /carte/{code}/pdf, à l'étape 6 du plan.
-            #}
+            {# Le PDF est la version à garder : un lien ordinaire, le navigateur fait le reste. #}
             <div class="mt-8 flex flex-col items-center gap-3">
+                <twig:Button variant="secondary" href="{{ path('app_card_pdf', { code: card.code }) }}">
+                    Télécharger le PDF
+                </twig:Button>
                 <twig:Button variant="link" href="{{ path('app_create') }}">Créer ma propre carte Vélin</twig:Button>
             </div>
         </div>

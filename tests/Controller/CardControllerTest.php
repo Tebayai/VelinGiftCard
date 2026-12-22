@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Entity\GiftCard;
+use App\Enum\CardStatus;
 use App\Enum\Theme;
 use App\Enum\Tone;
 use Doctrine\ORM\EntityManagerInterface;
@@ -177,6 +178,38 @@ final class CardControllerTest extends WebTestCase
         $schemaTool = new SchemaTool($this->entityManager);
         $schemaTool->dropSchema($metadata);
         $schemaTool->createSchema($metadata);
+    }
+
+    public function testThePdfIsDownloadableAndChangesNothing(): void
+    {
+        $card = $this->saveCard();
+
+        $this->client->request('GET', '/carte/'.$card->getCode().'/pdf');
+
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'application/pdf');
+        self::assertResponseHeaderSame(
+            'Content-Disposition',
+            'attachment; filename=velin-'.$card->getFormattedCode().'.pdf',
+        );
+        // Un PDF n'a pas de <meta name="robots"> : le noindex passe par l'en-tête.
+        self::assertResponseHeaderSame('X-Robots-Tag', 'noindex, nofollow');
+        self::assertStringStartsWith('%PDF-', (string) $this->client->getResponse()->getContent());
+
+        // Prendre le PDF n'est pas recevoir la carte.
+        self::assertSame(CardStatus::Draft, $card->getStatus());
+        self::assertNull($card->getSentAt());
+    }
+
+    public function testThePdfOfAnUnknownCardIsNotFound(): void
+    {
+        $this->saveCard();
+
+        foreach (['ZZZZZZZZZZZZ', 'abc'] as $code) {
+            $this->client->request('GET', '/carte/'.$code.'/pdf');
+
+            self::assertResponseStatusCodeSame(404, $code);
+        }
     }
 
     private function saveCard(Theme $theme = Theme::Classique): GiftCard

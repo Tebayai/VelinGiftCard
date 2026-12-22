@@ -90,6 +90,6 @@ final readonly class CardMailer
      */
     public function motifPath(Theme $theme): string
     {
-        return sprintf('%s/assets/images/email/%s.png', $this->projectDir, $theme->value);
+        return sprintf('%s/assets/images/motifs/%s.png', $this->projectDir, $theme->value);
     }
 }
