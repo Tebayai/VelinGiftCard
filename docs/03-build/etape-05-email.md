@@ -1,6 +1,6 @@
 # Étape 05 : e-mail et envoi programmé
 
-**Statut** : brouillon · **Lit** : spec §1 (S4, S5, E1), §2, §3, §5 (D1, D7), §6,
+**Statut** : fait · **Lit** : spec §1 (S4, S5, E1), §2, §3, §5 (D1, D7), §6,
 wireframes S5 et E1 · **Skill** : [`velin-design`](../../.claude/skills/velin-design/SKILL.md)
 
 ## Contexte
@@ -206,6 +206,32 @@ validation en tête reprend `<twig:Icon name="check">`.
    une minute, worker lancé.
 7. Branchement de la fin du tunnel et page de confirmation S5.
 8. Styleguide, documentation, relecture selon `REVIEW.md`, `symfony php bin/phpunit`.
+
+## Écarts au plan
+Constatés pendant la réalisation, consignés ici comme le demande le cycle :
+
+- **Un service `CardSender` en plus.** Le plan mettait le `scheduleFor(maintenant)` et le
+  dispatch dans `CreateController`. C'est de la logique métier : elle est partie dans
+  `src/Service/CardSender.php`, le contrôleur n'a plus qu'un `if`.
+- **La source des PNG est un document SVG, pas une page HTML.** En développement, la barre de
+  débogage s'injecte dans **toute** réponse HTML : elle serait apparue dans la capture. Elle ne
+  s'injecte pas dans une réponse `image/svg+xml`, d'où la route `/_styleguide/motif/{theme}.svg`.
+  Avantage de bord : la capture ne dépend plus ni de la feuille Tailwind compilée, ni du gabarit
+  de base.
+- **PNG de 640 × 640 affichés à 220 px**, au lieu de 320 × 320 affichés à 160 px. Chrome en mode
+  sans fenêtre refuse les fenêtres de moins de 500 px de large (constaté à l'étape 4), et une
+  image d'aplat traversée de traits fins pèse 12 ko à cette taille : autant la donner nette sur
+  les écrans à forte densité.
+- **`GiftCard::isDue()`** ajouté à l'entité : les trois états de la page de confirmation en
+  avaient besoin, et la méthode dit exactement ce que sélectionne `findDueForSending()`.
+  La ligne « Envoi » du récapitulatif affiche alors « Envoi immédiat », comme le wireframe S5,
+  plutôt que le libellé du statut.
+- **La pastille de validation est un carré** (`rounded-carte`) et non le rond du wireframe :
+  la charte réserve `rounded-full` aux étapes du stepper.
+- **Le test « les trois PNG existent »** est dans `CardMailerTest` et non dans le test du
+  styleguide : c'est le service qui connaît le chemin des images.
+- **Un test de plus** : une date d'été saisie en hiver (`testASummerDateKeepsItsParisHour`).
+  Le risque de fuseau était écrit dans le plan sans test en face.
 
 ## Risques
 - **Le worker n'est pas lancé** : rien ne part, et rien ne le dit à l'écran. C'est le

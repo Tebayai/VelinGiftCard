@@ -13,6 +13,7 @@ use App\Form\ThemeStepType;
 use App\Repository\GiftCardRepository;
 use App\Service\CardCreator;
 use App\Service\CardDraft;
+use App\Service\CardSender;
 use App\Service\FallbackMessage;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -45,7 +46,13 @@ final class CreateController extends AbstractController
         requirements: ['step' => new EnumRequirement(TunnelStep::class)],
         methods: ['GET', 'POST'],
     )]
-    public function step(TunnelStep $step, Request $request, FallbackMessage $fallback, CardCreator $creator): Response
+    public function step(
+        TunnelStep $step,
+        Request $request,
+        FallbackMessage $fallback,
+        CardCreator $creator,
+        CardSender $sender,
+    ): Response
     {
         // On peut revenir sur une étape terminée, pas en sauter une par l'URL.
         if (!$this->draft->isReachable($step)) {
@@ -65,6 +72,12 @@ final class CreateController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             if ($step->isLast()) {
                 $created = $creator->create($card);
+
+                // « Programmer » a déjà posé la date à la soumission du formulaire ;
+                // « Maintenant » laisse la carte sans envoi demandé, c'est ici qu'il part.
+                if (!$created->isScheduled()) {
+                    $sender->sendNow($created);
+                }
 
                 return $this->redirectToRoute('app_create_confirmation', ['code' => $created->getCode()], Response::HTTP_SEE_OTHER);
             }

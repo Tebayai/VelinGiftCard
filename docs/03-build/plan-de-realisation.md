@@ -42,6 +42,9 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
   de l'état animé pour que l'écart se voie.
 - **PDF** : Dompdf est limité en CSS. Prévoir 0,5 j de marge.
 - **API d'IA** : latence et indisponibilité. Le message de repli et le bouton « Écrire mon message » sont obligatoires.
+- **`MessageGenerator` n'est porté par aucune étape** : le message écrit par l'IA (spec §3) est
+  absent du tableau ci-dessus. `FallbackMessage` tient le rôle depuis l'étape 3. À trancher avant
+  l'étape 7 : une étape à part entière, ou un ajout à l'étape 7.
 - **Scope** : toute idée nouvelle (paiement, comptes, nouveaux thèmes) passe après J4.
 
 ## Avancement
@@ -52,8 +55,9 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 | 2 | Données | faite (entité `GiftCard`, enums, migration, `CodeGenerator`, repository, fixtures, tests) | — |
 | 3 | Tunnel de création | faite | [`etape-03-tunnel.md`](etape-03-tunnel.md) |
 | 4 | Carte animée | faite (`GiftCard`, `CardMotif`, `/carte/{code}`, 404) | [`etape-04-carte.md`](etape-04-carte.md) |
-| 5 | E-mail et envoi programmé | **prochaine** | `etape-05-email.md`, à écrire |
-| 6 à 11 | | à venir | |
+| 5 | E-mail et envoi programmé | faite (`CardMailer`, `SendCardEmail`, Scheduler, S5) | [`etape-05-email.md`](etape-05-email.md) |
+| 6 | PDF | **prochaine** | `etape-06-pdf.md`, à écrire |
+| 7 à 11 | | à venir | |
 
 Les étapes 0 à 2 ont été réalisées avant l'adoption de ce cycle : elles n'ont pas de plan
 détaillé, leur trace est l'historique Git.

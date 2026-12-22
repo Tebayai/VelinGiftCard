@@ -60,6 +60,43 @@ final class StyleguideControllerTest extends WebTestCase
         self::assertGreaterThan(0, $atRest->count(), 'Aucune carte au repos au catalogue.');
     }
 
+    /**
+     * L'e-mail est un support contraint : aucun des composants du site ne s'y applique,
+     * seul un rendu complet dit s'il tient debout.
+     */
+    public function testTheEmailPreviewRendersForTheThreeThemes(): void
+    {
+        $client = static::createClient();
+
+        foreach (['classique' => 'laurier', 'noel' => 'Sapin', 'anniversaire' => 'Gâteau'] as $theme => $motifWord) {
+            $crawler = $client->request('GET', '/_styleguide/email/'.$theme);
+
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextContains('h1', 'Une attention de la part de Julien');
+            self::assertSelectorTextContains('body', 'Montant fictif');
+            self::assertStringContainsString(
+                $motifWord,
+                (string) $crawler->filter('img')->attr('alt'),
+                \sprintf('Le motif du thème « %s » n\'est pas décrit.', $theme),
+            );
+            self::assertSame(
+                1,
+                $crawler->filter('a:contains("Découvrir ma carte")')->count(),
+                'Un seul bouton, vers la carte.',
+            );
+        }
+    }
+
+    public function testTheMotifImageIsServedAsAnSvg(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/_styleguide/motif/noel.svg');
+
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'image/svg+xml');
+        self::assertStringContainsString('data-motif="noel"', (string) $client->getResponse()->getContent());
+    }
+
     public function testEveryFieldHasAVisibleLabel(): void
     {
         $client = static::createClient();

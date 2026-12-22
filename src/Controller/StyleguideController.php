@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Enum\Theme;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Asset\Packages;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\Requirement\EnumRequirement;
 
 /**
  * Catalogue vivant des composants de l'interface.
@@ -17,16 +21,54 @@ use Symfony\Component\Routing\Attribute\Route;
  * servir comme test de fumée : la page instancie tous les composants, dans
  * tous leurs états.
  */
+#[Route(condition: "env('APP_ENV') !== 'prod'")]
 final class StyleguideController extends AbstractController
 {
-    #[Route(
-        path: '/_styleguide',
-        name: 'app_styleguide',
-        condition: "env('APP_ENV') !== 'prod'",
-        methods: ['GET'],
-    )]
+    #[Route(path: '/_styleguide', name: 'app_styleguide', methods: ['GET'])]
     public function index(): Response
     {
         return $this->render('styleguide/index.html.twig');
+    }
+
+    /**
+     * L'e-mail du destinataire, tel qu'il sera rendu, avec des données de démonstration.
+     *
+     * Le gabarit est le même qu'à l'envoi ; seule l'image change de source : ici une
+     * URL, là une pièce jointe `cid:`, que le navigateur ne saurait pas afficher.
+     */
+    #[Route(
+        path: '/_styleguide/email/{theme}',
+        name: 'app_styleguide_email',
+        requirements: ['theme' => new EnumRequirement(Theme::class)],
+        methods: ['GET'],
+    )]
+    public function email(Theme $theme, Packages $assets): Response
+    {
+        return $this->render('email/card.html.twig', [
+            'recipient_first_name' => 'Camille',
+            'sender_name' => 'Julien',
+            'url' => $this->generateUrl('app_card', ['code' => 'K7M2QX9TPA4B'], UrlGeneratorInterface::ABSOLUTE_URL),
+            'motif_src' => $assets->getUrl('images/email/'.$theme->value.'.png'),
+            'motif_alt' => $theme->illustrationLabel(),
+        ]);
+    }
+
+    /**
+     * Le motif seul sur un carré bordeaux : c'est la source des PNG de l'e-mail.
+     * Une capture de cette image donne le PNG, qui ne peut donc pas diverger du
+     * composant. La commande est en tête de `templates/email/card.html.twig`.
+     */
+    #[Route(
+        path: '/_styleguide/motif/{theme}.svg',
+        name: 'app_styleguide_motif',
+        requirements: ['theme' => new EnumRequirement(Theme::class)],
+        methods: ['GET'],
+    )]
+    public function motif(Theme $theme): Response
+    {
+        return new Response(
+            $this->renderView('styleguide/motif.svg.twig', ['theme' => $theme]),
+            headers: ['Content-Type' => 'image/svg+xml'],
+        );
     }
 }

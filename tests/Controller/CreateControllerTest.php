@@ -6,6 +6,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\GiftCard;
 use App\Enum\CardStatus;
+use App\Message\SendCardEmail;
 use App\Enum\Theme;
 use App\Enum\Tone;
 use App\Repository\GiftCardRepository;
@@ -13,6 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 /**
  * Le tunnel de bout en bout, sans JavaScript : c'est le parcours de référence,
@@ -86,11 +88,20 @@ final class CreateControllerTest extends WebTestCase
         self::assertSame('Camille', $card->getRecipientFirstName());
         self::assertSame(Tone::Chaleureux, $card->getTone());
         self::assertSame('Pour toi, Camille, avec toute mon affection.', $card->getMessage());
-        self::assertSame(CardStatus::Draft, $card->getStatus());
+
+        // Un envoi immédiat est un envoi programmé à l'instant même (décision D9) :
+        // la base porte l'intention, le Scheduler rattraperait un message perdu.
+        self::assertSame(CardStatus::Scheduled, $card->getStatus());
+        self::assertTrue($card->isDue(), 'L\'heure d\'envoi est déjà passée.');
+        self::assertCount(1, $this->queued(), 'Un seul message d\'envoi.');
+        self::assertInstanceOf(SendCardEmail::class, $this->queued()[0]->getMessage());
+        self::assertSame($card->getCode(), $this->queued()[0]->getMessage()->code);
 
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Votre carte est prête');
+        self::assertSelectorTextContains('h1', 'Votre carte part');
+        self::assertSelectorTextContains('body', 'Camille la recevra dans quelques instants');
+        self::assertSelectorExists('a[href="/carte/'.$card->getCode().'"]');
 
         // Le brouillon est vidé : une nouvelle carte repart de zéro.
         $this->client->request('GET', '/creer');
@@ -113,8 +124,36 @@ final class CreateControllerTest extends WebTestCase
         self::assertSame(CardStatus::Scheduled, $card->getStatus());
         self::assertEquals($tomorrow->setTime(8, 0), $card->getSendAt(), '8 h, heure de Paris.');
 
+        // Rien en file : c'est le Scheduler qui la prendra, le jour venu.
+        self::assertSame([], $this->queued());
+
         $this->client->followRedirect();
         self::assertSelectorTextContains('h1', 'Votre carte est programmée');
+        self::assertSelectorTextContains('body', $tomorrow->format('d/m/Y').' à 08:00');
+    }
+
+    /**
+     * Saisie en hiver pour une date d'été : la conversion traverse le changement
+     * d'heure. Sans le fuseau de Paris posé des deux côtés, la carte partirait avec
+     * une heure d'écart — et personne ne le verrait avant l'été.
+     */
+    public function testASummerDateKeepsItsParisHour(): void
+    {
+        $this->completeFirstThreeSteps();
+        $paris = new \DateTimeZone('Europe/Paris');
+
+        $crawler = $this->client->request('GET', '/creer/apercu');
+        $this->client->submit($crawler->selectButton('Envoyer la carte')->form(), [
+            'message_step[sendMode]' => 'later',
+            'message_step[sendDate]' => '2027-07-14',
+            'message_step[sendTime]' => '08:00',
+        ]);
+
+        $card = $this->onlyCard();
+        self::assertEquals(new \DateTimeImmutable('2027-07-14 08:00', $paris), $card->getSendAt());
+
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', '14/07/2027 à 08:00');
     }
 
     public function testRefusesASendingDateInThePast(): void
@@ -210,6 +249,32 @@ final class CreateControllerTest extends WebTestCase
         ));
     }
 
+    /**
+     * Le worker peut être plus rapide que le clic : la page dit ce qui est vrai au
+     * moment où elle est rendue, pas ce qui a été demandé.
+     */
+    public function testTheConfirmationSaysWhenTheCardHasAlreadyLeft(): void
+    {
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $card = (new GiftCard('K7M2QX9TPA4B'))
+            ->setTheme(Theme::Classique)
+            ->setAmount(50)
+            ->setRecipientFirstName('Camille')
+            ->setRecipientEmail('camille@exemple.fr')
+            ->setSenderName('Julien')
+            ->setTone(Tone::Chaleureux)
+            ->setMessage('Pour toi, Camille, avec toute mon affection.');
+        $card->markSent(new \DateTimeImmutable('2026-12-24 08:00:00', new \DateTimeZone('Europe/Paris')));
+        $entityManager->persist($card);
+        $entityManager->flush();
+
+        $this->client->request('GET', '/creer/confirmation/K7M2QX9TPA4B');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Votre carte est partie');
+        self::assertSelectorTextContains('body', 'Camille l\'a reçue à 08:00');
+    }
+
     public function testUnknownConfirmationIsNotFound(): void
     {
         $this->client->request('GET', '/creer/confirmation/ABCDEFGHJKMN');
@@ -243,6 +308,15 @@ final class CreateControllerTest extends WebTestCase
         $crawler = $this->client->request('GET', '/creer/montant');
         $this->client->submit($crawler->selectButton('Continuer')->form(), ['amount_step[preset]' => $amount]);
         self::assertResponseRedirects('/creer/destinataire', 303);
+    }
+
+    /** @return list<\Symfony\Component\Messenger\Envelope> */
+    private function queued(): array
+    {
+        $transport = static::getContainer()->get('messenger.transport.async');
+        self::assertInstanceOf(InMemoryTransport::class, $transport);
+
+        return $transport->getSent();
     }
 
     private function cardCount(): int

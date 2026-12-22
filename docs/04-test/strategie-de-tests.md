@@ -32,13 +32,16 @@ Toujours via `symfony` : le `php` du PATH est en 8.2.
 | `tests/Enum/` | `TunnelStep` : ordre, voisins, slugs, groupes de validation |
 | `tests/Service/` (suite) | `CardDraft` (aller-retour en session, étapes terminées, accès), `FallbackMessage` (120 caractères au plus) |
 | `tests/Twig/Components/StepperTest.php` | états terminé et actif, formes courtes, pastille active sans `or` |
+| `tests/Twig/Components/GiftCardTest.php`, `CardMotifTest.php` | textes de remplacement, état animé et état au repos, `motion-reduce` sur chaque tracé |
+| `tests/Controller/CardControllerTest.php` | page du destinataire : fermée puis ouverte, 404 sur code inconnu ou mal formé, aucune fuite de l'adresse e-mail, `noindex` |
+| `tests/Service/CardMailerTest.php` | l'e-mail : destinataire et expéditeur, lien absolu, ni message ni montant dévoilés, mention du montant fictif dans les deux parties, image attachée et décrite, saisie utilisateur échappée, carte marquée envoyée |
+| `tests/MessageHandler/` | `SendCardEmail` (idempotence, code inconnu), `SendDueCards` (échéance, ordre) |
+| `tests/ScheduleTest.php` | la tâche de balayage existe et bat chaque minute |
 
 ## À venir, par étape du plan
 | Étape | Tests prévus |
 |---|---|
-| 4 Carte animée | page `/carte/{code}`, 404 sur code inconnu, contenu visible sans animation |
-| 5 E-mail | `CardMailer` (destinataire, contenu échappé), envoi programmé par le Scheduler, statuts |
-| 5 IA | `MessageGenerator` avec un client HTTP simulé : réponse, erreur, clé absente, repli |
+| IA, aucune étape ne la porte | `MessageGenerator` avec un client HTTP simulé : réponse, erreur, clé absente, repli. À trancher avant l'étape 7 (voir le plan de réalisation) |
 | 6 PDF | `CardPdfRenderer` : un PDF est produit, route `/carte/{code}/pdf` |
 | 8 Accessibilité | audit clavier, lecteur d'écran (NVDA ou VoiceOver), 320 px, mouvement réduit, Lighthouse |
 | 9 Qualité | PHPStan, PHP CS Fixer, ajoutés à la commande de vérification |

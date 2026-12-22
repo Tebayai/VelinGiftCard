@@ -1,0 +1,135 @@
+{#
+    E1 · L'e-mail reçu par le destinataire.
+
+    Support contraint : ni Tailwind, ni SVG, ni animation, ni flex, ni grid. D'où,
+    assumés et sans équivalent possible ailleurs dans le projet :
+    - des tables et des styles en ligne, largeur fixe de 600 px ;
+    - les couleurs de la charte en hexadécimal, posées une seule fois ci-dessous ;
+    - Georgia au lieu de Cormorant Garamond, qui ne serait pas chargée.
+
+    Le visuel est un PNG par thème (sans le message), attaché en ligne (`cid:`).
+    Pour le refabriquer après une retouche du composant CardMotif :
+
+        symfony serve -d
+        for t in classique noel anniversaire; do
+          chrome --headless=new --disable-gpu --hide-scrollbars --window-size=640,640 \
+            --screenshot="assets/images/email/$t.png" \
+            "http://127.0.0.1:8000/_styleguide/motif/$t.svg"
+        done
+#}
+{%- set couleur = {
+    fond:      '#FAF6F0',
+    surface:   '#F1E9DD',
+    encre:     '#1F1416',
+    chaud:     '#6B5A55',
+    bordeaux:  '#4A1220',
+    profond:   '#2A0A13',
+    or_clair:  '#D4B572',
+    bordure:   '#8C7B73',
+} -%}
+{%- set titre = "Georgia, 'Times New Roman', serif" -%}
+{%- set corps = "'Helvetica Neue', Helvetica, Arial, sans-serif" -%}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Une attention de la part de {{ sender_name }}</title>
+</head>
+<body style="margin:0; padding:0; background-color:{{ couleur.fond }};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+       bgcolor="{{ couleur.fond }}" style="background-color:{{ couleur.fond }};">
+    <tr>
+        <td align="center" style="padding:24px 12px;">
+
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                   style="width:600px; max-width:100%; border-collapse:collapse;">
+
+                {# Bandeau et visuel : le motif doré sur le bordeaux de la carte. #}
+                <tr>
+                    <td align="center" bgcolor="{{ couleur.profond }}"
+                        style="background-color:{{ couleur.profond }}; padding:28px 24px 8px;">
+                        <p style="margin:0; font-family:{{ titre }}; font-size:26px; font-weight:600;
+                                  letter-spacing:.08em; color:{{ couleur.or_clair }};">Vélin</p>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center" bgcolor="{{ couleur.profond }}"
+                        style="background-color:{{ couleur.profond }}; padding:8px 24px 32px;">
+                        {# Si l'image est bloquée, le fond reste bordeaux et le texte de
+                           remplacement s'y lit : d'où la couleur posée sur le <img>. #}
+                        <img src="{{ motif_src }}" alt="{{ motif_alt }}" width="220" height="220"
+                             style="display:block; width:220px; height:220px; border:0; outline:none;
+                                    font-family:{{ corps }}; font-size:14px; color:{{ couleur.or_clair }};">
+                    </td>
+                </tr>
+
+                {# Le mot d'invitation. Ni le message de la carte ni le montant : c'est la surprise. #}
+                <tr>
+                    <td bgcolor="{{ couleur.fond }}"
+                        style="background-color:{{ couleur.fond }}; padding:36px 32px 8px;
+                               border-left:1px solid {{ couleur.surface }}; border-right:1px solid {{ couleur.surface }};">
+                        <h1 style="margin:0; font-family:{{ titre }}; font-size:30px; font-weight:600;
+                                   line-height:1.25; color:{{ couleur.bordeaux }};">
+                            Une attention de la part de {{ sender_name }}
+                        </h1>
+                        <p style="margin:16px 0 0; font-family:{{ corps }}; font-size:16px;
+                                  line-height:1.6; color:{{ couleur.encre }};">
+                            {{ recipient_first_name }}, {{ sender_name }} vous a préparé une carte cadeau.
+                            Elle s'ouvre en un clic.
+                        </p>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td bgcolor="{{ couleur.fond }}"
+                        style="background-color:{{ couleur.fond }}; padding:28px 32px 12px;
+                               border-left:1px solid {{ couleur.surface }}; border-right:1px solid {{ couleur.surface }};">
+                        {# Bouton en table : Outlook ignore padding et border-radius sur un <a>. #}
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td bgcolor="{{ couleur.bordeaux }}"
+                                    style="background-color:{{ couleur.bordeaux }}; border-radius:2px;">
+                                    <a href="{{ url }}"
+                                       style="display:inline-block; padding:15px 34px; font-family:{{ corps }};
+                                              font-size:14px; font-weight:500; letter-spacing:.16em;
+                                              text-transform:uppercase; color:{{ couleur.fond }};
+                                              text-decoration:none;">Découvrir ma carte</a>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td bgcolor="{{ couleur.fond }}"
+                        style="background-color:{{ couleur.fond }}; padding:12px 32px 36px;
+                               border-left:1px solid {{ couleur.surface }}; border-right:1px solid {{ couleur.surface }};">
+                        <p style="margin:0; font-family:{{ corps }}; font-size:14px; line-height:1.6;
+                                  color:{{ couleur.chaud }};">
+                            Le bouton ne fonctionne pas ? Copiez ce lien :<br>
+                            <a href="{{ url }}" style="color:{{ couleur.bordeaux }}; word-break:break-all;">{{ url }}</a>
+                        </p>
+                    </td>
+                </tr>
+
+                {# Marque fictive : un e-mail qui annonce une carte cadeau sans le dire
+                   ressemblerait à un hameçonnage. La mention n'est pas décorative. #}
+                <tr>
+                    <td align="center" bgcolor="{{ couleur.surface }}"
+                        style="background-color:{{ couleur.surface }}; padding:20px 32px;">
+                        <p style="margin:0; font-family:{{ corps }}; font-size:13px; line-height:1.6;
+                                  color:{{ couleur.chaud }};">
+                            Vélin · marque fictive · projet de portfolio<br>
+                            Montant fictif : aucun paiement n'est rattaché à cette carte.
+                        </p>
+                    </td>
+                </tr>
+
+            </table>
+
+        </td>
+    </tr>
+</table>
+</body>
+</html>

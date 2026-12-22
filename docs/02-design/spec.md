@@ -76,7 +76,12 @@ Règles métier :
 - **Message par l'IA** (`MessageGenerator`, HttpClient) : à partir du prénom, du ton et du détail
   facultatif. Clé dans `.env.local`. Si la clé est vide ou si l'API échoue : message de repli,
   l'application reste utilisable.
-- **Envoi** (`CardMailer`, Mailer, Messenger) : immédiat ou programmé. Statut et dates mis à jour.
+- **Envoi** (`CardMailer`, Mailer, Messenger) : immédiat ou programmé (voir D9). Un seul
+  message, `SendCardEmail`, et un seul service qui envoie ; le handler est **idempotent**,
+  une carte déjà `sent` n'est jamais renvoyée. Le lien de l'e-mail est construit hors requête
+  HTTP, donc à partir de `DEFAULT_URI`.
+- **E-mail** : il annonce, il ne dévoile pas — ni le message, ni le montant. Il porte la mention
+  du montant fictif, sans quoi il ressemblerait à un hameçonnage.
 - **PDF** (`CardPdfRenderer`, Dompdf) : modèle dédié en CSS simple (tables, largeurs fixes) :
   Dompdf ne gère ni flex, ni grid, ni Tailwind moderne.
 - **Page publique** : carte fermée puis ouverte au clic ; avec `prefers-reduced-motion`, elle
@@ -100,6 +105,7 @@ Règles métier :
 | D6 | URL du tunnel | Une URL par étape (`/creer/{etape}`) : bouton « Retour » du navigateur, fonctionnement sans JavaScript, tests simples | prise (étape 3) |
 | D8 | Ouverture de la carte | Un **lien** vers `?ouverte=1`, et non un bouton JavaScript : la carte s'ouvre sans JS, le « Retour » du navigateur la referme, Turbo évite déjà le rechargement, et le message reste absent de la page fermée | prise (étape 4) |
 | D7 | Fin du tunnel avant l'e-mail | La carte est enregistrée (`draft` ou `scheduled`) et une confirmation minimale s'affiche ; l'étape 5 y branchera l'envoi | prise (étape 3) |
+| D9 | Envoi immédiat | Un envoi « maintenant » est un envoi **programmé à l'instant même** : la carte passe `scheduled` avec `sendAt = maintenant`, et le message part en file dans la foulée. Un seul chemin d'envoi, la base porte l'intention, et le balayage du Scheduler rattrape un message perdu ou un worker arrêté. `draft` garde son sens : enregistrée, aucun envoi demandé. | prise (étape 5) |
 | D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo | **ouverte**, avant l'étape 10 |
 | D5 | Hébergement | mutualisé avec PHP et cron, ou conteneurs | **ouverte**, étape 10 |
 

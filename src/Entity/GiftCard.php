@@ -337,6 +337,16 @@ class GiftCard
         return CardStatus::Scheduled === $this->status;
     }
 
+    /**
+     * L'heure d'envoi est passée et la carte n'est pas partie : elle est dans la file,
+     * ou le prochain balayage du Scheduler l'y mettra. C'est aussi ce que sélectionne
+     * GiftCardRepository::findDueForSending().
+     */
+    public function isDue(?\DateTimeImmutable $now = null): bool
+    {
+        return $this->isScheduled() && $this->sendAt <= ($now ?? new \DateTimeImmutable());
+    }
+
     public function isSent(): bool
     {
         return CardStatus::Sent === $this->status;

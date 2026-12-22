@@ -1,0 +1,14 @@
+{#
+    Source des PNG de l'e-mail : le motif du thème, au repos, en or clair sur le
+    bordeaux de la carte. Une capture de cette image donne le PNG, qui ne peut donc
+    pas diverger du composant CardMotif.
+
+    Document SVG autonome, et non une page HTML : la capture ne dépend ainsi ni de
+    la feuille Tailwind compilée, ni du gabarit de base, ni de la barre de débogage,
+    qui ne s'injecte que dans les réponses HTML. Les couleurs de la charte y sont
+    écrites en hexadécimal, comme dans l'e-mail : un SVG ne lit pas Tailwind.
+#}
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 160 160" color="#D4B572">
+    <rect width="160" height="160" fill="#2A0A13"/>
+    <twig:CardMotif :theme="theme" :animated="false" x="12" y="12" width="136" height="136" />
+</svg>

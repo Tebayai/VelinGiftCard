@@ -18,9 +18,10 @@ framework:
             messenger.bus.default: []
 
         routing:
-            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
+            # L'envoi d'une carte est l'unité de travail asynchrone : son handler
+            # envoie l'e-mail puis marque la carte envoyée. SendEmailMessage n'est
+            # donc volontairement pas routé ici — sinon le handler marquerait la
+            # carte partie alors que l'e-mail attendrait encore dans une seconde file.
+            App\Message\SendCardEmail: async
             Symfony\Component\Notifier\Message\ChatMessage: async
             Symfony\Component\Notifier\Message\SmsMessage: async
-
-            # Route your messages to the transports
-            # 'App\Message\YourMessage': async

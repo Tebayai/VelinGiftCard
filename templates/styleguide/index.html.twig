@@ -8,6 +8,7 @@
     { id: 'pastilles', label: 'Pastilles radio' },
     { id: 'themes',    label: 'Cartes de thème' },
     { id: 'carte',     label: 'Carte' },
+    { id: 'email',     label: 'E-mail' },
     { id: 'stepper',   label: 'Stepper' },
     { id: 'alertes',   label: 'Alertes' },
     { id: 'attente',   label: 'Attente' },
@@ -17,7 +18,7 @@
 {% block body %}
 <div class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
 
-    <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Étapes 1, 3 et 4 · Composants</p>
+    <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Étapes 1, 3, 4 et 5 · Composants</p>
     <h1 class="mt-4 font-titre text-5xl font-semibold leading-none text-bordeaux sm:text-6xl">Styleguide</h1>
     <p class="mt-4 max-w-prose leading-relaxed text-chaud">
         Catalogue des composants Twig, avec leurs états. Page de travail : elle renvoie une
@@ -268,6 +269,44 @@
                 <span class="grid h-28 w-28 place-items-center rounded-carte bg-bordeaux-profond">
                     <twig:CardMotif :theme="motif" :animated="false" class="h-20 w-20 text-or-clair" />
                 </span>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ----------------------------------------------------------------- E-mail #}
+    <section id="email" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-email">
+        <h2 id="h-email" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">E-mail</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            Support contraint : tables, styles en ligne, 600 px de large, ni SVG ni animation.
+            Le gabarit est <code class="text-encre">templates/email/card.html.twig</code> ; les
+            aperçus ci-dessous le rendent avec des données de démonstration, en remplaçant la
+            pièce jointe <code class="text-encre">cid:</code> par l'image du dossier
+            <code class="text-encre">assets/</code>.
+        </p>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Les trois motifs en PNG</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            Un fichier par thème, sans le message ni le montant. Fabriqués depuis le composant
+            <code class="text-encre">CardMotif</code> : la commande est en tête du gabarit.
+        </p>
+        <ul class="mt-4 grid grid-cols-3 gap-4">
+            {% for theme in enum('App\\Enum\\Theme').cases() %}
+                <li>
+                    <img src="{{ asset('images/email/' ~ theme.value ~ '.png') }}"
+                         alt="{{ theme.illustrationLabel }}"
+                         width="640" height="640"
+                         class="w-full rounded-carte">
+                    <p class="mt-2 text-sm text-chaud">{{ theme.label }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Aperçus</h3>
+        <div class="mt-4 flex flex-wrap gap-3">
+            {% for theme in enum('App\\Enum\\Theme').cases() %}
+                <twig:Button variant="secondary" href="{{ path('app_styleguide_email', { theme: theme.value }) }}">
+                    {{ theme.label }}
+                </twig:Button>
             {% endfor %}
         </div>
     </section>

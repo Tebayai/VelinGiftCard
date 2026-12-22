@@ -83,6 +83,26 @@ final class GiftCardTest extends TestCase
         self::assertNull($card->getSentAt(), 'Une carte reprogrammée ne doit pas prétendre avoir déjà été envoyée.');
     }
 
+    /**
+     * « Due » veut dire : l'heure est passée et la carte n'est pas partie. C'est ce
+     * que sélectionne le Scheduler, et ce que la page de confirmation appelle
+     * « part dans quelques instants ».
+     */
+    public function testACardIsDueOnceItsHourHasPassed(): void
+    {
+        $card = new GiftCard('K7M2QX9TPA4B');
+        self::assertFalse($card->isDue(), 'Aucun envoi demandé.');
+
+        $card->scheduleFor(new \DateTimeImmutable('+1 day'));
+        self::assertFalse($card->isDue(), 'Programmée pour plus tard.');
+
+        $card->scheduleFor(new \DateTimeImmutable('-1 second'));
+        self::assertTrue($card->isDue());
+
+        $card->markSent();
+        self::assertFalse($card->isDue(), 'Déjà partie.');
+    }
+
     public function testKeepsTheCreationDateItIsGiven(): void
     {
         $createdAt = new \DateTimeImmutable('2026-01-15 10:00:00');

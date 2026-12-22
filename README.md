@@ -30,10 +30,12 @@ symfony console tailwind:build --watch    # recompile le CSS à chaque changemen
 mailpit                                   # boîte de réception locale
 ```
 
-Envois programmés (à lancer quand le Scheduler sera alimenté) :
+Envoi des cartes, immédiat comme programmé : **rien ne part sans ce worker**.
 ```bash
 symfony console messenger:consume scheduler_default async -vv
 ```
+`scheduler_default` est l'horloge (elle regarde chaque minute les cartes dues),
+`async` la file des envois.
 
 Arrêter le serveur : `symfony server:stop`.
 
@@ -55,9 +57,8 @@ symfony console doctrine:migrations:diff      # après une modification d'entit�
 symfony console doctrine:migrations:migrate
 symfony console doctrine:fixtures:load        # jeu de démonstration (vide la base)
 ```
-La table `messenger_messages` est déjà créée. Pour repartir de zéro :
-supprimer `var/data_dev.db`, puis rejouer les migrations et
-`symfony console messenger:setup-transports`.
+La table `messenger_messages` fait partie des migrations : pour repartir de zéro,
+supprimer `var/data_dev.db` puis rejouer les migrations et les fixtures.
 
 Les fixtures posent six cartes couvrant les trois thèmes et les trois statuts, avec des
 codes stables : `/carte/K7M2QX9TPA4B` (classique, envoyée), `/carte/3F8NRTVW2HJK` (Noël,
@@ -81,7 +82,10 @@ symfony php bin/phpunit
 | `src/Repository/` | requêtes, dont `findDueForSending()` pour l'envoi programmé |
 | `src/Controller/CreateController.php` | le tunnel : une URL par étape, confirmation |
 | `src/Form/` | un formulaire par étape du tunnel |
-| `src/Service/` | logique métier (`CodeGenerator`, `CardDraft`, `FallbackMessage`, `CardCreator`) |
+| `src/Service/` | logique métier (`CodeGenerator`, `CardDraft`, `FallbackMessage`, `CardCreator`, `CardMailer`, `CardSender`) |
+| `src/Message/`, `src/MessageHandler/` | l'envoi asynchrone : `SendCardEmail` (une carte) et `SendDueCards` (le balayage) |
+| `src/Schedule.php` | l'horloge : balayage des cartes dues toutes les minutes |
+| `templates/email/` | l'e-mail du destinataire : tables, styles en ligne, un PNG par thème |
 | `src/DataFixtures/` | jeu de démonstration |
 | `src/Enum/` | énumérations : variantes de composants et valeurs du modèle (`Theme`, `Tone`, `CardStatus`, `TunnelStep`) |
 | `/_styleguide` | catalogue de référence des composants, 404 en production |
@@ -122,9 +126,18 @@ caractères, non devinable), `GiftCardRepository` et fixtures de démonstration.
 Étape 3 terminée : le tunnel de création en quatre étapes (<http://127.0.0.1:8000/creer>),
 carte conservée en session, un formulaire par étape, composants `Stepper` et `ThemeCard`,
 aperçu en direct sur grand écran, enregistrement en fin de tunnel et confirmation.
-Le message est prérempli par un texte de repli tant que l'IA n'est pas branchée,
-et l'e-mail n'est pas encore envoyé (étape 5).
+Le message est prérempli par un texte de repli tant que l'IA n'est pas branchée.
 
-Prochaine étape : la carte animée (composant `GiftCard`, motifs SVG, page `/carte/{code}`).
+Étape 4 terminée : la carte animée. Composant `GiftCard` et ses trois motifs SVG
+(`CardMotif`), animation de tracé coupée par `prefers-reduced-motion`, page du
+destinataire <http://127.0.0.1:8000/carte/K7M2QX9TPA4B> (fermée, puis ouverte avec
+`?ouverte=1`) et page 404 au ton de la marque.
+
+Étape 5 terminée : l'envoi. E-mail en tables avec un PNG par thème, envoi par Messenger,
+envoi programmé par le Scheduler, page de confirmation qui dit l'état réel de la carte.
+Un envoi immédiat est un envoi programmé à l'instant même : la base porte l'intention,
+le worker fait partir l'e-mail et marque la carte envoyée.
+
+Prochaine étape : le PDF (`CardPdfRenderer`, Dompdf, `/carte/{code}/pdf`).
 
 Pour voir les composants : `symfony serve -d` puis <http://127.0.0.1:8000/_styleguide>.

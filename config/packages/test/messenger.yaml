@@ -1,0 +1,7 @@
+# En test, la file vit en mémoire : pas de table messenger_messages à créer dans
+# le schéma recréé depuis les entités, et un test peut constater ce qui a été mis
+# en file sans lancer de worker.
+framework:
+    messenger:
+        transports:
+            async: 'in-memory://'

@@ -48,8 +48,9 @@ Dompdf pour le PDF.
 
 ## Architecture
 - Contrôleurs fins, logique dans `src/Service/` : `CodeGenerator`, `CardDraft` (brouillon en
-  session), `FallbackMessage`, `CardCreator` (écriture en fin de tunnel) posés ; à venir
-  `MessageGenerator`, `CardMailer`, `CardPdfRenderer`.
+  session), `FallbackMessage`, `CardCreator` (écriture en fin de tunnel), `CardMailer` (construit
+  et envoie l'e-mail, marque la carte), `CardSender` (demande l'envoi immédiat) posés ; à venir
+  `MessageGenerator`, `CardPdfRenderer`.
 - Tunnel : `CreateController`, une URL par étape (`/creer/{etape}`, enum `TunnelStep`), un
   formulaire par étape dans `src/Form/`, rendu par nos composants via `first_error()` et
   `error_summary()` (`src/Twig/FormErrorExtension.php`), jamais par `form_row()`.
@@ -58,6 +59,13 @@ Dompdf pour le PDF.
 - Carte : `GiftCard` reçoit des **valeurs simples**, jamais l'entité (l'aperçu du tunnel n'a
   qu'un brouillon aux champs vides). `CardMotif` porte les 3 motifs, repris de la charte.
   `/carte/{code}` est fermée par défaut, ouverte avec `?ouverte=1` ; la page ne change aucun état.
+- Envoi : un seul chemin. « Maintenant » = **programmé à l'instant même** (décision D9), puis
+  `SendCardEmail` en file ; « Programmer » laisse `Schedule` (toutes les minutes, `SendDueCards`)
+  ramasser les cartes dues. `SendCardEmailHandler` est le seul à envoyer, et il est idempotent.
+  Rien ne part sans `messenger:consume scheduler_default async`.
+- E-mail (`templates/email/`) : tables, styles en ligne, hex de la charte posés une fois en tête
+  du gabarit, Georgia au lieu de Cormorant. Un PNG par thème dans `assets/images/email/`,
+  fabriqué depuis `CardMotif` par la commande en tête du gabarit, attaché en `cid:`.
 - `GiftCard` : écrite en base **seulement à la fin du tunnel** (session pendant les 4 étapes).
   Contraintes en attributs, un groupe par étape (`GiftCard::STEP_THEME`, `STEP_AMOUNT`,
   `STEP_RECIPIENT`, `STEP_MESSAGE`). `status` et dates changent ensemble via `scheduleFor()`,
@@ -84,9 +92,14 @@ Dompdf pour le PDF.
 - Mettre des classes Tailwind dans `src/Enum/`.
 - Oublier `min-w-0` sur un `<svg>` dans une grille ou un flex : sans `width`/`height`, il vaut
   300×150 et fait déborder son conteneur sur mobile.
+- Construire un lien dans un worker sans penser à `DEFAULT_URI` : hors requête HTTP, `path()` et
+  `generate()` retombent dessus, et le destinataire reçoit un lien vers `localhost`.
+- Écrire un hex dans un gabarit : seuls `templates/email/` et `templates/styleguide/motif.svg.twig`
+  y ont droit, parce que ni un client mail ni un SVG autonome ne lit Tailwind.
 
 ## Avancement
-Étapes 1 (fondations UI), 2 (données), 3 (tunnel, `Stepper`, `ThemeCard`) et 4 (carte animée :
-`GiftCard`, `CardMotif`, `/carte/{code}`, 404 de marque) faites. Prochaine : étape 5, e-mail et
-envoi programmé (`CardMailer`, Messenger, Scheduler).
+Étapes 1 (fondations UI), 2 (données), 3 (tunnel, `Stepper`, `ThemeCard`), 4 (carte animée :
+`GiftCard`, `CardMotif`, `/carte/{code}`, 404 de marque) et 5 (e-mail, Messenger, Scheduler,
+confirmation S5) faites. Prochaine : étape 6, le PDF (`CardPdfRenderer`, Dompdf,
+`/carte/{code}/pdf`).
 Détail : `docs/03-build/plan-de-realisation.md`.
