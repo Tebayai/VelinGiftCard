@@ -40,9 +40,15 @@ Toujours via `symfony` : le `php` du PATH est en 8.2.
 | `tests/Service/CardPdfRendererTest.php` | le PDF : contenu et code formaté, rien de privé, texte échappé, une seule page avec les valeurs les plus longues, nom du fichier |
 | `tests/Service/MessageGeneratorTest.php` | le message par l'IA, avec `MockHttpClient` : texte retenu, clé absente, panne réseau, 500, refus, réponse coupée, réponse vide, texte trop long, guillemets et retours à la ligne, bloc de réflexion ignoré, ce qui part vers l'API, détail libre désamorcé |
 | `tests/Controller/ErrorPageTest.php` | les pages d'erreur en `debug => false` : 404 au ton de la marque, repli générique sur un 405, `noindex`, retour vers l'accueil, aucune fuite d'exception |
+| `tests/Controller/AccessibilityTest.php` | les règles de structure sur chaque page du parcours (accueil, les 4 étapes, les 3 étapes refusées, carte fermée et ouverte, confirmation, 404) : langue, titre, un seul `h1`, aucun niveau sauté, identifiants uniques, `alt`, libellé de chaque champ, nom de chaque lien et bouton, `type` des boutons, références `aria-*` et ancres qui aboutissent, un seul `<main>`, `<nav>` nommés, aucun `tabindex` positif ; plus le résumé d'erreurs relié à ses champs, l'étape courante du stepper et le lien d'évitement |
+
+## Accessibilité
+L'audit de l'étape 9 — méthode, constats, correctifs, et ce qui reste à faire par une personne —
+vit dans [`audit-accessibilite.md`](audit-accessibilite.md). Ce qui peut s'exprimer en assertion
+y est accroché à `AccessibilityTest` ; le reste (contrastes calculés, rendus regardés, passe au
+lecteur d'écran) est consigné dans le document.
 
 ## À venir, par étape du plan
 | Étape | Tests prévus |
 |---|---|
-| 9 Accessibilité | audit clavier, lecteur d'écran (NVDA ou VoiceOver), 320 px, mouvement réduit, Lighthouse |
 | 10 Qualité | PHPStan, PHP CS Fixer, ajoutés à la commande de vérification |

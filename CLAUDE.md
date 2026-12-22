@@ -111,6 +111,9 @@ Dompdf pour le PDF.
   300×150 et fait déborder son conteneur sur mobile.
 - Construire un lien dans un worker sans penser à `DEFAULT_URI` : hors requête HTTP, `path()` et
   `generate()` retombent dessus, et le destinataire reçoit un lien vers `localhost`.
+- Compter sur `hidden` seul alors que l'élément porte aussi `flex`, `grid` ou `block` :
+  l'utilitaire de display gagne. Une règle de base dans `app.css` force désormais
+  `[hidden] { display: none !important; }` — ne pas la retirer.
 - Écrire un hex dans un gabarit : seuls `templates/email/`, `templates/pdf/` et les SVG
   autonomes de `templates/styleguide/` (`motif.svg.twig`, `og.svg.twig`) y ont droit, parce que
   ni un client mail, ni Dompdf, ni un SVG autonome ne lit Tailwind.
@@ -119,9 +122,13 @@ Dompdf pour le PDF.
 Étapes 1 (fondations UI), 2 (données), 3 (tunnel, `Stepper`, `ThemeCard`), 4 (carte animée :
 `GiftCard`, `CardMotif`, `/carte/{code}`, 404 de marque), 5 (e-mail, Messenger, Scheduler,
 confirmation S5), 6 (PDF : `CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées),
-7 (accueil S0, métadonnées de partage, favicons, `robots.txt`, page d'erreur générique) et
-8 (`MessageGenerator`, repli, régénération plafonnée) faites.
-Prochaine : étape 9, accessibilité et responsive.
+7 (accueil S0, métadonnées de partage, favicons, `robots.txt`, page d'erreur générique),
+8 (`MessageGenerator`, repli, régénération plafonnée) et 9 (audit AA, `AccessibilityTest`)
+faites. Prochaine : étape 10, tests et qualité (PHPStan, PHP CS Fixer).
+
+Accessibilité : l'audit est dans `docs/04-test/audit-accessibilite.md`. Les règles de structure
+sont tenues par `tests/Controller/AccessibilityTest.php`. **La passe au lecteur d'écran reste à
+faire par une personne** — elle ne se pilote pas d'ici.
 
 Aucun appel réel à l'API d'IA n'a encore eu lieu : `.env.local` n'a pas de clé. Le jour où elle
 est posée, vérifier la **longueur** des réponses (voir `docs/03-build/etape-08-ia.md`).

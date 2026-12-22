@@ -26,7 +26,7 @@
     <p class="mt-4 max-w-prose leading-relaxed text-chaud">
         Catalogue des composants Twig, avec leurs états. Page de travail : elle renvoie une
         erreur 404 hors du mode développement. La référence visuelle reste
-        <code class="text-encre">docs/02-design/Guide_de_style_velin.html</code>.
+        <code class="break-words text-encre">docs/02-design/Guide_de_style_velin.html</code>.
     </p>
 
     <nav aria-label="Sections du styleguide" class="mt-8">
@@ -58,7 +58,7 @@
 
         <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Sur fond bordeaux</h3>
         <p class="mt-2 max-w-prose text-sm text-chaud">
-            La variante <code class="text-encre">or</code> : aplat or clair, texte bordeaux profond
+            La variante <code class="break-words text-encre">or</code> : aplat or clair, texte bordeaux profond
             (7,62:1). La variante principale disparaîtrait sur ce fond. Son anneau de focus est en
             or clair, pour se détacher du fond lui aussi.
         </p>
@@ -68,8 +68,8 @@
 
         <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Désactivé</h3>
         <p class="mt-2 max-w-prose text-sm text-chaud">
-            Annoncé par <code class="text-encre">aria-disabled</code> et non par l'attribut
-            <code class="text-encre">disabled</code> : le bouton reste atteignable au clavier.
+            Annoncé par <code class="break-words text-encre">aria-disabled</code> et non par l'attribut
+            <code class="break-words text-encre">disabled</code> : le bouton reste atteignable au clavier.
             Il reste donc cliquable, le blocage réel se fait côté serveur.
         </p>
         <div class="mt-4 flex flex-wrap items-center gap-4">
@@ -79,8 +79,8 @@
 
         <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Rendu en lien</h3>
         <p class="mt-2 max-w-prose text-sm text-chaud">
-            Avec <code class="text-encre">href</code>, le composant produit un
-            <code class="text-encre">&lt;a&gt;</code> : une destination se navigue, elle ne se « clique » pas.
+            Avec <code class="break-words text-encre">href</code>, le composant produit un
+            <code class="break-words text-encre">&lt;a&gt;</code> : une destination se navigue, elle ne se « clique » pas.
         </p>
         <div class="mt-4 flex flex-wrap items-center gap-4">
             <twig:Button variant="secondary" href="#boutons">Voir la carte</twig:Button>
@@ -133,7 +133,7 @@
         <h3 class="mt-10 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">État d'erreur</h3>
         <p class="mt-2 max-w-prose text-sm text-chaud">
             Bordure doublée, icône et texte : l'erreur reste perceptible sans distinction de couleur.
-            Le message est relié au champ par <code class="text-encre">aria-describedby</code>.
+            Le message est relié au champ par <code class="break-words text-encre">aria-describedby</code>.
         </p>
         <div class="mt-4 grid max-w-xl gap-6">
             <twig:TextField name="sg-prenom-ko" label="Prénom du destinataire"
@@ -170,7 +170,7 @@
     <section id="pastilles" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-pastilles">
         <h2 id="h-pastilles" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Pastilles radio</h2>
         <p class="mt-2 max-w-prose text-chaud">
-            De vrais boutons radio masqués par <code class="text-encre">sr-only</code> : les flèches du
+            De vrais boutons radio masqués par <code class="break-words text-encre">sr-only</code> : les flèches du
             clavier, l'annonce du groupe et l'envoi du formulaire restent ceux du navigateur.
         </p>
 
@@ -186,7 +186,7 @@
 
             <div>
                 <p class="mb-3 text-sm text-chaud">
-                    Titre de groupe masqué à l'écran (<code class="text-encre">legendHidden</code>) :
+                    Titre de groupe masqué à l'écran (<code class="break-words text-encre">legendHidden</code>) :
                     toujours présent pour les lecteurs d'écran.
                 </p>
                 <twig:RadioPills name="sg-theme" legend="Thème de la carte" value="classique" :legendHidden="true"
@@ -196,7 +196,7 @@
             <div>
                 <p class="mb-3 text-sm text-chaud">
                     État d'erreur : texte et icône sous le groupe, reliés au
-                    <code class="text-encre">&lt;fieldset&gt;</code> par <code class="text-encre">aria-describedby</code>.
+                    <code class="break-words text-encre">&lt;fieldset&gt;</code> par <code class="break-words text-encre">aria-describedby</code>.
                 </p>
                 <twig:RadioPills name="sg-ton-ko" legend="Ton du message"
                                  :options="{ chaleureux: 'Chaleureux', complice: 'Complice', solennel: 'Solennel' }"
@@ -244,7 +244,7 @@
 
         <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Au repos</h3>
         <p class="mt-2 max-w-prose text-sm text-chaud">
-            <code class="text-encre">:animated="false"</code> rend exactement ce que voit une
+            <code class="break-words text-encre">:animated="false"</code> rend exactement ce que voit une
             personne qui a demandé moins d'animations : le tracé est entier, le texte est là.
             Rien ne doit manquer par rapport à la carte animée ci-dessus.
         </p>
@@ -284,8 +284,8 @@
         <h2 id="h-ia" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Message par l'IA</h2>
         <p class="mt-2 max-w-prose text-chaud">
             Les trois états de l'étape 4 autour du message (wireframe S4). Le texte est écrit
-            à l'arrivée sur l'étape par <code class="text-encre">MessageGenerator</code> ; en cas
-            d'échec, <code class="text-encre">FallbackMessage</code> remplit quand même le champ,
+            à l'arrivée sur l'étape par <code class="break-words text-encre">MessageGenerator</code> ; en cas
+            d'échec, <code class="break-words text-encre">FallbackMessage</code> remplit quand même le champ,
             et l'alerte le dit.
         </p>
 
@@ -336,16 +336,16 @@
         <h2 id="h-email" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">E-mail</h2>
         <p class="mt-2 max-w-prose text-chaud">
             Support contraint : tables, styles en ligne, 600 px de large, ni SVG ni animation.
-            Le gabarit est <code class="text-encre">templates/email/card.html.twig</code> ; les
+            Le gabarit est <code class="break-words text-encre">templates/email/card.html.twig</code> ; les
             aperçus ci-dessous le rendent avec des données de démonstration, en remplaçant la
-            pièce jointe <code class="text-encre">cid:</code> par l'image du dossier
-            <code class="text-encre">assets/</code>.
+            pièce jointe <code class="break-words text-encre">cid:</code> par l'image du dossier
+            <code class="break-words text-encre">assets/</code>.
         </p>
 
         <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Les trois motifs en PNG</h3>
         <p class="mt-2 max-w-prose text-sm text-chaud">
             Un fichier par thème, sans le message ni le montant. Fabriqués depuis le composant
-            <code class="text-encre">CardMotif</code> : la commande est en tête du gabarit.
+            <code class="break-words text-encre">CardMotif</code> : la commande est en tête du gabarit.
         </p>
         <ul class="mt-4 grid grid-cols-3 gap-4">
             {% for theme in enum('App\\Enum\\Theme').cases() %}
@@ -374,9 +374,9 @@
         <h2 id="h-pdf" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">PDF</h2>
         <p class="mt-2 max-w-prose text-chaud">
             A5 paysage, une page, version statique de la carte
-            (<code class="text-encre">templates/pdf/card.html.twig</code>). Dompdf ne lit ni flex,
+            (<code class="break-words text-encre">templates/pdf/card.html.twig</code>). Dompdf ne lit ni flex,
             ni grid, ni Tailwind : le gabarit est une table en millimètres, et les polices de la
-            charte sont embarquées depuis <code class="text-encre">assets/fonts/</code>.
+            charte sont embarquées depuis <code class="break-words text-encre">assets/fonts/</code>.
         </p>
         <p class="mt-2 max-w-prose text-sm text-chaud">
             Les aperçus ci-dessous rendent le gabarit en HTML, pour le retoucher sans relancer
@@ -397,14 +397,14 @@
         <h2 id="h-partage" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Partage</h2>
         <p class="mt-2 max-w-prose text-chaud">
             L'image d'aperçu des liens collés dans une messagerie ou un réseau
-            (<code class="text-encre">og:image</code>), 1200 × 630. Sa source est un SVG,
-            <code class="text-encre">templates/styleguide/og.svg.twig</code> ; le PNG servi est
+            (<code class="break-words text-encre">og:image</code>), 1200 × 630. Sa source est un SVG,
+            <code class="break-words text-encre">templates/styleguide/og.svg.twig</code> ; le PNG servi est
             une capture de cette image, et la commande est écrite en tête du gabarit.
         </p>
         <p class="mt-2 max-w-prose text-sm text-chaud">
             Elle ne montre jamais une carte réelle : un lien de carte est privé, et son aperçu
-            reste muet (<code class="text-encre">og_title</code> et
-            <code class="text-encre">og_description</code> génériques).
+            reste muet (<code class="break-words text-encre">og_title</code> et
+            <code class="break-words text-encre">og_description</code> génériques).
         </p>
 
         <img src="{{ asset('og-image.png') }}" width="1200" height="630"
@@ -420,10 +420,10 @@
     <section id="stepper" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-stepper">
         <h2 id="h-stepper" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Stepper</h2>
         <p class="mt-2 max-w-prose text-chaud">
-            Toujours un <code class="text-encre">&lt;ol&gt;</code>, avec <code class="text-encre">aria-current="step"</code>
+            Toujours un <code class="break-words text-encre">&lt;ol&gt;</code>, avec <code class="break-words text-encre">aria-current="step"</code>
             sur l'étape active. Les étapes terminées se replient en une ligne avec « Modifier ».
             Le tunnel pose les deux variantes : la verticale porte le formulaire sur mobile ; à partir
-            de <code class="text-encre">md:</code>, elle ne garde que l'étape active et l'horizontale
+            de <code class="break-words text-encre">md:</code>, elle ne garde que l'étape active et l'horizontale
             prend le relais. Réduisez la fenêtre pour voir la verticale complète.
         </p>
 
@@ -446,7 +446,7 @@
     <section id="alertes" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-alertes">
         <h2 id="h-alertes" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Alertes</h2>
         <p class="mt-2 max-w-prose text-chaud">
-            <code class="text-encre">role="alert"</code> : le message est annoncé dès son apparition.
+            <code class="break-words text-encre">role="alert"</code> : le message est annoncé dès son apparition.
             Un préfixe réservé aux lecteurs d'écran remplace l'information portée par la couleur.
         </p>
 
@@ -467,7 +467,7 @@
     <section id="attente" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-attente">
         <h2 id="h-attente" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Attente</h2>
         <p class="mt-2 max-w-prose text-chaud">
-            <code class="text-encre">role="status"</code> annonce le texte sans interrompre la lecture.
+            <code class="break-words text-encre">role="status"</code> annonce le texte sans interrompre la lecture.
             Quand le mouvement est réduit, l'anneau cesse de tourner mais le texte reste visible.
         </p>
 
@@ -488,7 +488,7 @@
     <section id="structure" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-structure">
         <h2 id="h-structure" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Structure</h2>
         <p class="mt-2 max-w-prose text-chaud">
-            En-tête et pied de page sont posés par <code class="text-encre">base.html.twig</code>.
+            En-tête et pied de page sont posés par <code class="break-words text-encre">base.html.twig</code>.
             Les liens de navigation sont passés en propriété : les routes du tunnel et de l'aide
             n'existent pas encore.
         </p>

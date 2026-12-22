@@ -20,7 +20,7 @@
                         {% elseif this.isDone(step) %}
                             {# Marge négative : la cible fait 44 px sans décaler la ligne. #}
                             <a href="{{ path('app_create_step', { step: step.value }) }}"
-                               class="-my-3 inline-flex min-h-[44px] items-center rounded-champ text-encre underline decoration-or underline-offset-4 transition-colors duration-300 ease-velin hover:decoration-bordeaux {{ focusRing }}">
+                               class="-my-3 inline-flex min-h-[44px] items-center rounded-champ text-encre underline decoration-or-fonce underline-offset-4 transition-colors duration-300 ease-velin hover:decoration-bordeaux {{ focusRing }}">
                                 <span class="sr-only">Terminé : </span>{{ step.label }}<span class="sr-only"> ({{ this.summary(step) }}), modifier</span>
                             </a>
                         {% else %}
@@ -67,7 +67,7 @@
                             <span class="text-chaud">{{ step.summaryLabel }}</span> · <span class="font-medium">{{ this.summary(step) }}</span>
                         </p>
                         <a href="{{ path('app_create_step', { step: step.value }) }}"
-                           class="-my-3 inline-flex min-h-[44px] shrink-0 items-center rounded-champ px-1 text-sm text-bordeaux underline decoration-or underline-offset-4 transition-colors duration-300 ease-velin hover:decoration-bordeaux {{ focusRing }}">
+                           class="-my-3 inline-flex min-h-[44px] shrink-0 items-center rounded-champ px-1 text-sm text-bordeaux underline decoration-or-fonce underline-offset-4 transition-colors duration-300 ease-velin hover:decoration-bordeaux {{ focusRing }}">
                             Modifier<span class="sr-only"> : {{ step.label }}</span>
                         </a>
                     </div>

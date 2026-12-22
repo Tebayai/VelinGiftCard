@@ -159,6 +159,15 @@ e-mail ni le nom de l'expéditeur. Toute panne se termine par un message de repl
 la page, et « Régénérer le message » est plafonné par brouillon. Sans clé dans `.env.local`,
 l'application fonctionne exactement pareil, avec le repli.
 
-Prochaine étape : l'accessibilité et le responsive.
+Étape 9 terminée : l'accessibilité et le responsive. Treize pages et états passés au crible —
+structure, contrastes calculés sur les couleurs réellement rendues, clavier, mouvement réduit,
+espacement du texte, rendus de 320 à 1280 px. Quatre correctifs, dont un sérieux : un élément
+porté `hidden` mais aussi `flex` restait affiché, et un bloc en `role="status"` s'annonçait
+sans raison. L'audit complet, avec ce qui reste à faire, est dans
+[`docs/04-test/audit-accessibilite.md`](docs/04-test/audit-accessibilite.md) ; les règles de
+structure sont tenues par `tests/Controller/AccessibilityTest.php`. La passe au lecteur
+d'écran reste à faire par une personne.
+
+Prochaine étape : les tests et la qualité (PHPStan, PHP CS Fixer).
 
 Pour voir les composants : `symfony serve -d` puis <http://127.0.0.1:8000/_styleguide>.

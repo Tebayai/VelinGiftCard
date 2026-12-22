@@ -60,7 +60,7 @@ final class Button
     public function classes(): string
     {
         if (ButtonVariant::Link === $this->variant) {
-            return 'inline-flex min-h-[44px] items-center px-1 text-bordeaux underline underline-offset-4 decoration-or '
+            return 'inline-flex min-h-[44px] items-center px-1 text-bordeaux underline underline-offset-4 decoration-or-fonce '
                 .'transition-colors duration-300 ease-velin hover:decoration-bordeaux rounded-champ '
                 .$this->focusClasses();
         }

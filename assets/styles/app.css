@@ -27,6 +27,18 @@
             scroll-behavior: auto;
         }
     }
+
+    /*
+     * Justifié : Preflight pose bien `display: none` sur `[hidden]`, mais un
+     * utilitaire de display (`flex`, `grid`, `block`) a la même spécificité et
+     * passe après dans la feuille — il gagne. Sans cette règle, un élément porté
+     * caché restait affiché : le Loader « Rédaction de votre message… » de S4,
+     * annoncé par `role="status"` alors que rien ne se passait, et les champs de
+     * date et d'heure que `send_mode` masque en envoi immédiat.
+     */
+    [hidden] {
+        display: none !important;
+    }
 }
 
 /*

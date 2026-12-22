@@ -1,6 +1,6 @@
 # Étape 9 : Accessibilité et responsive
 
-**Statut** : brouillon · **Lit** : [`../02-design/spec.md`](../02-design/spec.md) §4
+**Statut** : fait · **Lit** : [`../02-design/spec.md`](../02-design/spec.md) §4
 (exigences non fonctionnelles) · la charte, section « Accessibilité » · le skill
 [`velin-design`](../../.claude/skills/velin-design/SKILL.md) · tous les écrans des wireframes
 
@@ -128,3 +128,59 @@ Ce qui démontre que l'étape est faite :
 - les captures à 320 px et en mouvement réduit, regardées, pas seulement prises ;
 - la passe au lecteur d'écran décrite et **explicitement laissée à faire** : c'est la limite
   honnête de cet audit.
+
+
+---
+
+## Écarts au plan
+
+**axe-core n'a pas pu être exécuté.** Le harnais prévu au point 1 de l'ordre des travaux
+demandait de lancer Chrome sans interface avec `--dump-dom` sur une page portant `axe.min.js`.
+Trois tentatives ont été refusées par le garde-fou de l'agent. Le contournement n'a pas été
+cherché : l'audit automatisé a été remplacé par une analyse statique écrite pour l'occasion
+(bibliothèque standard de Python, aucune dépendance ajoutée), qui reprend les règles d'axe-core
+ne demandant pas les styles calculés — structure, noms accessibles, relations `aria`, repères.
+
+Pour ne pas prendre un silence pour un résultat, l'analyseur a d'abord été lancé sur une page
+témoin volontairement fautive : il y a relevé ses dix-sept erreurs. Le « zéro constat » obtenu
+ensuite sur les treize pages réelles est donc un verdict.
+
+Ce que cette substitution fait perdre, et que le document d'audit consigne : les règles qui
+exigent le rendu — contraste mesuré sur les pixels plutôt que calculé sur les tokens, taille
+réelle des cibles, ordre de focus calculé. Les deux premières ont été couvertes autrement
+(calcul des ratios sur les paires réellement employées, lecture des classes de dimension) ;
+la troisième l'a été par relecture du balisage.
+
+**Trois états du périmètre n'ont pas été passés séparément.** Sur `/creer/apercu`, les états
+« erreur de l'IA » et « plafond de régénérations atteint » ont été audités à l'étape 8 sur
+`/_styleguide#ia`, qui en est le catalogue ; la confirmation « enregistrée » (sortie PDF) partage
+son gabarit avec les deux autres confirmations, auditées. La page d'erreur générique et la 404
+ne sont servies que hors mode développement : elles sont couvertes par `AccessibilityTest` via
+un client en `debug => false`, mais n'ont pas été regardées à l'écran.
+
+**Une décision de conception n'a pas été nécessaire** : aucun constat n'a imposé de choix de
+spec. `docs/02-design/spec.md` n'est donc pas modifié par cette étape.
+
+**Un correctif sort du balisage.** La règle `[hidden] { display: none !important; }` est du CSS
+personnalisé, que la charte n'accepte que justifié par écrit : la justification est en
+commentaire dans `assets/styles/app.css`. Sans elle, un utilitaire de display l'emportait sur
+`[hidden]`, et deux éléments censés être masqués restaient affichés — dont un bloc annoncé par
+`role="status"`.
+
+## Vérifications passées
+- `symfony php bin/phpunit` : **198 tests, 1109 assertions, OK**, dont
+  `AccessibilityTest` (9 tests, 337 assertions).
+- Analyse statique des treize pages : **zéro constat**, après validation de l'analyseur sur une
+  page témoin fautive (dix-sept erreurs relevées sur dix-sept).
+- Contrastes calculés sur toutes les paires de tokens employées, opacités fondues : aucun texte
+  sous 5:1, aucun élément porteur sous 3:1.
+- Rendus regardés à 320, 768 et 1280 px, en mouvement réduit : accueil, carte fermée, carte
+  ouverte, deux confirmations, les quatre étapes du tunnel, trois étapes en erreur, styleguide.
+- Rendus regardés avec l'espacement de texte forcé (1.4.12) : aucune perte de contenu.
+- Les quatre correctifs vérifiés à l'écran après coup, pas seulement au code.
+
+## À signaler, hors périmètre
+- **La passe au lecteur d'écran reste à faire par une personne.** C'est la limite principale de
+  l'audit, et elle est écrite comme telle dans le document.
+- Trois liens de même nom vers des destinations différentes subsistent dans `/_styleguide`
+  (critère AAA 2.4.9). Page de travail, 404 en production. Noté, non corrigé.
