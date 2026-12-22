@@ -61,7 +61,7 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 | 5 | E-mail et envoi programmé | faite (`CardMailer`, `SendCardEmail`, Scheduler, S5) | [`etape-05-email.md`](etape-05-email.md) |
 | 6 | PDF | faite (`CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées) | [`etape-06-pdf.md`](etape-06-pdf.md) |
 | 7 | Accueil et finitions | faite (accueil S0, métadonnées, favicons, `robots.txt`, page d'erreur générique) | [`etape-07-finitions.md`](etape-07-finitions.md) |
-| 8 | Message écrit par l'IA | **prochaine** | `etape-08-ia.md`, à écrire |
+| 8 | Message écrit par l'IA | **en cours** | [`etape-08-ia.md`](etape-08-ia.md) |
 | 9 à 12 | | à venir | |
 
 Les étapes 0 à 2 ont été réalisées avant l'adoption de ce cycle : elles n'ont pas de plan
