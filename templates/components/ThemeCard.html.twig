@@ -1,6 +1,7 @@
 <label {{ attributes.defaults({ class: 'relative block cursor-pointer' }) }}>
-    {# `sr-only` et non `hidden` : l'input reste focusable et annoncé. data-label sert à l'aperçu en direct. #}
-    <input type="radio" name="{{ name }}" value="{{ theme.value }}" data-label="{{ theme.label }}"
+    {# `sr-only` et non `hidden` : l'input reste focusable et annoncé. Sa `value` est
+       aussi la clé du motif basculé par l'aperçu en direct (data-motif). #}
+    <input type="radio" name="{{ name }}" value="{{ theme.value }}"
         {%- if checked %} checked{% endif %}
         class="peer sr-only">
 
@@ -13,8 +14,12 @@
     </span>
 
     <span class="block overflow-hidden rounded-carte border-2 border-bordure bg-white/40 transition-colors duration-300 ease-velin peer-checked:border-bordeaux peer-focus-visible:ring-2 peer-focus-visible:ring-bordeaux peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-beige-50">
-        <span class="block h-20 bg-bordeaux-profond md:h-28" aria-hidden="true">
-            {%- block illustration %}{% endblock -%}
+        <span class="grid h-20 place-items-center bg-bordeaux-profond md:h-28" aria-hidden="true">
+            {%- block illustration %}
+                {# Posé au repos : trois tracés qui se dessinent en même temps détourneraient
+                   l'attention d'une étape dont le but est de choisir. #}
+                <twig:CardMotif :theme="theme" :animated="false" class="h-16 w-16 text-or-clair md:h-24 md:w-24" />
+            {% endblock -%}
         </span>
         <span class="block p-4">
             <span class="block font-titre text-2xl font-semibold text-bordeaux">{{ theme.label }}</span>

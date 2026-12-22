@@ -21,4 +21,11 @@ enum ButtonVariant: string
 
     /** Action discrète, rendue comme un lien souligné (ex. « Régénérer le message »). */
     case Link = 'link';
+
+    /**
+     * Action principale posée sur un fond bordeaux profond : aplat or clair, texte
+     * bordeaux profond (7,62:1). La variante `primary` y disparaîtrait.
+     * Seul emploi actuel : « Ouvrir ma carte », sur la carte fermée (wireframe R1).
+     */
+    case Or = 'or';
 }

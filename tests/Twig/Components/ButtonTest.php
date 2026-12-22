@@ -37,8 +37,10 @@ final class ButtonTest extends TestCase
             $button = new Button();
             $button->variant = $variant;
 
-            self::assertStringContainsString(
-                'focus-visible:ring-bordeaux',
+            // La couleur de l'anneau dépend du fond : bordeaux sur clair, or clair
+            // sur bordeaux. Ce qui ne se négocie pas, c'est qu'il y en ait un.
+            self::assertMatchesRegularExpression(
+                '/focus-visible:ring-(bordeaux|or-clair)\b/',
                 $button->classes(),
                 \sprintf('La variante « %s » perd son anneau de focus.', $variant->value),
             );
@@ -54,6 +56,18 @@ final class ButtonTest extends TestCase
         self::assertStringContainsString('bg-beige-100', $button->classes());
         self::assertStringContainsString('cursor-not-allowed', $button->classes());
         self::assertStringNotContainsString('hover:bg-bordeaux-profond', $button->classes());
+    }
+
+    public function testTheGoldVariantIsReadableOnBordeaux(): void
+    {
+        $button = new Button();
+        $button->variant = ButtonVariant::Or;
+
+        // Aplat or clair et texte bordeaux profond : 7,62:1. Jamais `text-or`,
+        // décoratif seulement (2,69:1).
+        self::assertStringContainsString('bg-or-clair', $button->classes());
+        self::assertStringContainsString('text-bordeaux-profond', $button->classes());
+        self::assertStringContainsString('focus-visible:ring-offset-bordeaux-profond', $button->classes());
     }
 
     public function testVariantAcceptsItsShortStringForm(): void

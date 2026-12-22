@@ -1,0 +1,51 @@
+{#
+    Structure, tailles et délais repris de la charte (section « Carte »), qui est figée.
+
+    Un seul écart, mesuré : la charte pose `aspect-[3/2]` en dur. À 320 px, un message de
+    120 caractères (le maximum autorisé par la spec §2) déborde alors du cadre. La
+    proportion devient donc une hauteur *minimale* : une case de grille, une cale qui
+    porte l'`aspect-[3/2]`, et le contenu par-dessus. La carte garde son format tant que
+    le message tient, et s'allonge plutôt que de couper du texte.
+
+    `grid-cols-[minmax(0,1fr)]` n'est pas cosmétique : dans une colonne dimensionnée
+    automatiquement, la cale réclame une largeur égale à sa hauteur × 3/2, donc la
+    hauteur du texte le plus long. La carte débordait alors de 100 px à 320 px.
+
+    Le message vient de l'IA ou de l'utilisateur : `{{ }}` l'échappe, jamais `|raw`.
+#}
+<article {{ attributes.defaults({
+    class: 'relative mx-auto grid w-full max-w-md grid-cols-[minmax(0,1fr)] rounded-carte bg-bordeaux-profond p-3 shadow-carte',
+}) }}>
+    <div class="pointer-events-none col-start-1 row-start-1 aspect-[3/2] w-full" aria-hidden="true"></div>
+
+    <div class="col-start-1 row-start-1 rounded-champ border border-or-clair/70 p-1.5">
+        <div class="grid h-full w-full grid-cols-[38%_1fr] items-center gap-3 rounded-champ border border-or-clair/30 px-3 py-2 sm:px-5">
+            {# Un <svg> sans attributs width/height vaut 300×150 par défaut : `min-w-0`
+               l'empêche d'imposer cette largeur quand la place manque. #}
+            <twig:CardMotif :theme="theme" :animated="animated" :all="live"
+                            :data-card-preview-target="live ? 'motifs' : false"
+                            class="h-auto w-full min-w-0 text-or-clair" />
+
+            <div class="min-w-0 {{ this.risen }}">
+                <p class="text-[10px] uppercase tracking-[.28em] text-or-clair">Vélin</p>
+
+                <p class="mt-2 font-titre text-lg font-medium italic leading-snug text-beige-50 sm:text-xl"
+                   {% if live %}data-card-preview-target="message"
+                   data-placeholder="{{ constant('App\\Twig\\Components\\GiftCard::MESSAGE_PLACEHOLDER') }}"{% endif %}>
+                    {{- this.messageText -}}
+                </p>
+
+                <p class="mt-3 font-titre text-3xl font-semibold text-or-clair">
+                    <span {% if live %}data-card-preview-target="amount"{% endif %}>{{ this.amountText }}</span> €
+                </p>
+
+                <p class="mt-1 text-[11px] text-beige-100/80">
+                    De la part de
+                    <span class="font-medium" {% if live %}data-card-preview-target="sender"{% endif %}>
+                        {{- this.senderText -}}
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+</article>

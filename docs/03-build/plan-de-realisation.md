@@ -37,7 +37,9 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 [`../02-design/spec.md`, section 5](../02-design/spec.md#5-décisions).
 
 ## Risques
-- **Animations SVG** : le tracé doit rester visible au repos et sans animation. À tester dès l'étape 4.
+- **Animations SVG** : le tracé doit rester visible au repos et sans animation. Levé à l'étape 4 :
+  `motion-reduce:animate-none` sur chaque tracé, et le styleguide montre l'état au repos à côté
+  de l'état animé pour que l'écart se voie.
 - **PDF** : Dompdf est limité en CSS. Prévoir 0,5 j de marge.
 - **API d'IA** : latence et indisponibilité. Le message de repli et le bouton « Écrire mon message » sont obligatoires.
 - **Scope** : toute idée nouvelle (paiement, comptes, nouveaux thèmes) passe après J4.
@@ -48,9 +50,10 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 | 0 | Mise en place | faite | — |
 | 1 | Fondations UI | faite (gabarit de base, 9 composants, styleguide interne) | — |
 | 2 | Données | faite (entité `GiftCard`, enums, migration, `CodeGenerator`, repository, fixtures, tests) | — |
-| 3 | Tunnel de création | faite, tests à confirmer (`symfony php bin/phpunit`) | [`etape-03-tunnel.md`](etape-03-tunnel.md) |
-| 4 | Carte animée | **prochaine** | `etape-04-carte.md`, à écrire |
-| 5 à 11 | | à venir | |
+| 3 | Tunnel de création | faite | [`etape-03-tunnel.md`](etape-03-tunnel.md) |
+| 4 | Carte animée | faite (`GiftCard`, `CardMotif`, `/carte/{code}`, 404) | [`etape-04-carte.md`](etape-04-carte.md) |
+| 5 | E-mail et envoi programmé | **prochaine** | `etape-05-email.md`, à écrire |
+| 6 à 11 | | à venir | |
 
 Les étapes 0 à 2 ont été réalisées avant l'adoption de ce cycle : elles n'ont pas de plan
 détaillé, leur trace est l'historique Git.

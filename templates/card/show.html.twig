@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Une attention de la part de {{ card.senderName }} · Vélin{% endblock %}
+
+{#
+    L'URL est un lien privé envoyé par e-mail : elle n'a rien à faire dans un index.
+#}
+{% block metas %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% set open_param = constant('App\\Controller\\CardController::OPEN_PARAM') %}
+
+{#
+    Carte fermée : plein cadre bordeaux, sans en-tête ni pied de page. Le moment de
+    découverte n'a qu'une seule issue, et rien autour pour en distraire.
+#}
+{% block header %}{% if opened %}{{ parent() }}{% endif %}{% endblock %}
+{% block footer %}{% if opened %}{{ parent() }}{% endif %}{% endblock %}
+
+{% block body %}
+    {% if not opened %}
+        <div class="flex min-h-dvh flex-col items-center justify-center bg-bordeaux-profond px-6 py-16 text-center">
+            {# Le pli de l'enveloppe : le double filet de la carte, sans son contenu. #}
+            <div class="aspect-[3/2] w-full max-w-[300px] rounded-champ border border-or-clair/70 p-1.5" aria-hidden="true">
+                <div class="grid h-full w-full place-items-center rounded-champ border border-or-clair/30">
+                    <span class="font-titre text-4xl font-semibold text-or-clair">Vélin</span>
+                </div>
+            </div>
+
+            <p class="mt-8 text-[11px] uppercase tracking-[.28em] text-or-clair">Pour {{ card.recipientFirstName }}</p>
+            <h1 class="mt-3 font-titre text-4xl font-semibold leading-tight text-beige-50">
+                Une attention de la part de {{ card.senderName }}
+            </h1>
+
+            {#
+                Un lien, pas un bouton : la carte s'ouvre sans JavaScript, le bouton
+                « Retour » du navigateur la referme, et Turbo évite déjà le rechargement.
+                Le fragment amène le focus sur la carte une fois la page chargée.
+            #}
+            <twig:Button variant="or" class="mt-8"
+                         href="{{ path('app_card', { code: card.code, (open_param): 1 }) }}#carte">
+                Ouvrir ma carte
+            </twig:Button>
+        </div>
+    {% else %}
+        <div class="mx-auto max-w-2xl px-4 py-8 text-center sm:py-12">
+            <p class="text-[11px] uppercase tracking-[.22em] text-or-fonce">
+                Une attention de la part de {{ card.senderName }}
+            </p>
+
+            <h1 class="sr-only">Votre carte Vélin de la part de {{ card.senderName }}</h1>
+
+            {# tabindex="-1" : cible du fragment #carte, pour que le focus arrive ici. #}
+            <twig:GiftCard id="carte" tabindex="-1" class="mt-5" aria-label="Votre carte"
+                           :theme="card.theme" :amount="card.amount"
+                           :message="card.message" :sender="card.senderName" />
+
+            {#
+                « Télécharger le PDF » (wireframe R1) arrivera avec la route
+                /carte/{code}/pdf, à l'étape 6 du plan.
+            #}
+            <div class="mt-8 flex flex-col items-center gap-3">
+                <twig:Button variant="link" href="{{ path('app_create') }}">Créer ma propre carte Vélin</twig:Button>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

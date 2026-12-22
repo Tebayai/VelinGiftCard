@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * La page de styleguide instancie tous les composants dans tous leurs états.
@@ -27,6 +28,36 @@ final class StyleguideControllerTest extends WebTestCase
         self::assertGreaterThan(0, $crawler->filter('textarea')->count(), 'Textarea');
         self::assertGreaterThan(0, $crawler->filter('button[aria-disabled="true"]')->count(), 'Button désactivé');
         self::assertGreaterThan(0, $crawler->filter('footer')->count(), 'Footer');
+        self::assertGreaterThan(0, $crawler->filter('article svg [data-motif]')->count(), 'GiftCard');
+    }
+
+    public function testTheCardSectionShowsTheThreeThemesAnimatedAndAtRest(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/_styleguide');
+
+        $section = $crawler->filter('#carte');
+        self::assertCount(1, $section, 'La section « Carte » du styleguide manque.');
+
+        foreach (['classique', 'noel', 'anniversaire'] as $theme) {
+            self::assertGreaterThan(
+                0,
+                $section->filter(\sprintf('[data-motif="%s"]', $theme))->count(),
+                \sprintf('Le motif « %s » n\'est pas au catalogue.', $theme),
+            );
+        }
+
+        // L'état animé et l'état au repos sont montrés côte à côte : c'est ce qui rend
+        // visible un tracé qui disparaîtrait en mouvement réduit.
+        $animated = $section->filter('article')->reduce(
+            static fn (Crawler $card): bool => $card->filter('.animate-draw')->count() > 0,
+        );
+        $atRest = $section->filter('article')->reduce(
+            static fn (Crawler $card): bool => 0 === $card->filter('.animate-draw')->count(),
+        );
+
+        self::assertGreaterThan(0, $animated->count(), 'Aucune carte animée au catalogue.');
+        self::assertGreaterThan(0, $atRest->count(), 'Aucune carte au repos au catalogue.');
     }
 
     public function testEveryFieldHasAVisibleLabel(): void

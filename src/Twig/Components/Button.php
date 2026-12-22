@@ -77,13 +77,22 @@ final class Button
         return $base.' '.match ($this->variant) {
             ButtonVariant::Primary => 'bg-bordeaux text-beige-50 hover:bg-bordeaux-profond',
             ButtonVariant::Secondary => 'border border-bordeaux text-bordeaux hover:bg-beige-100',
+            ButtonVariant::Or => 'bg-or-clair text-bordeaux-profond hover:bg-beige-100',
             ButtonVariant::Link => '',
         };
     }
 
+    /**
+     * L'anneau de focus doit se détacher du fond sur lequel le bouton est posé :
+     * bordeaux sur fond clair, or clair sur fond bordeaux. Sans quoi la variante
+     * `or` aurait un focus invisible, ce qui est un défaut d'accessibilité.
+     */
     private function focusClasses(): string
     {
-        return 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux '
-            .'focus-visible:ring-offset-2 focus-visible:ring-offset-beige-50';
+        $ring = ButtonVariant::Or === $this->variant
+            ? 'focus-visible:ring-or-clair focus-visible:ring-offset-bordeaux-profond'
+            : 'focus-visible:ring-bordeaux focus-visible:ring-offset-beige-50';
+
+        return 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 '.$ring;
     }
 }

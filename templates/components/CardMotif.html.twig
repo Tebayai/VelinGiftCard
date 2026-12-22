@@ -1,0 +1,45 @@
+{#
+    Les tracés viennent de la charte (docs/02-design/Guide_de_style_velin.html, section
+    « Carte »), qui est figée : délais compris, ils sont repris tels quels. Trois écarts,
+    tous imposés par nos propres règles :
+      - `stroke="currentColor"` au lieu du hex #D4B572 : la couleur vient du token du parent ;
+      - la classe `hidden` au lieu de l'attribut `hidden`, qui n'est pas un attribut SVG ;
+      - un utilitaire de propriété arbitraire pour le délai, au lieu d'un `style=` en dur :
+        Tailwind en utilitaires, et `delay-*` ne vise que `transition-delay`.
+
+    `pathLength="1"` sur chaque tracé est indispensable : `.trace` (assets/styles/app.css)
+    pose `stroke-dasharray: 1`, qui n'a de sens que sur une longueur normalisée à 1.
+#}
+{%- set drawn = this.drawn -%}
+<svg {{ attributes.defaults({ class: animated ? 'trace' : '' }) }}
+     viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {%- for motif in this.motifs %}
+        <g data-motif="{{ motif.value }}"{{ motif == theme ? '' : ' class="hidden"' }}>
+            {%- if motif.value == 'noel' %}
+                {# Sapin, tronc, étoile du sommet, deux étoiles autour. #}
+                <polyline pathLength="1" class="{{ drawn }}"
+                          points="60,26 78,54 68,54 84,80 36,80 52,54 42,54 60,26"/>
+                <path pathLength="1" class="{{ drawn }} [animation-delay:.4s]" d="M60 80 L60 94"/>
+                <path pathLength="1" class="{{ drawn }} [animation-delay:.6s]" d="M60 12 L60 20 M56 16 L64 16"/>
+                <path pathLength="1" class="{{ drawn }} [animation-delay:.8s]"
+                      d="M26 40 L26 46 M23 43 L29 43 M94 58 L94 64 M91 61 L97 61"/>
+            {%- elseif motif.value == 'anniversaire' %}
+                {# Gâteau, glaçage, trois bougies, trois flammes. #}
+                <rect pathLength="1" class="{{ drawn }}" x="34" y="66" width="52" height="24"/>
+                <path pathLength="1" class="{{ drawn }} [animation-delay:.3s]"
+                      d="M34 77 Q42 71 50 77 T66 77 T86 77"/>
+                <path pathLength="1" class="{{ drawn }} [animation-delay:.5s]"
+                      d="M46 48 L46 66 M60 44 L60 66 M74 48 L74 66"/>
+                <path pathLength="1" class="{{ drawn }} [animation-delay:.8s]"
+                      d="M46 40 Q43 44 46 45 Q49 44 46 40 M60 36 Q57 40 60 41 Q63 40 60 36 M74 40 Q71 44 74 45 Q77 44 74 40"/>
+            {%- else %}
+                {# Classique : cadre, monogramme V, deux rameaux de laurier. #}
+                <rect pathLength="1" class="{{ drawn }}" x="20" y="20" width="80" height="80"/>
+                <path pathLength="1" class="{{ drawn }} [animation-delay:.3s]" d="M44 46 L60 84 L76 46"/>
+                <path pathLength="1" class="{{ drawn }} [animation-delay:.5s]" d="M32 78 Q24 56 40 38"/>
+                <path pathLength="1" class="{{ drawn }} [animation-delay:.5s]" d="M88 78 Q96 56 80 38"/>
+            {%- endif %}
+        </g>
+    {%- endfor %}
+</svg>

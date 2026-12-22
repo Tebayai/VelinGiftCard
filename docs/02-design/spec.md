@@ -22,7 +22,7 @@ Documents de design associés, dans ce dossier :
 | S3 Destinataire | `/creer/destinataire` | Prénom et e-mail du destinataire, prénom de l'expéditeur, ton, détail facultatif | TextField, Textarea, RadioPills, Alert |
 | S4 Aperçu et envoi | `/creer/apercu` | Carte animée, message de l'IA modifiable, envoi maintenant ou programmé, PDF | GiftCard, Textarea, Loader, Alert, Button |
 | S5 Confirmation | `/creer/confirmation/{code}` | Ce qui va se passer, avec la date exacte si l'envoi est programmé | Button |
-| R1 Carte du destinataire | `/carte/{code}` | Carte fermée, « Ouvrir ma carte », puis carte ouverte et PDF | GiftCard, Button |
+| R1 Carte du destinataire | `/carte/{code}` | Carte fermée ; « Ouvrir ma carte » mène à `/carte/{code}?ouverte=1`, qui montre la carte animée (et le PDF à partir de l'étape 6) | GiftCard, Button |
 | R2 Introuvable | `/carte/{code}` inconnu | 404 au ton de la marque, une seule issue | Button |
 | E1 E-mail | — | Tables et styles en ligne, un PNG statique par thème, lien de secours en clair | — |
 | P1 PDF | `/carte/{code}/pdf` | A5 paysage (210 × 148 mm), version statique, code affiché `K7M2-QX9T-PA4B` | — |
@@ -98,6 +98,7 @@ Règles métier :
 | D2 | Base de données | SQLite (`var/data_dev.db`), suffisante pour le projet | prise |
 | D3 | CSS | Tailwind 3.4 en utilitaires, binaire autonome, sans Node | prise |
 | D6 | URL du tunnel | Une URL par étape (`/creer/{etape}`) : bouton « Retour » du navigateur, fonctionnement sans JavaScript, tests simples | prise (étape 3) |
+| D8 | Ouverture de la carte | Un **lien** vers `?ouverte=1`, et non un bouton JavaScript : la carte s'ouvre sans JS, le « Retour » du navigateur la referme, Turbo évite déjà le rechargement, et le message reste absent de la page fermée | prise (étape 4) |
 | D7 | Fin du tunnel avant l'e-mail | La carte est enregistrée (`draft` ou `scheduled`) et une confirmation minimale s'affiche ; l'étape 5 y branchera l'envoi | prise (étape 3) |
 | D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo | **ouverte**, avant l'étape 10 |
 | D5 | Hébergement | mutualisé avec PHP et cron, ou conteneurs | **ouverte**, étape 10 |

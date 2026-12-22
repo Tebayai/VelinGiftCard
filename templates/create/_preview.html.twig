@@ -1,27 +1,11 @@
 {#
-    Aperçu provisoire de la carte, en aplat. Il sera remplacé par le composant GiftCard
-    (motifs SVG et animation) à l'étape 4 du plan.
+    Aperçu de la carte pendant le tunnel. `live` ajoute les cibles du contrôleur Stimulus
+    `card-preview`, qui les met à jour par textContent : le texte saisi n'est jamais
+    interprété. Il ajoute aussi les trois motifs, un seul visible, pour que le changement
+    de thème se voie sans recharger la page.
 
-    Les cibles data-card-preview-target sont mises à jour en direct par le contrôleur
-    card-preview, toujours par textContent : le texte saisi n'est jamais interprété.
+    Tant que le thème n'est pas choisi, `card.theme` est nul : `mount()` garde alors le
+    thème par défaut, et l'aperçu montre le motif classique plutôt qu'un trou.
 #}
-<div class="mt-3 rounded-carte bg-bordeaux-profond p-6 text-beige-50 shadow-carte">
-    <div class="flex items-start justify-between gap-4">
-        <p class="font-titre text-2xl font-semibold tracking-wide text-or-clair">Vélin</p>
-        <p class="pt-1 text-sm uppercase tracking-[.16em] text-or-clair" data-card-preview-target="theme">
-            {{- card.theme ? card.theme.label : 'Thème à choisir' -}}
-        </p>
-    </div>
-
-    <p class="mt-8 font-titre text-2xl font-medium italic leading-snug" data-card-preview-target="message"
-       data-placeholder="Votre message apparaîtra ici.">
-        {{- card.message ?: 'Votre message apparaîtra ici.' -}}
-    </p>
-
-    <div class="mt-8 flex flex-wrap items-end justify-between gap-4">
-        <p class="font-titre text-4xl font-semibold text-or-clair">
-            <span data-card-preview-target="amount">{{ card.amount ?? '—' }}</span> €
-        </p>
-        <p>De la part de <span class="font-medium" data-card-preview-target="sender">{{ card.senderName ?: '…' }}</span></p>
-    </div>
-</div>
+<twig:GiftCard class="mt-3" :live="true" :theme="card.theme"
+               :amount="card.amount" :message="card.message" :sender="card.senderName" />

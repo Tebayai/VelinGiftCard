@@ -7,6 +7,7 @@
     { id: 'champs',    label: 'Champs' },
     { id: 'pastilles', label: 'Pastilles radio' },
     { id: 'themes',    label: 'Cartes de thème' },
+    { id: 'carte',     label: 'Carte' },
     { id: 'stepper',   label: 'Stepper' },
     { id: 'alertes',   label: 'Alertes' },
     { id: 'attente',   label: 'Attente' },
@@ -16,7 +17,7 @@
 {% block body %}
 <div class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
 
-    <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Étapes 1 et 3 · Composants</p>
+    <p class="text-xs font-medium uppercase tracking-[.28em] text-or-fonce">Étapes 1, 3 et 4 · Composants</p>
     <h1 class="mt-4 font-titre text-5xl font-semibold leading-none text-bordeaux sm:text-6xl">Styleguide</h1>
     <p class="mt-4 max-w-prose leading-relaxed text-chaud">
         Catalogue des composants Twig, avec leurs états. Page de travail : elle renvoie une
@@ -49,6 +50,16 @@
             <twig:Button variant="primary">Créer une carte</twig:Button>
             <twig:Button variant="secondary">Télécharger le PDF</twig:Button>
             <twig:Button variant="link">Régénérer le message</twig:Button>
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Sur fond bordeaux</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            La variante <code class="text-encre">or</code> : aplat or clair, texte bordeaux profond
+            (7,62:1). La variante principale disparaîtrait sur ce fond. Son anneau de focus est en
+            or clair, pour se détacher du fond lui aussi.
+        </p>
+        <div class="mt-4 rounded-carte bg-bordeaux-profond p-8">
+            <twig:Button variant="or">Ouvrir ma carte</twig:Button>
         </div>
 
         <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Désactivé</h3>
@@ -192,8 +203,8 @@
         <h2 id="h-themes" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Cartes de thème</h2>
         <p class="mt-2 max-w-prose text-chaud">
             Étape 1 du tunnel. Un vrai bouton radio enveloppé dans une carte : le cadre passe au
-            bordeaux et le badge « Choisi » apparaît. Le bandeau accueillera le motif SVG du thème
-            (étape 4 du plan).
+            bordeaux et le badge « Choisi » apparaît. Le bandeau porte le motif du thème, posé
+            au repos : trois tracés qui se dessinent ensemble détourneraient d'un choix à faire.
         </p>
 
         <fieldset class="mt-8">
@@ -204,6 +215,61 @@
                 <twig:ThemeCard theme="anniversaire" name="sg-themecard" />
             </div>
         </fieldset>
+    </section>
+
+    {# ------------------------------------------------------------------ Carte #}
+    <section id="carte" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-carte">
+        <h2 id="h-carte" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Carte</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            Fond bordeaux profond, illustration au trait en or clair, aucun dégradé. Le trait se
+            dessine, puis le texte monte. Structure et délais repris de la charte.
+        </p>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Les trois thèmes, animés</h3>
+        <div class="mt-4 grid gap-6 lg:grid-cols-3">
+            <twig:GiftCard theme="classique" :amount="50" sender="Julien"
+                           message="Pour toi, Camille, avec toute mon affection." />
+            <twig:GiftCard theme="noel" :amount="100" sender="Julien"
+                           message="Joyeux Noël, Camille. Que cette fin d'année te ressemble." />
+            <twig:GiftCard theme="anniversaire" :amount="25" sender="Julien"
+                           message="Bon anniversaire, Camille. Une belle année commence." />
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Au repos</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            <code class="text-encre">:animated="false"</code> rend exactement ce que voit une
+            personne qui a demandé moins d'animations : le tracé est entier, le texte est là.
+            Rien ne doit manquer par rapport à la carte animée ci-dessus.
+        </p>
+        <div class="mt-4 grid gap-6 lg:grid-cols-3">
+            <twig:GiftCard theme="classique" :animated="false" :amount="50" sender="Julien"
+                           message="Pour toi, Camille, avec toute mon affection." />
+            <twig:GiftCard theme="noel" :animated="false" :amount="100" sender="Julien"
+                           message="Joyeux Noël, Camille. Que cette fin d'année te ressemble." />
+            <twig:GiftCard theme="anniversaire" :animated="false" :amount="25" sender="Julien"
+                           message="Bon anniversaire, Camille. Une belle année commence." />
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Sans données, et message le plus long</h3>
+        <p class="mt-2 max-w-prose text-sm text-chaud">
+            À gauche, l'aperçu du tunnel avant toute saisie. À droite, les 120 caractères que la
+            spec autorise au maximum : la carte s'allonge plutôt que de couper le texte, sa
+            proportion 3/2 est une hauteur minimale.
+        </p>
+        <div class="mt-4 grid items-start gap-6 lg:grid-cols-2">
+            <twig:GiftCard theme="classique" :animated="false" />
+            <twig:GiftCard theme="noel" :animated="false" :amount="500" sender="Marie-Alexandra"
+                           message="Pour tes quarante ans, Camille, avec toute mon affection et le souhait d'une année aussi belle que toi." />
+        </div>
+
+        <h3 class="mt-8 text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Motifs seuls</h3>
+        <div class="mt-4 flex flex-wrap gap-4">
+            {% for motif in ['classique', 'noel', 'anniversaire'] %}
+                <span class="grid h-28 w-28 place-items-center rounded-carte bg-bordeaux-profond">
+                    <twig:CardMotif :theme="motif" :animated="false" class="h-20 w-20 text-or-clair" />
+                </span>
+            {% endfor %}
+        </div>
     </section>
 
     {# ---------------------------------------------------------------- Stepper #}

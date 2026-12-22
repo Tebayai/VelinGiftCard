@@ -36,14 +36,18 @@ enum Theme: string
     }
 
     /**
-     * Phrase lue par le lecteur d'écran à la place du motif décoratif.
+     * Description du motif, pour les supports où il ne peut pas être décoratif :
+     * le PNG de l'e-mail aura besoin d'un `alt` (étape 5). Sur le site, le motif est
+     * en `aria-hidden` et c'est le contenu de la carte qui porte le sens.
+     *
+     * Le texte décrit le motif réellement dessiné par le composant CardMotif.
      */
     public function illustrationLabel(): string
     {
         return match ($this) {
-            self::Classique => 'Motif de filets entrelacés',
-            self::Noel => 'Motif de branches de sapin et d\'étoiles',
-            self::Anniversaire => 'Motif de confettis et de rubans',
+            self::Classique => 'Monogramme encadré, entre deux rameaux de laurier',
+            self::Noel => 'Sapin au trait, étoile au sommet',
+            self::Anniversaire => 'Gâteau et trois bougies allumées',
         };
     }
 }

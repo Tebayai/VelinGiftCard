@@ -6,6 +6,8 @@
         <title>{% block title %}Vélin{% endblock %}</title>
         <meta name="description" content="{% block description %}Vélin, cartes cadeaux de luxe, sobres et animées.{% endblock %}">
         <meta name="theme-color" content="#4A1220">
+        {# Métas propres à une page : `noindex` sur les liens privés, par exemple. #}
+        {% block metas %}{% endblock %}
 
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 

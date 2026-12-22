@@ -55,6 +55,9 @@ Dompdf pour le PDF.
   `error_summary()` (`src/Twig/FormErrorExtension.php`), jamais par `form_row()`.
 - Composants : gabarit dans `templates/components/`, classe typée dans `src/Twig/Components/`,
   variantes en enums dans `src/Enum/`. Catalogue vivant : `/_styleguide` (404 en production).
+- Carte : `GiftCard` reçoit des **valeurs simples**, jamais l'entité (l'aperçu du tunnel n'a
+  qu'un brouillon aux champs vides). `CardMotif` porte les 3 motifs, repris de la charte.
+  `/carte/{code}` est fermée par défaut, ouverte avec `?ouverte=1` ; la page ne change aucun état.
 - `GiftCard` : écrite en base **seulement à la fin du tunnel** (session pendant les 4 étapes).
   Contraintes en attributs, un groupe par étape (`GiftCard::STEP_THEME`, `STEP_AMOUNT`,
   `STEP_RECIPIENT`, `STEP_MESSAGE`). `status` et dates changent ensemble via `scheduleFor()`,
@@ -79,8 +82,11 @@ Dompdf pour le PDF.
 - Ajouter une variante de composant sans l'ajouter à `/_styleguide`.
 - Ajouter un setter public sur `status`, `sendAt` ou `sentAt`.
 - Mettre des classes Tailwind dans `src/Enum/`.
+- Oublier `min-w-0` sur un `<svg>` dans une grille ou un flex : sans `width`/`height`, il vaut
+  300×150 et fait déborder son conteneur sur mobile.
 
 ## Avancement
-Étapes 1 (fondations UI), 2 (données) et 3 (tunnel, `Stepper`, `ThemeCard`) faites ; tests de
-l'étape 3 à confirmer. Prochaine : étape 4, carte animée (`GiftCard`, motifs SVG, `/carte/{code}`).
+Étapes 1 (fondations UI), 2 (données), 3 (tunnel, `Stepper`, `ThemeCard`) et 4 (carte animée :
+`GiftCard`, `CardMotif`, `/carte/{code}`, 404 de marque) faites. Prochaine : étape 5, e-mail et
+envoi programmé (`CardMailer`, Messenger, Scheduler).
 Détail : `docs/03-build/plan-de-realisation.md`.

@@ -1,6 +1,6 @@
 # Étape 04 : la carte animée
 
-**Statut** : validé · **Lit** : spec §1 (S0, S4, R1, R2), §2, §3, §4, wireframes S0, S4, R1, R2 ·
+**Statut** : fait · **Lit** : spec §1 (S0, S4, R1, R2), §2, §3, §4, wireframes S0, S4, R1, R2 ·
 **Skill** : [`velin-design`](../../.claude/skills/velin-design/SKILL.md)
 
 ## Contexte
@@ -141,6 +141,46 @@ qu'à en relire les textes.
 6. `CardController`, `templates/card/show.html.twig`, les deux états, la 404 — avec leurs tests.
 7. Le contrôleur Stimulus `card-opening`, par-dessus une page qui marche déjà sans lui.
 8. Styleguide, documentation, relecture selon `REVIEW.md`, `symfony php bin/phpunit`.
+
+## Écarts au plan
+Constatés pendant la réalisation, consignés ici comme le demande le cycle :
+
+- **Les trois motifs existaient déjà.** Le plan prévoyait de dessiner Noël et Anniversaire : la
+  charte (section « Carte », figée) les contient, avec leurs délais. Ils sont repris tels quels,
+  à trois détails près imposés par nos propres règles : `stroke="currentColor"` au lieu du hex,
+  la classe `hidden` au lieu de l'attribut `hidden` (qui n'existe pas en SVG), et un utilitaire
+  de propriété arbitraire pour le délai au lieu d'un `style=` en dur.
+- **Pas de contrôleur `card-opening`.** Turbo est déjà actif : le clic sur « Ouvrir ma carte »
+  est une visite Turbo, donc sans rechargement. Un contrôleur Stimulus n'aurait rien ajouté,
+  et pour ouvrir sur place il aurait fallu embarquer le message dans la page fermée, ce qui
+  supprime la surprise.
+- **`grid-cols-[minmax(0,1fr)]` sur la carte** : sans cette contrainte, la cale qui porte
+  l'`aspect-[3/2]` réclame, dans une colonne dimensionnée automatiquement, une largeur égale à
+  sa hauteur × 3/2 — donc la hauteur du texte le plus long. La carte débordait de 100 px à
+  320 px. Mesuré au navigateur, pas deviné.
+- **`min-w-0` sur le `<svg>`** : sans attributs `width`/`height`, un SVG vaut 300×150 par défaut
+  et peut imposer cette largeur quand la place manque.
+- **Nouvelle variante de bouton `or`** (aplat or clair, texte bordeaux profond, anneau de focus
+  or clair) : « Ouvrir ma carte » est posé sur du bordeaux profond, où `primary` disparaîtrait.
+  Ajoutée à `/_styleguide`. `ButtonTest` vérifiait `focus-visible:ring-bordeaux` pour toutes les
+  variantes ; il vérifie maintenant qu'un anneau existe, quelle que soit sa couleur.
+- **Bloc `metas` dans `base.html.twig`** : il fallait un endroit propre pour le `noindex` de la
+  page du destinataire et de la 404.
+- **Les motifs des cartes de thème sont au repos** (`:animated="false"`) : trois tracés qui se
+  dessinent ensemble détourneraient d'une étape dont le but est de choisir.
+- **Bug corrigé pendant l'intégration** : le contrôleur `card-preview` basculait *tous* les
+  `[data-motif]` de la page, donc aussi les illustrations des trois cartes de thème, qui se
+  vidaient au premier choix. Le basculement est maintenant limité au SVG de l'aperçu, désigné
+  par une cible Stimulus.
+- **`Theme::illustrationLabel()`** réaligné sur les motifs réellement dessinés (« monogramme
+  encadré, entre deux rameaux de laurier »…). Il n'est encore utilisé nulle part : il servira
+  d'`alt` au PNG de l'e-mail à l'étape 5.
+
+## Point à trancher
+La charte dit « Cormorant Garamond pour les titres et le message, à partir de 24 px », mais sa
+propre section « Carte » rend le message en `text-lg sm:text-xl` (18 puis 20 px). Le composant
+suit le gabarit de la carte, pas la phrase : à 24 px, un message de 120 caractères ne tient plus
+dans le format 3/2 sur mobile. À arbitrer avec vous ; en l'état, la charte se contredit.
 
 ## Risques
 - **Le tracé invisible au repos** : c'est le risque signalé dans le plan de réalisation et dans la
