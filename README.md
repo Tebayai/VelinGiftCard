@@ -82,7 +82,7 @@ symfony php bin/phpunit
 | `src/Repository/` | requêtes, dont `findDueForSending()` pour l'envoi programmé |
 | `src/Controller/CreateController.php` | le tunnel : une URL par étape, confirmation |
 | `src/Form/` | un formulaire par étape du tunnel |
-| `src/Service/` | logique métier (`CodeGenerator`, `CardDraft`, `FallbackMessage`, `CardCreator`, `CardMailer`, `CardSender`) |
+| `src/Service/` | logique métier (`CodeGenerator`, `CardDraft`, `MessageGenerator`, `FallbackMessage`, `CardCreator`, `CardMailer`, `CardSender`, `CardPdfRenderer`) |
 | `src/Message/`, `src/MessageHandler/` | l'envoi asynchrone : `SendCardEmail` (une carte) et `SendDueCards` (le balayage) |
 | `src/Schedule.php` | l'horloge : balayage des cartes dues toutes les minutes |
 | `templates/email/` | l'e-mail du destinataire : tables, styles en ligne, un PNG par thème |
@@ -153,6 +153,12 @@ bouton et la carte en démonstration ; métadonnées de partage (`og:image` gén
 carte réelle), favicons, `robots.txt`, page d'erreur générique au ton de la marque, tunnel et
 confirmation hors des index. La barre d'actions du tunnel ne coupe plus son libellé sur mobile.
 
-Prochaine étape : le message écrit par l'IA.
+Étape 8 terminée : le message écrit par l'IA. `MessageGenerator` appelle l'API au moment où
+l'on arrive sur l'aperçu, avec le prénom, le ton et le détail facultatif — jamais l'adresse
+e-mail ni le nom de l'expéditeur. Toute panne se termine par un message de repli, annoncé dans
+la page, et « Régénérer le message » est plafonné par brouillon. Sans clé dans `.env.local`,
+l'application fonctionne exactement pareil, avec le repli.
+
+Prochaine étape : l'accessibilité et le responsive.
 
 Pour voir les composants : `symfony serve -d` puis <http://127.0.0.1:8000/_styleguide>.

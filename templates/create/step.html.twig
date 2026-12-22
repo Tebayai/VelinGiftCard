@@ -12,10 +12,11 @@
         Contrôleurs Stimulus, tous facultatifs (sans JavaScript, le tunnel fonctionne) :
         - stepper : défilement et focus sur l'étape active, ou sur le résumé d'erreurs ;
         - card-preview : aperçu en direct, à chaque saisie ;
-        - send-mode : champs de date et libellé du bouton, à l'étape 4.
+        - send-mode : champs de date et libellé du bouton, à l'étape 4 ;
+        - regenerate : l'attente pendant que l'IA écrit, à l'étape 4.
     #}
     <div class="mx-auto max-w-6xl px-4 pb-10 md:px-10"
-         data-controller="stepper card-preview send-mode"
+         data-controller="stepper card-preview send-mode regenerate"
          data-stepper-focus-value="{{ hasErrors ? 'errors' : (step.number > 1 ? 'heading' : '') }}"
          data-action="input->card-preview#update change->card-preview#update change->send-mode#sync">
 
@@ -53,7 +54,8 @@
                             </twig:Button>
                         {% endif %}
 
-                        <twig:Button variant="primary" type="submit" class="w-full sm:w-auto sm:flex-[2] md:flex-none" data-send-mode-target="submit">
+                        <twig:Button variant="primary" type="submit" class="w-full sm:w-auto sm:flex-[2] md:flex-none"
+                                     data-send-mode-target="submit" data-regenerate-target="action">
                             {%- if step.isLast %}Envoyer la carte
                             {%- elseif step.value == 'destinataire' %}Générer l'aperçu
                             {%- else %}Continuer{% endif -%}

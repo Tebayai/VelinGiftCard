@@ -1,14 +1,62 @@
 {#
     Étape 4 (wireframes S4 et D4) : la carte, le message modifiable, le moment de l'envoi.
-    Le message vient de FallbackMessage tant que l'IA n'est pas branchée.
+
+    Le message est écrit par `MessageGenerator` à l'arrivée sur l'étape, puis conservé dans
+    le brouillon. Quand l'API a été appelée et n'a pas abouti, le repli est quand même écrit
+    — personne ne se retrouve devant une carte vide — et l'alerte le dit (décision D14).
+    Le texte vient d'un modèle : Twig l'échappe, jamais `|raw`.
 #}
 <div class="flex flex-col gap-6">
+    {% if generated is defined and generated and generated.failed %}
+        <twig:Alert variant="error" title="Le message n'a pas pu être rédigé">
+            Le service est momentanément indisponible. Vos choix sont conservés, et nous
+            avons proposé un message : modifiez-le, ou réessayez.
+        </twig:Alert>
+    {% endif %}
+
     {{ include('create/_preview.html.twig') }}
 
-    <twig:Textarea name="{{ form.message.vars.full_name }}" :id="form.message.vars.id"
-                   label="Message de la carte" :maxlength="120" :rows="3"
-                   help="120 caractères maximum. Vous pouvez le modifier."
-                   :value="form.message.vars.value" :error="first_error(form.message)" />
+    <div>
+        <twig:Textarea name="{{ form.message.vars.full_name }}" :id="form.message.vars.id"
+                       label="Message de la carte" :maxlength="120" :rows="3"
+                       help="120 caractères maximum. Vous pouvez le modifier."
+                       :value="form.message.vars.value" :error="first_error(form.message)" />
+
+        {#
+            « Régénérer » n'écrit rien lui-même : il efface le message et redirige, et
+            l'étape le réécrit à l'arrivée (décision D13). C'est donc un bouton de
+            soumission, pas un lien : il emporte les choix déjà saisis.
+        #}
+        <div class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2">
+            {% if canRegenerate|default(false) %}
+                <span data-regenerate-target="trigger">
+                    <twig:Button variant="link" type="submit"
+                                 name="{{ constant('App\\Controller\\CreateController::ACTION_PARAM') }}"
+                                 value="{{ constant('App\\Controller\\CreateController::ACTION_REGENERATE') }}"
+                                 data-action="regenerate#start">
+                        Régénérer le message
+                    </twig:Button>
+                </span>
+
+                {# Révélé par Stimulus pendant l'attente ; absent du flux le reste du temps. #}
+                <twig:Loader label="Rédaction de votre message…" hidden
+                             data-regenerate-target="loader" />
+            {% else %}
+                <p class="text-sm text-chaud">
+                    Vous avez atteint le nombre de propositions pour cette carte.
+                    Le message reste modifiable.
+                </p>
+            {% endif %}
+
+            {#
+                « Écrire mon message » : une ancre vers le champ, qui fonctionne sans
+                JavaScript. Le champ est déjà rempli par le repli, il n'y a rien à vider.
+            #}
+            {% if generated is defined and generated and generated.failed %}
+                <twig:Button variant="link" href="#{{ form.message.vars.id }}">Écrire mon message</twig:Button>
+            {% endif %}
+        </div>
+    </div>
 
     <twig:RadioPills name="{{ form.sendMode.vars.full_name }}" :id="form.sendMode.vars.id"
                      legend="Envoi" :value="form.sendMode.vars.value"
@@ -40,7 +88,8 @@
     <div>
         <twig:Button variant="secondary" type="submit"
                      name="{{ constant('App\\Controller\\CreateController::ACTION_PARAM') }}"
-                     value="{{ constant('App\\Controller\\CreateController::ACTION_PDF') }}">
+                     value="{{ constant('App\\Controller\\CreateController::ACTION_PDF') }}"
+                     data-regenerate-target="action">
             Télécharger le PDF
         </twig:Button>
         <p class="mt-2 text-sm text-chaud">Enregistre la carte et prépare le PDF, sans l'envoyer.</p>

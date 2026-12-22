@@ -43,7 +43,9 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
   de l'état animé pour que l'écart se voie.
 - **PDF** : Dompdf est limité en CSS. Levé à l'étape 6, au prix de trois contournements
   consignés dans son plan (fond hors flux, largeurs en millimètres, hauteurs sur les cellules).
-- **API d'IA** : latence et indisponibilité. Le message de repli et le bouton « Écrire mon message » sont obligatoires.
+- **API d'IA** : latence et indisponibilité. Levé à l'étape 8 : le repli remplit toujours le
+  champ, l'échec s'annonce, et l'attente est bornée. Reste à mesurer sur des appels réels la
+  **longueur** des réponses, le jour où une clé est posée.
 - **`MessageGenerator`** : tranché avant l'étape 7. Le message écrit par l'IA devient une
   **étape à part entière, la 8**, et les étapes suivantes sont décalées d'un rang — appel HTTP,
   clé d'API, texte non fiable et trois états de S4 pèsent plus que l'étape 7 entière.
@@ -61,8 +63,9 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 | 5 | E-mail et envoi programmé | faite (`CardMailer`, `SendCardEmail`, Scheduler, S5) | [`etape-05-email.md`](etape-05-email.md) |
 | 6 | PDF | faite (`CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées) | [`etape-06-pdf.md`](etape-06-pdf.md) |
 | 7 | Accueil et finitions | faite (accueil S0, métadonnées, favicons, `robots.txt`, page d'erreur générique) | [`etape-07-finitions.md`](etape-07-finitions.md) |
-| 8 | Message écrit par l'IA | **en cours** | [`etape-08-ia.md`](etape-08-ia.md) |
-| 9 à 12 | | à venir | |
+| 8 | Message écrit par l'IA | faite (`MessageGenerator`, repli, régénération plafonnée) | [`etape-08-ia.md`](etape-08-ia.md) |
+| 9 | Accessibilité et responsive | **prochaine** | `etape-09-accessibilite.md`, à écrire |
+| 10 à 12 | | à venir | |
 
 Les étapes 0 à 2 ont été réalisées avant l'adoption de ce cycle : elles n'ont pas de plan
 détaillé, leur trace est l'historique Git.

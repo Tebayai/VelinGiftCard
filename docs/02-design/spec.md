@@ -75,7 +75,11 @@ Règles métier :
   par l'index unique ; la boucle de reprise n'est qu'un filet.
 - **Message par l'IA** (`MessageGenerator`, HttpClient) : à partir du prénom, du ton et du détail
   facultatif. Clé dans `.env.local`. Si la clé est vide ou si l'API échoue : message de repli,
-  l'application reste utilisable.
+  l'application reste utilisable. Ce qui part vers l'API s'arrête là : **jamais** l'adresse
+  e-mail du destinataire, jamais le nom de l'expéditeur (la carte le signe déjà), jamais le
+  montant. Le service ne lève pas : clé absente, panne, refus du modèle, réponse coupée ou
+  texte hors des 120 caractères finissent tous sur le repli. Le nombre de régénérations est
+  plafonné par brouillon, parce que chaque clic est un appel payant.
 - **Envoi** (`CardMailer`, Mailer, Messenger) : immédiat ou programmé (voir D9). Un seul
   message, `SendCardEmail`, et un seul service qui envoie ; le handler est **idempotent**,
   une carte déjà `sent` n'est jamais renvoyée. Le lien de l'e-mail est construit hors requête
@@ -117,7 +121,10 @@ Règles métier :
 | D10 | Le PDF à la dernière étape | « Télécharger le PDF » est un **second bouton de soumission** de S4, pas un lien : la carte n'a pas encore de code. Il l'enregistre et mène à la confirmation, d'où le PDF se télécharge. Avec « Maintenant », il remplace l'envoi et la carte reste `draft` — c'est le seul chemin qui produit ce statut. Avec « Programmer », la date saisie est conservée : on ne jette pas une intention exprimée. | prise (étape 6) |
 | D9 | Envoi immédiat | Un envoi « maintenant » est un envoi **programmé à l'instant même** : la carte passe `scheduled` avec `sendAt = maintenant`, et le message part en file dans la foulée. Un seul chemin d'envoi, la base porte l'intention, et le balayage du Scheduler rattrape un message perdu ou un worker arrêté. `draft` garde son sens : enregistrée, aucun envoi demandé. | prise (étape 5) |
 | D11 | Métadonnées et indexation | `base.html.twig` porte `canonical` et Open Graph pour tout le site. L'image de partage est un PNG statique fabriqué depuis un SVG du styleguide, jamais une carte réelle. Le tunnel, la confirmation, la page d'une carte et les pages d'erreur sont en `noindex` ; `robots.txt` ferme `/carte/`, `/creer/` et `/_styleguide`. Un lien de carte collé dans une messagerie n'affiche ni message, ni montant, ni prénom. | prise (étape 7) |
-| D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo | **ouverte**, avant l'étape 11 |
+| D12 | Appel HTTP direct | `MessageGenerator` parle à l'API avec **HttpClient** et non avec le SDK officiel : une dépendance de moins, une vingtaine de lignes pour une requête sans outils ni streaming, et `MockHttpClient` donne des tests déterministes. À reconsidérer le jour où il faudrait des outils, du streaming ou de la reprise. | prise (étape 8) |
+| D13 | Un seul point de génération | Le message est écrit **à l'arrivée sur `/creer/apercu`**, puis enregistré dans le brouillon : recharger la page ne rappelle rien. « Régénérer » n'appelle pas l'API, il efface le message et redirige (303) ; c'est la règle d'arrivée qui rejoue. Génération synchrone, sans file ni JavaScript : le tunnel doit marcher sans JavaScript (D6). | prise (étape 8) |
+| D14 | Ce que voit l'utilisateur quand l'IA ne répond pas | Le repli remplit **toujours** le champ : personne ne se retrouve devant une carte vide, contrairement au wireframe « erreur de l'IA ». Quand l'API a été appelée et a échoué, une alerte le dit et propose « Réessayer » et « Écrire mon message ». Quand il n'y a pas de clé, il n'y a pas d'échec à annoncer : le repli s'écrit en silence. | prise (étape 8) |
+| D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo. Le plafond de régénérations posé à l'étape 8 tient d'ici là, mais ne la remplace pas. | **ouverte**, avant l'étape 11 |
 | D5 | Hébergement | mutualisé avec PHP et cron, ou conteneurs | **ouverte**, étape 11 |
 
 ## 6. Points d'attention signalés

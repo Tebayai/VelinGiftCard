@@ -38,11 +38,11 @@ Toujours via `symfony` : le `php` du PATH est en 8.2.
 | `tests/MessageHandler/` | `SendCardEmail` (idempotence, code inconnu), `SendDueCards` (échéance, ordre) |
 | `tests/ScheduleTest.php` | la tâche de balayage existe et bat chaque minute |
 | `tests/Service/CardPdfRendererTest.php` | le PDF : contenu et code formaté, rien de privé, texte échappé, une seule page avec les valeurs les plus longues, nom du fichier |
+| `tests/Service/MessageGeneratorTest.php` | le message par l'IA, avec `MockHttpClient` : texte retenu, clé absente, panne réseau, 500, refus, réponse coupée, réponse vide, texte trop long, guillemets et retours à la ligne, bloc de réflexion ignoré, ce qui part vers l'API, détail libre désamorcé |
 | `tests/Controller/ErrorPageTest.php` | les pages d'erreur en `debug => false` : 404 au ton de la marque, repli générique sur un 405, `noindex`, retour vers l'accueil, aucune fuite d'exception |
 
 ## À venir, par étape du plan
 | Étape | Tests prévus |
 |---|---|
-| 8 Message par l'IA | `MessageGenerator` avec un client HTTP simulé : réponse, erreur, clé absente, repli ; texte de l'IA échappé dans l'aperçu |
 | 9 Accessibilité | audit clavier, lecteur d'écran (NVDA ou VoiceOver), 320 px, mouvement réduit, Lighthouse |
 | 10 Qualité | PHPStan, PHP CS Fixer, ajoutés à la commande de vérification |

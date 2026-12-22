@@ -10,10 +10,16 @@ use App\Message\SendCardEmail;
 use App\Enum\Theme;
 use App\Enum\Tone;
 use App\Repository\GiftCardRepository;
+use App\Service\CardDraft;
+use App\Service\FallbackMessage;
+use App\Service\MessageGenerator;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 /**
@@ -334,6 +340,98 @@ final class CreateControllerTest extends WebTestCase
         $this->client->request('GET', '/creer/confirmation/ABCDEFGHJKMN');
 
         self::assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * Sans clé d'API — c'est l'état de l'environnement de test — le message de repli
+     * est écrit, et rien n'est annoncé : il n'y a pas eu d'échec.
+     */
+    public function testTheLastStepArrivesWithAMessageAlreadyWritten(): void
+    {
+        $this->completeFirstThreeSteps();
+        $crawler = $this->client->request('GET', '/creer/apercu');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(
+            (new FallbackMessage())->for(Tone::Chaleureux, 'Camille'),
+            trim($crawler->filter('textarea')->text()),
+        );
+        self::assertSelectorNotExists('[role="alert"]');
+        self::assertCount(1, $crawler->filter('button:contains("Régénérer le message")'));
+    }
+
+    /** « Régénérer » efface et redirige : c'est l'arrivée sur l'étape qui réécrit (D13). */
+    public function testRegeneratingRedirectsAndKeepsTheChoicesAlreadyMade(): void
+    {
+        $this->completeFirstThreeSteps();
+        $tomorrow = new \DateTimeImmutable('tomorrow', new \DateTimeZone('Europe/Paris'));
+
+        $crawler = $this->client->request('GET', '/creer/apercu');
+        $this->client->submit($crawler->selectButton('Régénérer le message')->form(), [
+            'message_step[sendMode]' => 'later',
+            'message_step[sendDate]' => $tomorrow->format('Y-m-d'),
+            'message_step[sendTime]' => '08:00',
+        ]);
+
+        self::assertResponseRedirects('/creer/apercu', 303);
+        self::assertSame(0, $this->cardCount(), 'Régénérer n\'enregistre rien.');
+
+        $crawler = $this->client->followRedirect();
+        self::assertSame($tomorrow->format('Y-m-d'), $crawler->filter('#message_step_sendDate')->attr('value'));
+        self::assertNotSame('', trim($crawler->filter('textarea')->text()));
+    }
+
+    /** Chaque clic est un appel payant : le brouillon en plafonne le nombre. */
+    public function testRegenerationIsCapped(): void
+    {
+        $this->completeFirstThreeSteps();
+
+        for ($i = 0; $i < CardDraft::MAX_REGENERATIONS; ++$i) {
+            $crawler = $this->client->request('GET', '/creer/apercu');
+            $this->client->submit($crawler->selectButton('Régénérer le message')->form());
+            self::assertResponseRedirects('/creer/apercu', 303);
+        }
+
+        $crawler = $this->client->request('GET', '/creer/apercu');
+        self::assertCount(0, $crawler->filter('button:contains("Régénérer le message")'));
+        self::assertSelectorTextContains('body', 'nombre de propositions');
+    }
+
+    /**
+     * Appel tenté et raté : le repli est quand même écrit — personne devant une carte
+     * vide — et l'alerte le dit, avec ses deux issues (décision D14).
+     */
+    public function testAFailedCallIsAnnouncedAndStillLeavesAUsableMessage(): void
+    {
+        // Avant la première requête : le contrôleur reçoit le service à chaque étape,
+        // et le conteneur de test refuse de remplacer un service déjà instancié.
+        $this->useFailingGenerator();
+        $this->completeFirstThreeSteps();
+
+        $crawler = $this->client->request('GET', '/creer/apercu');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('[role="alert"]', 'Le message n\'a pas pu être rédigé');
+        self::assertNotSame('', trim($crawler->filter('textarea')->text()));
+        self::assertCount(1, $crawler->filter('a:contains("Écrire mon message")'));
+        self::assertCount(1, $crawler->filter('button:contains("Régénérer le message")'));
+    }
+
+    /** Un vrai générateur, avec une clé et un client qui tombe : aucun appel réseau. */
+    private function useFailingGenerator(): void
+    {
+        // Sans cela, le navigateur de test redémarre le noyau à chaque requête et
+        // reconstruit un conteneur neuf, où le service remplacé a disparu.
+        $this->client->disableReboot();
+
+        static::getContainer()->set(MessageGenerator::class, new MessageGenerator(
+            new MockHttpClient(new MockResponse('', ['error' => new \RuntimeException('réseau coupé')])),
+            new FallbackMessage(),
+            new NullLogger(),
+            'cle-de-test',
+            'https://api.anthropic.test/v1/messages',
+            'claude-haiku-5-5',
+        ));
     }
 
     private function completeFirstThreeSteps(): void

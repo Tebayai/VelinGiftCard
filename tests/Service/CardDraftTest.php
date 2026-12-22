@@ -101,9 +101,26 @@ final class CardDraftTest extends KernelTestCase
     public function testClearForgetsEverything(): void
     {
         $this->draft->save($this->draft->card()->setTheme(Theme::Classique));
+        $this->draft->countRegeneration();
         $this->draft->clear();
 
         self::assertNull($this->draft->card()->getTheme());
         self::assertSame(TunnelStep::Theme, $this->draft->firstIncompleteStep());
+        self::assertSame(0, $this->draft->regenerations(), 'Une carte neuve repart avec son quota.');
+    }
+
+    /** Chaque régénération est un appel payant : le brouillon les compte et les plafonne. */
+    public function testCountsAndCapsRegenerations(): void
+    {
+        self::assertSame(0, $this->draft->regenerations());
+        self::assertTrue($this->draft->canRegenerate());
+
+        for ($i = 0; $i < CardDraft::MAX_REGENERATIONS; ++$i) {
+            self::assertTrue($this->draft->canRegenerate());
+            $this->draft->countRegeneration();
+        }
+
+        self::assertSame(CardDraft::MAX_REGENERATIONS, $this->draft->regenerations());
+        self::assertFalse($this->draft->canRegenerate());
     }
 }

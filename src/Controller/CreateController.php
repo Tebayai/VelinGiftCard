@@ -14,7 +14,7 @@ use App\Repository\GiftCardRepository;
 use App\Service\CardCreator;
 use App\Service\CardDraft;
 use App\Service\CardSender;
-use App\Service\FallbackMessage;
+use App\Service\MessageGenerator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,9 +30,10 @@ use Symfony\Component\Routing\Requirement\EnumRequirement;
 #[Route('/creer')]
 final class CreateController extends AbstractController
 {
-    /** Le second bouton de soumission de la dernière étape (wireframe S4). */
+    /** Les boutons de soumission secondaires de la dernière étape (wireframe S4). */
     public const string ACTION_PARAM = 'action';
     public const string ACTION_PDF = 'pdf';
+    public const string ACTION_REGENERATE = 'regenerate';
 
     public function __construct(private readonly CardDraft $draft)
     {
@@ -53,7 +54,7 @@ final class CreateController extends AbstractController
     public function step(
         TunnelStep $step,
         Request $request,
-        FallbackMessage $fallback,
+        MessageGenerator $messages,
         CardCreator $creator,
         CardSender $sender,
     ): Response
@@ -66,12 +67,33 @@ final class CreateController extends AbstractController
         $completed = $this->draft->completedSteps();
         $card = $this->draft->card();
 
+        // Le message est écrit à l'arrivée sur l'étape, jamais pendant une soumission
+        // (décision D13) : un seul point d'appel, et recharger la page ne rappelle rien,
+        // puisque le texte est aussitôt enregistré dans le brouillon.
+        $generated = null;
+
         if (TunnelStep::Message === $step && null === $card->getMessage() && null !== $card->getTone()) {
-            $card->setMessage($fallback->for($card->getTone(), $card->getRecipientFirstName()));
+            $generated = $messages->for($card);
+            $card->setMessage($generated->text);
+            $this->draft->save($card);
         }
 
         $form = $this->createForm($this->formTypeFor($step), $card);
         $form->handleRequest($request);
+
+        // « Régénérer le message » n'écrit rien lui-même : il efface et redirige, et
+        // c'est la règle ci-dessus qui rejoue, une fois. Les autres choix déjà saisis
+        // (mode d'envoi, date) viennent d'être liés au brouillon, ils sont conservés.
+        if ($form->isSubmitted() && self::ACTION_REGENERATE === $request->request->get(self::ACTION_PARAM)) {
+            if ($this->draft->canRegenerate()) {
+                $this->draft->countRegeneration();
+                $card->setMessage(null);
+            }
+
+            $this->draft->save($card);
+
+            return $this->redirectToStep($step);
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             if ($step->isLast()) {
@@ -105,6 +127,8 @@ final class CreateController extends AbstractController
             'step' => $step,
             'form' => $form,
             'card' => $card,
+            'generated' => $generated,
+            'canRegenerate' => $this->draft->canRegenerate(),
             'summaries' => $this->summaries($completed, $this->draft->card()),
         ]);
     }

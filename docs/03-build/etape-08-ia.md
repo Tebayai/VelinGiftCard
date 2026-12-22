@@ -1,6 +1,6 @@
 # Étape 8 : Le message écrit par l'IA
 
-**Statut** : brouillon · **Lit** : [`../02-design/spec.md`](../02-design/spec.md) §1 (S4 et ses
+**Statut** : fait · **Lit** : [`../02-design/spec.md`](../02-design/spec.md) §1 (S4 et ses
 quatre états), §3 (« Message par l'IA »), §4 (sécurité) · wireframes **S4** : *message prêt*,
 *chargement*, *erreur de l'IA*, *envoi programmé*
 
@@ -64,8 +64,7 @@ donc repli.
 | `templates/create/_step_apercu.html.twig` | modification | alerte d'échec, « Régénérer », « Écrire mon message », attente |
 | `assets/controllers/regenerate_controller.js` | création | l'état *chargement* : actions désactivées, `Loader`, sans saut de mise en page |
 | `templates/styleguide/index.html.twig` | modification | section « Message par l'IA » : les trois états côte à côte |
-| `config/packages/framework.yaml` | modification | client HTTP cadré (`anthropic`) : base, en-têtes, délais |
-| `.env` | modification | `ANTHROPIC_API_KEY=` vide et `ANTHROPIC_MODEL`, valeurs par défaut sans secret |
+| `.env.test` | modification | neutralise la clé : aucun test ne part sur le réseau |
 | `tests/Service/MessageGeneratorTest.php` | création | `MockHttpClient` : succès, panne, refus, clé absente, texte trop long, injection |
 | `tests/Controller/CreateControllerTest.php` | modification | arrivée sur S4, régénération, plafond, échec annoncé |
 | `tests/Service/CardDraftTest.php` | modification | le compteur de régénérations |
@@ -156,3 +155,52 @@ Ce qui démontre que l'étape est faite :
   les trois états regardés à 320 px, navigation au clavier, mouvement réduit (le `Loader`
   garde son texte), `/_styleguide` à jour.
 - **sécurité** : `grep` de la clé dans le dépôt et dans les journaux, texte de l'IA échappé.
+
+---
+
+## Écarts au plan
+Le plan a été suivi, à cinq détails près.
+
+1. **Les variables d'environnement existaient déjà.** `AI_API_KEY`, `AI_API_URL` et
+   `AI_MODEL` ont été posées à l'étape 0, avec `claude-haiku-5-5` comme modèle. Le plan
+   proposait d'autres noms et `claude-opus-5-5` : on garde l'existant, qui est aussi le bon
+   choix ici — on écrit une phrase, dans un tunnel où l'utilisateur attend la réponse, et le
+   modèle reste une variable pour qui veut en changer.
+2. **Pas de client HTTP cadré dans `framework.yaml`.** `AI_API_URL` est une URL complète : un
+   `base_uri` n'ajoutait rien. Les en-têtes et les délais sont posés à l'appel, dans le service
+   qui les justifie, et il y a un fichier de configuration de moins à lire.
+3. **`GeneratedMessage` a trois fabriques et non deux** : `ai()`, `unavailable()`, `failed()`.
+   « Pas de clé » et « appel raté » ne se disent pas de la même façon à l'utilisateur
+   (décision D14), et un seul booléen ne suffisait pas à les distinguer.
+4. **`.env.test` neutralise explicitement `AI_API_KEY`.** Sans cela, une clé posée dans
+   `.env.local` partirait sur le réseau pendant les tests : lent, payant, et le résultat
+   changerait d'une fois sur l'autre.
+5. **Le test de l'échec coupe le redémarrage du noyau** (`disableReboot`) avant de remplacer le
+   service. Le navigateur de test reconstruit sinon un conteneur neuf à chaque requête, où le
+   générateur remplacé a disparu — ce qui s'est vu la première fois.
+
+## Vérifications passées
+- `symfony php bin/phpunit` : **189 tests, 772 assertions**, dont dix-sept nouveaux :
+  `MessageGeneratorTest` (12), le tunnel (4), le brouillon (1).
+- `lint:twig` (33 fichiers) et `lint:container` verts ; `php -l` sur les fichiers touchés.
+- Parcours réel en dev, sans clé : l'étape 4 arrive avec le repli du ton choisi, « Régénérer »
+  redirige en 303 sans rien enregistrer, et le sixième clic affiche le plafond.
+- Les trois états regardés dans `/_styleguide#ia`, à **320 px** et en grand, en **mouvement
+  réduit** : l'anneau du `Loader` s'arrête, son texte reste.
+- Le texte du modèle est échappé par Twig (vérifié dans la page rendue).
+- `grep` de la clé dans le dépôt : rien ; les journaux ne portent que le motif de l'échec.
+
+## À signaler
+**Aucun appel réel n'a été fait** : il n'y a pas de clé dans `.env.local`. La forme de la
+requête et la lecture de la réponse sont couvertes par `MockHttpClient`, mais elles n'ont
+jamais touché l'API. Deux choses restent donc à vérifier le jour où une clé est posée :
+
+1. que le corps de la requête est accepté tel quel (le champ `output_config` en particulier) ;
+2. **la longueur des réponses** — c'est le risque principal du plan. Dix appels suffisent :
+   si plus d'un ou deux dépassent les 120 caractères de la carte, baisser `TARGET_LENGTH`
+   dans `MessageGenerator` avant de considérer l'étape close.
+
+```bash
+# clé dans .env.local, puis :
+symfony serve -d && open http://localhost:8000/creer
+```

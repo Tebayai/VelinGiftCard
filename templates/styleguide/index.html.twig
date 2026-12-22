@@ -8,6 +8,7 @@
     { id: 'pastilles', label: 'Pastilles radio' },
     { id: 'themes',    label: 'Cartes de thème' },
     { id: 'carte',     label: 'Carte' },
+    { id: 'ia',        label: 'Message par l\'IA' },
     { id: 'email',     label: 'E-mail' },
     { id: 'pdf',       label: 'PDF' },
     { id: 'partage',   label: 'Partage' },
@@ -275,6 +276,58 @@
                     <twig:CardMotif :theme="motif" :animated="false" class="h-20 w-20 text-or-clair" />
                 </span>
             {% endfor %}
+        </div>
+    </section>
+
+    {# ----------------------------------------------------- Message par l'IA #}
+    <section id="ia" class="mt-16 border-t border-bordure/40 pt-10" aria-labelledby="h-ia">
+        <h2 id="h-ia" class="font-titre text-3xl font-semibold text-bordeaux sm:text-4xl">Message par l'IA</h2>
+        <p class="mt-2 max-w-prose text-chaud">
+            Les trois états de l'étape 4 autour du message (wireframe S4). Le texte est écrit
+            à l'arrivée sur l'étape par <code class="text-encre">MessageGenerator</code> ; en cas
+            d'échec, <code class="text-encre">FallbackMessage</code> remplit quand même le champ,
+            et l'alerte le dit.
+        </p>
+
+        <div class="mt-6 grid gap-8 lg:grid-cols-3">
+            <div>
+                <h3 class="text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Message prêt</h3>
+                <div class="mt-4">
+                    <twig:Textarea name="sg_ia_pret" id="sg_ia_pret" label="Message de la carte"
+                                   :maxlength="120" :rows="3"
+                                   help="120 caractères maximum. Vous pouvez le modifier."
+                                   value="Pour toi, Camille, avec toute mon affection." />
+                    <div class="mt-2">
+                        <twig:Button variant="link">Régénérer le message</twig:Button>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Chargement</h3>
+                <p class="mt-2 text-sm text-chaud">
+                    Les actions sont désactivées et l'aperçu ne bouge pas : pas de saut de
+                    mise en page. Sans JavaScript, c'est le rechargement de la page qui fait foi.
+                </p>
+                <div class="mt-4">
+                    <twig:Loader label="Rédaction de votre message…" />
+                </div>
+                <div class="mt-4">
+                    <twig:Button variant="primary" :disabled="true">Envoyer la carte</twig:Button>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-medium uppercase tracking-[.2em] text-or-fonce">Erreur de l'IA</h3>
+                <twig:Alert variant="error" class="mt-4" title="Le message n'a pas pu être rédigé">
+                    Le service est momentanément indisponible. Vos choix sont conservés, et nous
+                    avons proposé un message : modifiez-le, ou réessayez.
+                </twig:Alert>
+                <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <twig:Button variant="link">Régénérer le message</twig:Button>
+                    <twig:Button variant="link" href="#ia">Écrire mon message</twig:Button>
+                </div>
+            </div>
         </div>
     </section>
 

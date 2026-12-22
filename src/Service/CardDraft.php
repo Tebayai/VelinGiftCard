@@ -22,6 +22,15 @@ final class CardDraft
 {
     private const string SESSION_KEY = 'velin.card_draft';
 
+    private const string REGENERATIONS_KEY = 'velin.card_draft.regenerations';
+
+    /**
+     * Chaque régénération est un appel payant à l'API. Le plafond par brouillon n'est
+     * pas la protection contre les abus — c'est la décision D4, ouverte jusqu'à
+     * l'étape 11 — mais il tient d'ici là, et il suffit largement à l'usage normal.
+     */
+    public const int MAX_REGENERATIONS = 5;
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly ValidatorInterface $validator,
@@ -73,7 +82,24 @@ final class CardDraft
 
     public function clear(): void
     {
-        $this->requestStack->getSession()->remove(self::SESSION_KEY);
+        $session = $this->requestStack->getSession();
+        $session->remove(self::SESSION_KEY);
+        $session->remove(self::REGENERATIONS_KEY);
+    }
+
+    public function regenerations(): int
+    {
+        return (int) $this->requestStack->getSession()->get(self::REGENERATIONS_KEY, 0);
+    }
+
+    public function canRegenerate(): bool
+    {
+        return $this->regenerations() < self::MAX_REGENERATIONS;
+    }
+
+    public function countRegeneration(): void
+    {
+        $this->requestStack->getSession()->set(self::REGENERATIONS_KEY, $this->regenerations() + 1);
     }
 
     /**

@@ -71,6 +71,11 @@ Dompdf pour le PDF.
   en dur. Le fond pleine page est hors flux (`position: absolute`, `z-index: -1`), sinon il
   déborde sur une deuxième feuille. Polices de la charte dans `assets/fonts/` (OFL).
   Le PDF n'est pas accessible (Dompdf ne balise pas) : c'est la page HTML qui l'est.
+- Message par l'IA : `MessageGenerator` écrit la dédicace **à l'arrivée sur `/creer/apercu`**
+  et l'enregistre dans le brouillon ; un seul point d'appel. « Régénérer » efface et redirige,
+  il n'appelle rien lui-même. Le service ne lève jamais : clé absente, panne, refus ou texte
+  hors bornes finissent sur `FallbackMessage`, et l'échec s'annonce dans la page. Plafond de
+  régénérations par brouillon (`CardDraft::MAX_REGENERATIONS`) : chaque clic est payant.
 - Métadonnées : `base.html.twig` pose `canonical` et Open Graph pour toutes les pages.
   L'image de partage est **générique** (`public/og-image.png`) ; une page privée remplace
   `og_title` et `og_description` par du texte muet, et porte `noindex, nofollow`.
@@ -88,8 +93,9 @@ Dompdf pour le PDF.
 - **Design** : appliquer le skill `velin-design` (`.claude/skills/velin-design/`) pour tout
   gabarit, composant, classe Tailwind ou animation. La charte
   `docs/02-design/Guide_de_style_velin.html` est figée.
-- Clé de l'API d'IA dans `.env.local`, jamais dans le dépôt ; message de repli si l'API échoue.
-  Le texte de l'IA est non fiable : toujours échappé dans Twig.
+- Clé de l'API d'IA (`AI_API_KEY`) dans `.env.local`, jamais dans le dépôt, et vide dans
+  `.env.test` : aucun test ne part sur le réseau. Message de repli si l'API échoue. Le texte de
+  l'IA est non fiable : toujours échappé dans Twig, jamais `|raw`.
 - Code d'une carte : 12 caractères, `random_int()`, alphabet de 30 signes sans 0, 1, I, L, O, U.
   Jamais déductible de l'id.
 - Relecture selon `REVIEW.md`.
@@ -112,7 +118,11 @@ Dompdf pour le PDF.
 ## Avancement
 Étapes 1 (fondations UI), 2 (données), 3 (tunnel, `Stepper`, `ThemeCard`), 4 (carte animée :
 `GiftCard`, `CardMotif`, `/carte/{code}`, 404 de marque), 5 (e-mail, Messenger, Scheduler,
-confirmation S5), 6 (PDF : `CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées) et
-7 (accueil S0, métadonnées de partage, favicons, `robots.txt`, page d'erreur générique) faites.
-Prochaine : étape 8, le message écrit par l'IA (`MessageGenerator`).
+confirmation S5), 6 (PDF : `CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées),
+7 (accueil S0, métadonnées de partage, favicons, `robots.txt`, page d'erreur générique) et
+8 (`MessageGenerator`, repli, régénération plafonnée) faites.
+Prochaine : étape 9, accessibilité et responsive.
+
+Aucun appel réel à l'API d'IA n'a encore eu lieu : `.env.local` n'a pas de clé. Le jour où elle
+est posée, vérifier la **longueur** des réponses (voir `docs/03-build/etape-08-ia.md`).
 Détail : `docs/03-build/plan-de-realisation.md`.
