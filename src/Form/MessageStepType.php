@@ -84,10 +84,12 @@ final class MessageStepType extends AbstractType
                 return;
             }
 
-            $date = $form->get('sendDate')->getData();
-            $time = $form->get('sendTime')->getData();
+            // Un champ vide vaut null ou une chaîne vide selon le transformateur :
+            // les deux signifient « non renseigné ».
+            $date = (string) $form->get('sendDate')->getData();
+            $time = (string) $form->get('sendTime')->getData();
 
-            if (null === $date || null === $time) {
+            if ('' === $date || '' === $time) {
                 // Une date ou une heure illisible recevra déjà son propre message
                 // (invalid_message), ajouté plus tard par la validation.
                 if (null === $form->get('sendDate')->getTransformationFailure()
