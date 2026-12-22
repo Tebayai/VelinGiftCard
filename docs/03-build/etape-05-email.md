@@ -116,7 +116,7 @@ production.
 - rangées dans `assets/images/email/{classique,noel,anniversaire}.png`, versionnées ;
 - **attachées à l'e-mail** (`embedFromPath()`, référence `cid:`) et non chargées depuis une URL :
   les images distantes sont bloquées par défaut dans beaucoup de clients, et l'adresse publique
-  du site n'existe pas encore (étape 10) ;
+  du site n'existe pas encore (étape 11) ;
 - fabriquées depuis le composant `CardMotif`, pour qu'elles ne puissent pas diverger du site :
   une route de développement `/_styleguide/motif/{theme}` rend le motif seul sur un carré
   bordeaux, et Chrome en prend une capture.
@@ -247,7 +247,7 @@ Constatés pendant la réalisation, consignés ici comme le demande le cycle :
 - **Double envoi.** Entre le `SendCardEmail` immédiat et un balayage du Scheduler, deux messages
   peuvent viser la même carte. Le garde-fou est le test `isSent()` en tête du handler, avec un
   worker qui consomme les messages un par un. Avec plusieurs workers en parallèle, la course
-  redeviendrait possible : à retenir pour l'étape 10, où un seul worker suffit largement.
+  redeviendrait possible : à retenir pour l'étape 11, où un seul worker suffit largement.
 - **Les tentatives de Messenger** : trois, avec multiplicateur 2. Un SMTP en panne fait donc
   trois e-mails potentiels si l'échec survient *après* la remise. Risque accepté : l'alternative
   (marquer `sent` avant l'envoi) perd des cartes, ce qui est pire que d'en doubler une.

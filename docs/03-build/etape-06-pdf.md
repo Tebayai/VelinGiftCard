@@ -91,7 +91,7 @@ Dompdf ne produit pas de PDF balisé, et aucune option ne le lui fera faire. Ce 
 tenir : du **vrai texte** sélectionnable et non une image, la langue du document, un titre dans
 les métadonnées, et les contrastes de la charte. La version accessible de la carte reste la page
 HTML, qui est le chemin principal : le PDF est un souvenir à garder, pas le support de lecture.
-À redire tel quel à l'étape 8.
+À redire tel quel à l'étape 9.
 
 ## Fichiers modifiés
 | Fichier | Action | Pourquoi |
@@ -154,7 +154,7 @@ sont des contournements de Dompdf, trouvés en regardant le PDF, pas en lisant l
 À 320 px, le bouton « Envoyer la carte » de la barre d'actions du tunnel passe sur trois lignes
 et son texte est coupé par la hauteur fixe du bouton. Le défaut est antérieur à cette étape
 (barre posée à l'étape 3) et n'a rien à voir avec le PDF ; il est visible sur la capture de S4
-faite ici. À corriger à l'étape 8, ou avant si vous préférez.
+faite ici. Corrigé à l'étape 7, qui s'appelle « finitions ».
 
 ## Risques
 - **Les polices.** C'est le risque principal et il est connu d'avance : chemin introuvable,
@@ -184,7 +184,7 @@ faite ici. À corriger à l'étape 8, ou avant si vous préférez.
 - **Attacher le PDF à l'e-mail** : le wireframe E1 ne le montre pas, et une pièce jointe de
   plusieurs centaines de kilo-octets nuit à la délivrabilité. Le lien suffit.
 - **Une bibliothèque qui pilote un navigateur** (wkhtmltopdf, Gotenberg, Chrome sans fenêtre) :
-  bien meilleur rendu, mais un binaire ou un service de plus à déployer à l'étape 10. Dompdf est
+  bien meilleur rendu, mais un binaire ou un service de plus à déployer à l'étape 11. Dompdf est
   déjà installé et la spec l'a choisi.
 - **Un PDF A4 portrait** : le format de la carte est 3/2 ; l'A5 paysage s'en approche et se
   glisse dans une enveloppe.

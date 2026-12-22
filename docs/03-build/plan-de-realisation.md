@@ -5,7 +5,7 @@
 et validé avant toute ligne de code.
 
 Estimations en jours de travail effectif (environ 6 h), marge de 25 % incluse, pour un profil en formation.
-Total : environ 26 jours, soit 5 à 6 semaines à temps plein ou 10 à 12 semaines à mi-temps.
+Total : environ 28 jours, soit 6 semaines à temps plein ou 12 semaines à mi-temps.
 
 ## Principe : une tranche verticale d'abord
 On construit tôt un parcours complet mais simple (thème, montant, destinataire, carte, page publique), puis on ajoute l'IA, l'e-mail et le PDF. À chaque jalon, l'application fonctionne et se montre.
@@ -22,15 +22,16 @@ On construit tôt un parcours complet mais simple (thème, montant, destinataire
 | 5 | E-mail et envoi programmé | Envoyer maintenant ou à une date | `CardMailer`, modèle d'e-mail en tables, 3 PNG par thème, envoi via Messenger, programmation (voir décision ci-dessous), statuts, page de confirmation | 3 j |
 | 6 | PDF | Télécharger une version statique | `CardPdfRenderer` (Dompdf), modèle A5 paysage en CSS simple, route `/carte/{code}/pdf` | 1,5 j |
 | 7 | Accueil et finitions | Compléter le parcours | Page d'accueil, balises meta, favicon, textes d'erreur, page de confirmation finale | 1,5 j |
-| 8 | Accessibilité et responsive | Tenir le niveau AA | Audit clavier, lecteur d'écran (NVDA ou VoiceOver), test à 320 px, vérification du mouvement réduit, Lighthouse, correctifs | 2 j |
-| 9 | Tests et qualité | Un code défendable en entretien | Tests PHPUnit (entité, services, tunnel), PHPStan, PHP CS Fixer | 2 j |
-| 10 | Déploiement | Une démo en ligne | Hébergement, variables d'environnement, migrations, HTTPS, worker Messenger ou cron, e-mail de production | 1,5 j |
-| 11 | Portfolio | Raconter le projet | README final, captures, GIF de démonstration, étude de cas (démarche, choix, difficultés) | 1,5 j |
+| 8 | Message écrit par l'IA | Le texte que personne n'a envie d'écrire | `MessageGenerator` (HttpClient), clé en `.env.local`, états de S4 (chargement, erreur, « Régénérer »), repli sur `FallbackMessage` | 2 j |
+| 9 | Accessibilité et responsive | Tenir le niveau AA | Audit clavier, lecteur d'écran (NVDA ou VoiceOver), test à 320 px, vérification du mouvement réduit, Lighthouse, correctifs | 2 j |
+| 10 | Tests et qualité | Un code défendable en entretien | Tests PHPUnit (entité, services, tunnel), PHPStan, PHP CS Fixer | 2 j |
+| 11 | Déploiement | Une démo en ligne | Hébergement, variables d'environnement, migrations, HTTPS, worker Messenger ou cron, e-mail de production | 1,5 j |
+| 12 | Portfolio | Raconter le projet | README final, captures, GIF de démonstration, étude de cas (démarche, choix, difficultés) | 1,5 j |
 
 ## Jalons
 - **J1, fin de l'étape 4** : parcours complet sans IA ni e-mail, avec la carte animée.
 - **J2, fin de l'étape 7** : envoi, programmation et PDF.
-- **J3, fin de l'étape 11** : démo en ligne.
+- **J3, fin de l'étape 12** : démo en ligne.
 
 ## Décisions
 Les décisions (prises et ouvertes) sont tenues dans la spécification :
@@ -43,9 +44,10 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 - **PDF** : Dompdf est limité en CSS. Levé à l'étape 6, au prix de trois contournements
   consignés dans son plan (fond hors flux, largeurs en millimètres, hauteurs sur les cellules).
 - **API d'IA** : latence et indisponibilité. Le message de repli et le bouton « Écrire mon message » sont obligatoires.
-- **`MessageGenerator` n'est porté par aucune étape** : le message écrit par l'IA (spec §3) est
-  absent du tableau ci-dessus. `FallbackMessage` tient le rôle depuis l'étape 3. À trancher avant
-  l'étape 7 : une étape à part entière, ou un ajout à l'étape 7.
+- **`MessageGenerator`** : tranché avant l'étape 7. Le message écrit par l'IA devient une
+  **étape à part entière, la 8**, et les étapes suivantes sont décalées d'un rang — appel HTTP,
+  clé d'API, texte non fiable et trois états de S4 pèsent plus que l'étape 7 entière.
+  `FallbackMessage` tient le rôle d'ici là.
 - **Scope** : toute idée nouvelle (paiement, comptes, nouveaux thèmes) passe après J4.
 
 ## Avancement
@@ -58,8 +60,9 @@ Les décisions (prises et ouvertes) sont tenues dans la spécification :
 | 4 | Carte animée | faite (`GiftCard`, `CardMotif`, `/carte/{code}`, 404) | [`etape-04-carte.md`](etape-04-carte.md) |
 | 5 | E-mail et envoi programmé | faite (`CardMailer`, `SendCardEmail`, Scheduler, S5) | [`etape-05-email.md`](etape-05-email.md) |
 | 6 | PDF | faite (`CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées) | [`etape-06-pdf.md`](etape-06-pdf.md) |
-| 7 | Accueil et finitions | **prochaine** | `etape-07-finitions.md`, à écrire |
-| 8 à 11 | | à venir | |
+| 7 | Accueil et finitions | **en cours** | [`etape-07-finitions.md`](etape-07-finitions.md) |
+| 8 | Message écrit par l'IA | à venir | |
+| 9 à 12 | | à venir | |
 
 Les étapes 0 à 2 ont été réalisées avant l'adoption de ce cycle : elles n'ont pas de plan
 détaillé, leur trace est l'historique Git.

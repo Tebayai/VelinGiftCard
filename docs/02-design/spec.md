@@ -110,8 +110,8 @@ Règles métier :
 | D7 | Fin du tunnel avant l'e-mail | La carte est enregistrée (`draft` ou `scheduled`) et une confirmation minimale s'affiche ; l'étape 5 y branchera l'envoi | prise (étape 3) |
 | D10 | Le PDF à la dernière étape | « Télécharger le PDF » est un **second bouton de soumission** de S4, pas un lien : la carte n'a pas encore de code. Il l'enregistre et mène à la confirmation, d'où le PDF se télécharge. Avec « Maintenant », il remplace l'envoi et la carte reste `draft` — c'est le seul chemin qui produit ce statut. Avec « Programmer », la date saisie est conservée : on ne jette pas une intention exprimée. | prise (étape 6) |
 | D9 | Envoi immédiat | Un envoi « maintenant » est un envoi **programmé à l'instant même** : la carte passe `scheduled` avec `sendAt = maintenant`, et le message part en file dans la foulée. Un seul chemin d'envoi, la base porte l'intention, et le balayage du Scheduler rattrape un message perdu ou un worker arrêté. `draft` garde son sens : enregistrée, aucun envoi demandé. | prise (étape 5) |
-| D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo | **ouverte**, avant l'étape 10 |
-| D5 | Hébergement | mutualisé avec PHP et cron, ou conteneurs | **ouverte**, étape 10 |
+| D4 | Abus du formulaire public | limiteur de débit, champ piège, plafond quotidien, ou liste d'adresses autorisées pour la démo | **ouverte**, avant l'étape 11 |
+| D5 | Hébergement | mutualisé avec PHP et cron, ou conteneurs | **ouverte**, étape 11 |
 
 ## 6. Points d'attention signalés
 - **E-mail** : les clients mail ne lisent ni SVG ni animation, d'où un PNG statique par thème

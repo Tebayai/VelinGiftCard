@@ -1,6 +1,6 @@
 # Déploiement : Vélin
 
-**Statut** : à venir (étape 10 du plan). Ce document fixe ce qui doit être vrai avant la mise en
+**Statut** : à venir (étape 11 du plan). Ce document fixe ce qui doit être vrai avant la mise en
 ligne ; il sera complété quand l'hébergement sera choisi (décision D5 de la spec).
 
 ## Avant de fusionner un changement

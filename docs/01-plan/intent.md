@@ -41,5 +41,5 @@ et seulement si le reste est livré.
 ## Questions ouvertes
 - **Abus** : un formulaire public qui envoie des e-mails et appelle une API payante peut être
   détourné. Limiteur de débit, champ piège, plafond quotidien, ou envoi limité à des adresses
-  autorisées pour la démo ? À trancher avant l'étape 10 (déploiement).
-- **Hébergement** : mutualisé avec PHP et cron, ou plateforme à conteneurs ? À trancher à l'étape 10.
+  autorisées pour la démo ? À trancher avant l'étape 11 (déploiement).
+- **Hébergement** : mutualisé avec PHP et cron, ou plateforme à conteneurs ? À trancher à l'étape 11.
