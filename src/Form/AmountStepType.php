@@ -20,6 +20,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * Les deux champs sont non mappés : un écouteur en déduit `amount`, puis la validation
  * de l'entité s'applique comme pour n'importe quel champ. Si les deux sont remplis,
  * la saisie libre l'emporte : c'est le geste le plus délibéré.
+ *
+ * @extends AbstractType<GiftCard>
  */
 final class AmountStepType extends AbstractType
 {
@@ -44,7 +46,14 @@ final class AmountStepType extends AbstractType
 
         // Préremplissage quand on revient modifier l'étape.
         $builder->addEventListener(FormEvents::POST_SET_DATA, static function (FormEvent $event): void {
-            $amount = $event->getData()?->getAmount();
+            $card = $event->getData();
+
+            if (!$card instanceof GiftCard) {
+                return;
+            }
+
+            $amount = $card->getAmount();
+
             if (null === $amount) {
                 return;
             }
@@ -60,7 +69,10 @@ final class AmountStepType extends AbstractType
             /** @var GiftCard $card */
             $card = $event->getData();
 
-            $card->setAmount($form->get('customAmount')->getData() ?? $form->get('preset')->getData());
+            // Les deux champs rendent un entier ou null ; la saisie libre l'emporte.
+            $amount = $form->get('customAmount')->getData() ?? $form->get('preset')->getData();
+
+            $card->setAmount(\is_int($amount) ? $amount : null);
         });
     }
 

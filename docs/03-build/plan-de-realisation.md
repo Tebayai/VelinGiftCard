@@ -25,7 +25,7 @@ On construit tôt un parcours complet mais simple (thème, montant, destinataire
 | 8 | Message écrit par l'IA | Le texte que personne n'a envie d'écrire | `MessageGenerator` (HttpClient), clé en `.env.local`, états de S4 (chargement, erreur, « Régénérer »), repli sur `FallbackMessage` | 2 j |
 | 9 | Accessibilité et responsive | Tenir le niveau AA | Audit clavier, lecteur d'écran (NVDA ou VoiceOver), test à 320 px, vérification du mouvement réduit, Lighthouse, correctifs | 2 j |
 | 10 | Pied de page et densité | Un site qui ne sonne pas vide | Pied de page en trois blocs, pages `/a-propos` et `/accessibilite`, correction des vides sur grand écran | 1,5 j |
-| 11 | Tests et qualité | Un code défendable en entretien | Tests PHPUnit (entité, services, tunnel), PHPStan, PHP CS Fixer | 2 j |
+| 11 | Tests et qualité | Un code défendable en entretien | **Fait.** PHPStan niveau max sans baseline, PHP CS Fixer, `composer qualite`, tests de `CardCreator`, `CardSender`, `FormErrorExtension` et des cinq derniers composants ; mise à jour de sécurité Symfony 7.4.27 | 2 j |
 | 12 | Déploiement | Une démo en ligne | Hébergement, variables d'environnement, migrations, HTTPS, worker Messenger ou cron, e-mail de production | 1,5 j |
 | 13 | Portfolio | Raconter le projet | README final, captures, GIF de démonstration, étude de cas (démarche, choix, difficultés) | 1,5 j |
 

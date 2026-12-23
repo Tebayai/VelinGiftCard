@@ -26,7 +26,11 @@ final class RadioPills
 
     public string $legend = '';
 
-    /** Tableau valeur => libellé, dans l'ordre d'affichage. */
+    /**
+     * Tableau valeur => libellé, dans l'ordre d'affichage.
+     *
+     * @var array<string|int, string>
+     */
     public array $options = [];
 
     /** Valeur cochée. Comparée en souple : les clés de tableau PHP deviennent des entiers. */

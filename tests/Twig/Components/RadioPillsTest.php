@@ -47,6 +47,10 @@ final class RadioPillsTest extends TestCase
         self::assertStringContainsString('min-h-[44px]', $pills->pillClasses());
 
         $pills->large = true;
+
+        // PHPStan déplie pillClasses() et voit la chaîne d'aujourd'hui. L'assertion
+        // garde la cible tactile de 44 px contre la version de demain.
+        // @phpstan-ignore staticMethod.alreadyNarrowedType
         self::assertStringContainsString('min-h-[44px]', $pills->pillClasses());
         self::assertStringContainsString('font-titre', $pills->pillClasses());
     }

@@ -11,7 +11,11 @@ use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-/** Étape 1 : le thème. Rendu par le composant ThemeCard. */
+/**
+ * Étape 1 : le thème. Rendu par le composant ThemeCard.
+ *
+ * @extends AbstractType<GiftCard>
+ */
 final class ThemeStepType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void

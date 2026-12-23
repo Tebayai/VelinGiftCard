@@ -29,7 +29,13 @@ final class FormErrorExtension extends AbstractExtension
     /** Le premier message d'erreur d'un champ, ou null : un seul message à la fois sous un champ. */
     public function firstError(FormView $field): ?string
     {
-        foreach ($field->vars['errors'] ?? [] as $error) {
+        $errors = $field->vars['errors'] ?? [];
+
+        if (!is_iterable($errors)) {
+            return null;
+        }
+
+        foreach ($errors as $error) {
             if ($error instanceof FormError) {
                 return $error->getMessage();
             }
@@ -48,14 +54,24 @@ final class FormErrorExtension extends AbstractExtension
     {
         $summary = [];
 
-        foreach ($form->vars['errors'] ?? [] as $error) {
-            $summary[] = ['id' => null, 'message' => $error->getMessage()];
+        $errors = $form->vars['errors'] ?? [];
+
+        if (is_iterable($errors)) {
+            foreach ($errors as $error) {
+                // Le test de type manquait ici alors que firstError() le faisait :
+                // une erreur générale qui n'aurait pas été un FormError plantait.
+                if ($error instanceof FormError) {
+                    $summary[] = ['id' => null, 'message' => $error->getMessage()];
+                }
+            }
         }
 
         foreach ($form->children as $child) {
             $message = $this->firstError($child);
+
             if (null !== $message) {
-                $summary[] = ['id' => $child->vars['id'], 'message' => $message];
+                $id = $child->vars['id'] ?? null;
+                $summary[] = ['id' => \is_string($id) ? $id : null, 'message' => $message];
             }
         }
 

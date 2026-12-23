@@ -47,10 +47,7 @@ final class CodeGenerator
             }
         }
 
-        throw new \RuntimeException(\sprintf(
-            'Impossible de produire un code unique en %d tentatives.',
-            self::MAX_ATTEMPTS,
-        ));
+        throw new \RuntimeException(\sprintf('Impossible de produire un code unique en %d tentatives.', self::MAX_ATTEMPTS));
     }
 
     private function draw(): string

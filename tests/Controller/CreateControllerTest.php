@@ -6,17 +6,17 @@ namespace App\Tests\Controller;
 
 use App\Entity\GiftCard;
 use App\Enum\CardStatus;
-use App\Message\SendCardEmail;
 use App\Enum\Theme;
 use App\Enum\Tone;
+use App\Message\SendCardEmail;
 use App\Repository\GiftCardRepository;
 use App\Service\CardDraft;
 use App\Service\FallbackMessage;
 use App\Service\MessageGenerator;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Psr\Log\NullLogger;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -468,7 +468,10 @@ final class CreateControllerTest extends WebTestCase
         $transport = static::getContainer()->get('messenger.transport.async');
         self::assertInstanceOf(InMemoryTransport::class, $transport);
 
-        return $transport->getSent();
+        /** @var list<\Symfony\Component\Messenger\Envelope> $sent */
+        $sent = $transport->getSent();
+
+        return $sent;
     }
 
     private function cardCount(): int

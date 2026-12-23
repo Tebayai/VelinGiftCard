@@ -169,7 +169,7 @@ final class GiftCardValidationTest extends KernelTestCase
             ->setExtraDetail('Notre voyage à Lisbonne.');
     }
 
-    private function firstPath(ConstraintViolationListInterface $violations): ?string
+    private function firstPath(ConstraintViolationListInterface $violations): string
     {
         self::assertGreaterThan(0, \count($violations), 'Aucune violation : la contrainte n\'a pas joué.');
 

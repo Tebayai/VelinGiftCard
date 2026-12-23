@@ -79,8 +79,8 @@ final class Button
         return $base.' '.match ($this->variant) {
             ButtonVariant::Primary => 'bg-bordeaux text-beige-50 hover:bg-bordeaux-profond',
             ButtonVariant::Secondary => 'border border-bordeaux text-bordeaux hover:bg-beige-100',
+            // `Link` n'arrive jamais ici : la variante sort en haut de la méthode.
             ButtonVariant::Or => 'bg-or-clair text-bordeaux-profond hover:bg-beige-100',
-            ButtonVariant::Link => '',
         };
     }
 

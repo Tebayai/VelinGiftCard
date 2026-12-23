@@ -34,11 +34,16 @@ symfony console doctrine:migrations:migrate
 symfony console doctrine:fixtures:load             # démo, codes stables
 symfony console messenger:consume scheduler_default async -vv
 symfony php bin/phpunit                            # tests
+symfony composer qualite                           # style, PHPStan, lint, tests
+symfony composer stan                              # l'analyse seule, plus rapide
+symfony composer fix                               # applique le style
 mailpit                                            # http://localhost:8025
 ```
 
-**Vérifier son travail** : une tâche n'est finie que si `symfony php bin/phpunit` passe.
-Si un test échoue, corriger le code, pas le test. Un bug commence par un test qui échoue.
+**Vérifier son travail** : une tâche n'est finie que si `symfony composer qualite` passe —
+PHP CS Fixer, PHPStan au niveau max, `lint:twig`, `lint:container`, PHPUnit. Si un test
+échoue, corriger le code, pas le test. Un bug commence par un test qui échoue.
+`composer` aussi passe par `symfony` : lancé seul, il refuse de démarrer en PHP 8.2.
 
 ## Stack
 Symfony 7.4 LTS, PHP 8.3, Twig, Doctrine ORM, SQLite (`var/data_dev.db`). Tailwind 3.4 via
@@ -109,6 +114,11 @@ Dompdf pour le PDF.
   l'IA est non fiable : toujours échappé dans Twig, jamais `|raw`.
 - Code d'une carte : 12 caractères, `random_int()`, alphabet de 30 signes sans 0, 1, I, L, O, U.
   Jamais déductible de l'id.
+- **Qualité** : PHPStan au **niveau max**, sans fichier de baseline. Une erreur se corrige ;
+  si elle ne peut pas l'être, elle porte un `@phpstan-ignore` **sur sa ligne, avec sa raison**.
+  Il y en a deux dans tout le projet. Le style est tenu par PHP CS Fixer (`@Symfony`,
+  `@PHP83Migration`, `declare(strict_types=1)`) sur `src/` et `tests/` : ne pas le discuter,
+  le lancer.
 - Relecture selon `REVIEW.md`.
 
 ## Ce que Claude rate souvent
@@ -135,12 +145,17 @@ Dompdf pour le PDF.
 confirmation S5), 6 (PDF : `CardPdfRenderer`, `/carte/{code}/pdf`, polices embarquées),
 7 (accueil S0, métadonnées de partage, favicons, `robots.txt`, page d'erreur générique),
 8 (`MessageGenerator`, repli, régénération plafonnée), 9 (audit AA, `AccessibilityTest`) et
-10 (pied de page, `/a-propos`, `/accessibilite`, colonne d'aperçu à l'étape 4) faites.
-Prochaine : étape 11, tests et qualité (PHPStan, PHP CS Fixer).
+10 (pied de page, `/a-propos`, `/accessibilite`, colonne d'aperçu à l'étape 4) et 11 (PHPStan
+niveau max, PHP CS Fixer, `composer qualite`, tests de `CardCreator`, `CardSender` et
+`FormErrorExtension`) faites. Prochaine : étape 12, déploiement.
 
 Accessibilité : l'audit est dans `docs/04-test/audit-accessibilite.md`. Les règles de structure
 sont tenues par `tests/Controller/AccessibilityTest.php`. **La passe au lecteur d'écran reste à
 faire par une personne** — elle ne se pilote pas d'ici.
+
+`.env.dev` a été supprimé à l'étape 11 : il ne portait qu'un `APP_SECRET` de développement,
+qui ne signait rien ici (CSRF *stateless*, aucune authentification, aucun `UriSigner`). En
+production, `APP_SECRET` vient de l'environnement de l'hébergeur, jamais d'un fichier versionné.
 
 Aucun appel réel à l'API d'IA n'a encore eu lieu : `.env.local` n'a pas de clé. Le jour où elle
 est posée, vérifier la **longueur** des réponses (voir `docs/03-build/etape-08-ia.md`).

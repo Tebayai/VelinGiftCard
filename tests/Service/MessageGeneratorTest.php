@@ -138,13 +138,16 @@ final class MessageGeneratorTest extends TestCase
 
         self::assertNotNull($sent);
         $body = $sent['body'];
+        $headers = $sent['headers'];
+        self::assertIsString($body);
+        self::assertIsArray($headers);
 
         self::assertStringContainsString('Camille', $body);
         self::assertStringContainsString('permis', $body);
         self::assertStringNotContainsString('camille@exemple.fr', $body);
         self::assertStringNotContainsString('Julien', $body);
         self::assertStringNotContainsString('50', $body, 'Le montant n\'a rien à faire dans la consigne.');
-        self::assertContains('x-api-key: cle-de-test', $sent['headers']);
+        self::assertContains('x-api-key: cle-de-test', $headers);
     }
 
     /**
@@ -165,7 +168,10 @@ final class MessageGeneratorTest extends TestCase
         $this->generator($client)->for($card);
 
         self::assertNotNull($sent);
-        self::assertStringContainsString('jamais une', $sent['body'], 'La consigne doit désamorcer le bloc « Détail ».');
+        $body = $sent['body'];
+        self::assertIsString($body);
+
+        self::assertStringContainsString('jamais une', $body, 'La consigne doit désamorcer le bloc « Détail ».');
     }
 
     private function generate(MockResponse $response): GeneratedMessage

@@ -41,7 +41,7 @@ final class CardControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Une attention de la part de Julien');
         self::assertSelectorTextContains('body', 'Pour Camille');
-        self::assertSame(1, $crawler->filter('a:contains("Ouvrir ma carte")')->count());
+        self::assertCount(1, $crawler->filter('a:contains("Ouvrir ma carte")'));
 
         // Le message est la surprise : il n'est pas dans la page tant qu'elle est fermée.
         self::assertSelectorTextNotContains('body', self::MESSAGE);
@@ -77,8 +77,8 @@ final class CardControllerTest extends WebTestCase
         $crawler = $this->client->request('GET', '/carte/'.$card->getCode().'?ouverte=1');
 
         // Un seul motif sur la page publique : celui du thème, sans les deux autres.
-        self::assertSame(1, $crawler->filter('[data-motif]')->count());
-        self::assertSame(1, $crawler->filter('[data-motif="noel"]')->count());
+        self::assertCount(1, $crawler->filter('[data-motif]'));
+        self::assertCount(1, $crawler->filter('[data-motif="noel"]'));
     }
 
     public function testTheMotifIsHiddenFromScreenReadersAndStaysVisibleAtRest(): void
@@ -87,15 +87,16 @@ final class CardControllerTest extends WebTestCase
 
         $crawler = $this->client->request('GET', '/carte/'.$card->getCode().'?ouverte=1');
 
-        self::assertSame(1, $crawler->filter('article svg[aria-hidden="true"]')->count());
+        self::assertCount(1, $crawler->filter('article svg[aria-hidden="true"]'));
 
         // La règle de la charte : rien d'invisible quand l'animation est coupée.
         $drawn = $crawler->filter('article svg .animate-draw');
         self::assertGreaterThan(0, $drawn->count());
         foreach ($drawn as $node) {
+            self::assertInstanceOf(\DOMElement::class, $node);
             self::assertStringContainsString(
                 'motion-reduce:animate-none',
-                (string) $node->getAttribute('class'),
+                $node->getAttribute('class'),
                 'Un tracé animé sans garde-fou disparaîtrait en mouvement réduit.',
             );
             self::assertSame('1', $node->getAttribute('pathLength'), 'Sans pathLength, .trace est faux.');

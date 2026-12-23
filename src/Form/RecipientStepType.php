@@ -14,7 +14,11 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-/** Étape 3 : destinataire, signature et intention du message. */
+/**
+ * Étape 3 : destinataire, signature et intention du message.
+ *
+ * @extends AbstractType<GiftCard>
+ */
 final class RecipientStepType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void

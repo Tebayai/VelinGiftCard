@@ -57,8 +57,7 @@ final class CreateController extends AbstractController
         MessageGenerator $messages,
         CardCreator $creator,
         CardSender $sender,
-    ): Response
-    {
+    ): Response {
         // On peut revenir sur une étape terminée, pas en sauter une par l'URL.
         if (!$this->draft->isReachable($step)) {
             return $this->redirectToStep($this->draft->firstIncompleteStep() ?? TunnelStep::Theme);
@@ -146,7 +145,7 @@ final class CreateController extends AbstractController
         return $this->redirectToRoute('app_create_step', ['step' => $step->value], Response::HTTP_SEE_OTHER);
     }
 
-    /** @return class-string<\Symfony\Component\Form\FormTypeInterface> */
+    /** @return class-string<\Symfony\Component\Form\FormTypeInterface<GiftCard>> */
     private function formTypeFor(TunnelStep $step): string
     {
         return match ($step) {

@@ -22,6 +22,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * Le statut et la date d'envoi n'ont pas de setter (voir GiftCard::scheduleFor()) :
  * le mode d'envoi, la date et l'heure sont donc des champs non mappés, et un écouteur
  * appelle scheduleFor() ou unschedule() avant la validation.
+ *
+ * @extends AbstractType<GiftCard>
  */
 final class MessageStepType extends AbstractType
 {
@@ -86,8 +88,10 @@ final class MessageStepType extends AbstractType
 
             // Un champ vide vaut null ou une chaîne vide selon le transformateur :
             // les deux signifient « non renseigné ».
-            $date = (string) $form->get('sendDate')->getData();
-            $time = (string) $form->get('sendTime')->getData();
+            $date = $form->get('sendDate')->getData();
+            $time = $form->get('sendTime')->getData();
+            $date = \is_string($date) ? $date : '';
+            $time = \is_string($time) ? $time : '';
 
             if ('' === $date || '' === $time) {
                 // Une date ou une heure illisible recevra déjà son propre message

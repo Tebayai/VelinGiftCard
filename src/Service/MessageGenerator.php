@@ -43,9 +43,12 @@ final class MessageGenerator
         private readonly HttpClientInterface $httpClient,
         private readonly FallbackMessage $fallback,
         private readonly LoggerInterface $logger,
-        #[Autowire(env: 'AI_API_KEY')] private readonly string $apiKey,
-        #[Autowire(env: 'AI_API_URL')] private readonly string $apiUrl,
-        #[Autowire(env: 'AI_MODEL')] private readonly string $model,
+        #[Autowire(env: 'AI_API_KEY')]
+        private readonly string $apiKey,
+        #[Autowire(env: 'AI_API_URL')]
+        private readonly string $apiUrl,
+        #[Autowire(env: 'AI_MODEL')]
+        private readonly string $model,
     ) {
     }
 
@@ -119,7 +122,13 @@ final class MessageGenerator
     /** @param array<mixed> $payload */
     private function firstTextBlock(array $payload): string
     {
-        foreach ($payload['content'] ?? [] as $block) {
+        $blocks = $payload['content'] ?? [];
+
+        if (!is_iterable($blocks)) {
+            return '';
+        }
+
+        foreach ($blocks as $block) {
             // Un bloc de réflexion peut précéder le texte : on ne prend que le texte.
             if (\is_array($block) && 'text' === ($block['type'] ?? null) && \is_string($block['text'] ?? null)) {
                 return $block['text'];

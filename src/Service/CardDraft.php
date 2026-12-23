@@ -45,23 +45,59 @@ final class CardDraft
      */
     public function card(string $code = ''): GiftCard
     {
-        $data = $this->requestStack->getSession()->get(self::SESSION_KEY, []);
+        $data = $this->stored();
 
         $card = (new GiftCard($code))
-            ->setTheme(Theme::tryFrom($data['theme'] ?? ''))
-            ->setAmount($data['amount'] ?? null)
-            ->setRecipientFirstName($data['recipientFirstName'] ?? null)
-            ->setRecipientEmail($data['recipientEmail'] ?? null)
-            ->setSenderName($data['senderName'] ?? null)
-            ->setTone(Tone::tryFrom($data['tone'] ?? ''))
-            ->setExtraDetail($data['extraDetail'] ?? null)
-            ->setMessage($data['message'] ?? null);
+            ->setTheme(Theme::tryFrom($this->text($data, 'theme') ?? ''))
+            ->setAmount($this->number($data, 'amount'))
+            ->setRecipientFirstName($this->text($data, 'recipientFirstName'))
+            ->setRecipientEmail($this->text($data, 'recipientEmail'))
+            ->setSenderName($this->text($data, 'senderName'))
+            ->setTone(Tone::tryFrom($this->text($data, 'tone') ?? ''))
+            ->setExtraDetail($this->text($data, 'extraDetail'))
+            ->setMessage($this->text($data, 'message'));
 
-        if (isset($data['sendAt'])) {
-            $card->scheduleFor(new \DateTimeImmutable($data['sendAt']));
+        $sendAt = $this->text($data, 'sendAt');
+
+        if (null !== $sendAt) {
+            $card->scheduleFor(new \DateTimeImmutable($sendAt));
         }
 
         return $card;
+    }
+
+    /**
+     * Ce que la session contient sous notre clé.
+     *
+     * Une session est un stockage que PHP désérialise : son contenu n'est pas
+     * typé, et une session d'une version précédente du site peut très bien
+     * rendre autre chose que ce qu'on y a mis. D'où les trois filtres qui
+     * suivent, plutôt qu'une annotation qui se contenterait d'affirmer la forme
+     * attendue sans rien vérifier.
+     *
+     * @return array<mixed>
+     */
+    private function stored(): array
+    {
+        $data = $this->requestStack->getSession()->get(self::SESSION_KEY, []);
+
+        return \is_array($data) ? $data : [];
+    }
+
+    /** @param array<mixed> $data */
+    private function text(array $data, string $key): ?string
+    {
+        $value = $data[$key] ?? null;
+
+        return \is_string($value) ? $value : null;
+    }
+
+    /** @param array<mixed> $data */
+    private function number(array $data, string $key): ?int
+    {
+        $value = $data[$key] ?? null;
+
+        return \is_int($value) ? $value : null;
     }
 
     public function save(GiftCard $card): void
@@ -89,7 +125,9 @@ final class CardDraft
 
     public function regenerations(): int
     {
-        return (int) $this->requestStack->getSession()->get(self::REGENERATIONS_KEY, 0);
+        $value = $this->requestStack->getSession()->get(self::REGENERATIONS_KEY, 0);
+
+        return \is_int($value) ? $value : 0;
     }
 
     public function canRegenerate(): bool

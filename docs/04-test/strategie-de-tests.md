@@ -5,10 +5,28 @@ section « Preuve » de son plan dit lesquels.
 
 ## Lancer
 ```bash
-symfony php bin/phpunit                    # toute la suite
+symfony composer qualite                   # tout : style, analyse, lint, tests
+symfony php bin/phpunit                    # la suite seule
 symfony php bin/phpunit tests/Entity       # un dossier
+symfony composer stan                      # l'analyse seule, pendant qu'on code
+symfony composer fix                       # applique les corrections de style
 ```
-Toujours via `symfony` : le `php` du PATH est en 8.2.
+Toujours via `symfony`, y compris pour composer : le `php` du PATH est en 8.2, et les
+dépendances exigent 8.3. `composer qualite` lancé directement échoue sur ce contrôle.
+
+## Les trois outils
+| Outil | Configuration | Ce qu'il tient |
+|---|---|---|
+| PHPUnit | `phpunit.dist.xml` | Le comportement : 243 tests, 1874 assertions |
+| PHPStan | `phpstan.dist.neon` | Les types, au **niveau max**, sur `src/` et `tests/`, extensions Symfony, Doctrine et PHPUnit |
+| PHP CS Fixer | `.php-cs-fixer.dist.php` | Le style : `@Symfony`, `@PHP83Migration`, `declare(strict_types=1)` |
+
+**Pas de fichier de baseline PHPStan.** Une baseline range les erreurs existantes dans un
+tiroir et annonce « 0 erreur » en mentant. Le projet compte exactement **deux**
+`@phpstan-ignore`, chacun sur sa ligne avec sa raison écrite : une assertion de dénombrement
+dans `CardMotifTest` qui pose délibérément le nombre de thèmes à trois, et une assertion de
+`RadioPillsTest` qui garde la cible tactile de 44 px contre une réécriture future. Au-delà
+d'une dizaine, c'est le niveau qu'il faudrait revoir, pas la règle.
 
 ## Règles
 - **Vérifier son travail** : une tâche n'est finie que si la suite passe. Si un test échoue,
@@ -27,7 +45,7 @@ Toujours via `symfony` : le `php` du PATH est en 8.2.
 | `tests/Service/` | `CodeGenerator` : douze caractères de l'alphabet, aucun caractère ambigu, reprise si le code est pris |
 | `tests/Repository/` | recherche par code, `findDueForSending()` (échéance, ordre, limite) |
 | `tests/DataFixtures/` | validité des fixtures et stabilité de leurs codes |
-| `tests/Twig/Components/` | rendu et variantes des composants (`Button`, `Alert`, `TextField`, `RadioPills`) |
+| `tests/Twig/Components/` | rendu et variantes des composants (`Button`, `Alert`, `TextField`, `RadioPills`) ; `RemainingComponentsTest` couvre les cinq derniers : `Icon` (hors de l'arbre d'accessibilité, taille relayée, nom inconnu qui échoue), `Loader` (texte conservé en mouvement réduit), `Header` (pas de `<nav>` vide), `Textarea` (erreur signalée autrement que par la couleur, aide et erreur liées), `ThemeCard` (vrai bouton radio, chaque thème nommé en toutes lettres) |
 | `tests/Controller/` | `HomeControllerTest` : accueil en français, une seule action, carte de démonstration, page indexable, `canonical` et `og:image`, fichiers statiques présents ; `/_styleguide` : chaque composant s'affiche, chaque champ a un label visible, les erreurs sont reliées à leur champ ; **tunnel** (`CreateControllerTest`) : redirections entre étapes, parcours complet immédiat et programmé, dates passées, montants hors bornes, résumé d'erreurs, retour après « Modifier », rien en base avant la fin |
 | `tests/Enum/` | `TunnelStep` : ordre, voisins, slugs, groupes de validation |
 | `tests/Service/` (suite) | `CardDraft` (aller-retour en session, étapes terminées, accès), `FallbackMessage` (120 caractères au plus) |
@@ -44,6 +62,10 @@ Toujours via `symfony` : le `php` du PATH est en 8.2.
 | `tests/Twig/Components/FooterTest.php` | le pied de page : trois blocs et leurs cinq liens, repères nommés sans identifiant dupliqué, mode réduit de `/carte/{code}`, mention « marque fictive » dans les deux modes, cibles de 44 px, anneau de focus en or clair, aucun `or` sur du texte |
 | `tests/Controller/AccessibilityTest.php` | les règles de structure sur chaque page du parcours (accueil, les 4 étapes, les 3 étapes refusées, carte fermée et ouverte, confirmation, 404) : langue, titre, un seul `h1`, aucun niveau sauté, identifiants uniques, `alt`, libellé de chaque champ, nom de chaque lien et bouton, `type` des boutons, références `aria-*` et ancres qui aboutissent, un seul `<main>`, `<nav>` nommés, aucun `tabindex` positif ; plus le résumé d'erreurs relié à ses champs, l'étape courante du stepper, le lien d'évitement, les deux pages de texte et le pied de page atteignable partout |
 
+| `tests/Service/CardCreatorTest.php` | le seul écrivain en base : chaque choix conservé, code vide remplacé par un code tiré, deux cartes n'ont jamais la même adresse, brouillon vidé après l'écriture, carte neuve ni programmée ni envoyée |
+| `tests/Service/CardSenderTest.php` | la décision D9 : « maintenant » écrit la date en base **avant** de mettre en file, le message ne porte que le code, et marquer la carte reste au worker |
+| `tests/Twig/FormErrorExtensionTest.php` | `first_error()` et `error_summary()`, le seul chemin par lequel une erreur atteint l'écran : un seul message par champ, erreur générale sans `id`, générales avant les champs, champ sans `id` qui n'écroule pas le résumé, contenu inattendu ignoré |
+
 ## Accessibilité
 L'audit de l'étape 9 — méthode, constats, correctifs, et ce qui reste à faire par une personne —
 vit dans [`audit-accessibilite.md`](audit-accessibilite.md). Ce qui peut s'exprimer en assertion
@@ -53,4 +75,4 @@ lecteur d'écran) est consigné dans le document.
 ## À venir, par étape du plan
 | Étape | Tests prévus |
 |---|---|
-| 10 Qualité | PHPStan, PHP CS Fixer, ajoutés à la commande de vérification |
+| 12 Déploiement | `composer qualite` en intégration continue, sur chaque poussée |

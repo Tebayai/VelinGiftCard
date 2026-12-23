@@ -79,9 +79,9 @@ final class StyleguideControllerTest extends WebTestCase
                 (string) $crawler->filter('img')->attr('alt'),
                 \sprintf('Le motif du thème « %s » n\'est pas décrit.', $theme),
             );
-            self::assertSame(
+            self::assertCount(
                 1,
-                $crawler->filter('a:contains("Découvrir ma carte")')->count(),
+                $crawler->filter('a:contains("Découvrir ma carte")'),
                 'Un seul bouton, vers la carte.',
             );
         }
@@ -139,6 +139,7 @@ final class StyleguideControllerTest extends WebTestCase
         self::assertGreaterThan(0, $controls->count());
 
         foreach ($controls as $control) {
+            self::assertInstanceOf(\DOMElement::class, $control);
             $id = $control->getAttribute('id');
             self::assertNotSame('', $id, 'Tout champ doit porter un id pour être relié à son label.');
             self::assertCount(
@@ -158,6 +159,7 @@ final class StyleguideControllerTest extends WebTestCase
         self::assertGreaterThan(0, $invalid->count(), 'Le styleguide doit montrer des champs en erreur.');
 
         foreach ($invalid as $field) {
+            self::assertInstanceOf(\DOMElement::class, $field);
             $describedBy = $field->getAttribute('aria-describedby');
             self::assertNotSame('', $describedBy, 'Un champ invalide doit désigner son message.');
 

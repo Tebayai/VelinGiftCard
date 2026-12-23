@@ -42,6 +42,11 @@ final class CardMotifTest extends TestCase
         $motif->all = true;
 
         self::assertSame(Theme::cases(), $motif->motifs());
+
+        // La ligne au-dessus suit l'enum si un quatrième thème arrive ; celle-ci
+        // non, et c'est le but : la charte en pose trois, un quatrième doit faire
+        // échouer un test plutôt que passer inaperçu.
+        // @phpstan-ignore staticMethod.alreadyNarrowedType
         self::assertCount(3, $motif->motifs());
     }
 

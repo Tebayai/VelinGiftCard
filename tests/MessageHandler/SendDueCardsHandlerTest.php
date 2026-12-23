@@ -59,10 +59,13 @@ final class SendDueCardsHandlerTest extends KernelTestCase
 
         ($this->handler)(new SendDueCards());
 
-        $codes = array_map(
-            static fn ($envelope): string => $envelope->getMessage()->code,
-            $this->transport->getSent(),
-        );
+        $codes = [];
+
+        foreach ($this->transport->getSent() as $envelope) {
+            $message = $envelope->getMessage();
+            self::assertInstanceOf(SendCardEmail::class, $message);
+            $codes[] = $message->code;
+        }
 
         // Les plus anciennes d'abord : si la file s'engorge, elles ne doublent pas.
         self::assertSame(['AAAAAAAAAAAA', 'BBBBBBBBBBBB'], $codes);

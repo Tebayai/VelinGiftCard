@@ -217,7 +217,7 @@ final class AccessibilityTest extends WebTestCase
         self::assertCount(1, $page->filter('h1'), 'Un seul h1 par page.');
 
         $previous = 0;
-        foreach ($page->filter('h1, h2, h3, h4, h5, h6') as $heading) {
+        foreach ($this->elements($page, 'h1, h2, h3, h4, h5, h6') as $heading) {
             $level = (int) substr($heading->nodeName, 1);
             if (0 !== $previous) {
                 self::assertLessThanOrEqual(
@@ -233,7 +233,7 @@ final class AccessibilityTest extends WebTestCase
     private function assertIdentifiersAreUnique(Crawler $page): void
     {
         $seen = [];
-        foreach ($page->filter('[id]') as $node) {
+        foreach ($this->elements($page, '[id]') as $node) {
             $id = $node->getAttribute('id');
             self::assertArrayNotHasKey($id, $seen, sprintf('L\'identifiant « %s » sert deux fois.', $id));
             $seen[$id] = true;
@@ -242,7 +242,7 @@ final class AccessibilityTest extends WebTestCase
 
     private function assertImagesAreDescribed(Crawler $page): void
     {
-        foreach ($page->filter('img') as $image) {
+        foreach ($this->elements($page, 'img') as $image) {
             self::assertTrue(
                 $image->hasAttribute('alt'),
                 sprintf('<img src="%s"> sans attribut alt.', $image->getAttribute('src')),
@@ -253,11 +253,11 @@ final class AccessibilityTest extends WebTestCase
     private function assertFieldsAreLabelled(Crawler $page): void
     {
         $labelled = [];
-        foreach ($page->filter('label[for]') as $label) {
+        foreach ($this->elements($page, 'label[for]') as $label) {
             $labelled[$label->getAttribute('for')] = trim($label->textContent);
         }
 
-        foreach ($page->filter('input, select, textarea') as $field) {
+        foreach ($this->elements($page, 'input, select, textarea') as $field) {
             $type = strtolower($field->getAttribute('type'));
             if (\in_array($type, ['hidden', 'submit', 'button', 'image'], true)) {
                 continue;
@@ -288,7 +288,7 @@ final class AccessibilityTest extends WebTestCase
 
     private function assertControlsAreNamed(Crawler $page): void
     {
-        foreach ($page->filter('a[href], button') as $control) {
+        foreach ($this->elements($page, 'a[href], button') as $control) {
             $name = trim($control->getAttribute('aria-label'));
             if ('' === $name) {
                 $name = trim($control->getAttribute('aria-labelledby'));
@@ -297,7 +297,7 @@ final class AccessibilityTest extends WebTestCase
                 $name = $this->visibleText($control);
             }
             if ('' === $name) {
-                foreach ((new Crawler($control))->filter('img[alt], svg[aria-label]') as $graphic) {
+                foreach ($this->elements(new Crawler($control), 'img[alt], svg[aria-label]') as $graphic) {
                     $name .= $graphic->getAttribute('alt').$graphic->getAttribute('aria-label');
                 }
             }
@@ -321,19 +321,19 @@ final class AccessibilityTest extends WebTestCase
     private function assertReferencesResolve(Crawler $page): void
     {
         $ids = [];
-        foreach ($page->filter('[id]') as $node) {
+        foreach ($this->elements($page, '[id]') as $node) {
             $ids[$node->getAttribute('id')] = true;
         }
 
         foreach (['aria-describedby', 'aria-labelledby', 'aria-controls'] as $attribute) {
-            foreach ($page->filter('['.$attribute.']') as $node) {
+            foreach ($this->elements($page, '['.$attribute.']') as $node) {
                 foreach (array_filter(explode(' ', $node->getAttribute($attribute))) as $id) {
                     self::assertArrayHasKey($id, $ids, sprintf('%s="%s" ne désigne rien.', $attribute, $id));
                 }
             }
         }
 
-        foreach ($page->filter('a[href^="#"]') as $anchor) {
+        foreach ($this->elements($page, 'a[href^="#"]') as $anchor) {
             $target = substr($anchor->getAttribute('href'), 1);
             if ('' === $target) {
                 continue;
@@ -346,7 +346,7 @@ final class AccessibilityTest extends WebTestCase
     {
         self::assertCount(1, $page->filter('main'), 'Un seul <main> par page.');
 
-        foreach ($page->filter('[tabindex]') as $node) {
+        foreach ($this->elements($page, '[tabindex]') as $node) {
             self::assertLessThanOrEqual(0, (int) $node->getAttribute('tabindex'), sprintf(
                 'tabindex="%s" force l\'ordre de tabulation.',
                 $node->getAttribute('tabindex'),
@@ -355,7 +355,7 @@ final class AccessibilityTest extends WebTestCase
 
         $navigations = $page->filter('nav');
         if ($navigations->count() > 1) {
-            foreach ($navigations as $navigation) {
+            foreach ($this->elements($page, 'nav') as $navigation) {
                 self::assertTrue(
                     '' !== trim($navigation->getAttribute('aria-label'))
                         || '' !== trim($navigation->getAttribute('aria-labelledby')),
@@ -367,10 +367,29 @@ final class AccessibilityTest extends WebTestCase
 
     // ---------------------------------------------------------------- outils
 
-    private function closest(\DOMNode $node, string $tag): ?\DOMNode
+    /**
+     * Les nœuds que rend un Crawler sont typés `\DOMNode`, alors qu'un sélecteur
+     * CSS ne peut désigner que des éléments. Ce passage le dit une seule fois,
+     * et l'affirmation est vérifiée plutôt que supposée.
+     *
+     * @return list<\DOMElement>
+     */
+    private function elements(Crawler $page, string $selector): array
+    {
+        $elements = [];
+
+        foreach ($page->filter($selector) as $node) {
+            self::assertInstanceOf(\DOMElement::class, $node);
+            $elements[] = $node;
+        }
+
+        return $elements;
+    }
+
+    private function closest(\DOMNode $node, string $tag): ?\DOMElement
     {
         for ($parent = $node->parentNode; null !== $parent; $parent = $parent->parentNode) {
-            if ($parent->nodeName === $tag) {
+            if ($parent instanceof \DOMElement && $parent->nodeName === $tag) {
                 return $parent;
             }
         }
@@ -394,7 +413,7 @@ final class AccessibilityTest extends WebTestCase
             $text .= ' '.($child instanceof \DOMElement ? $this->visibleText($child) : $child->textContent);
         }
 
-        return trim(preg_replace('/\s+/u', ' ', $text));
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
     }
 
     // -------------------------------------------------------------- fixtures

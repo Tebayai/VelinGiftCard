@@ -65,10 +65,19 @@ codes stables : `/carte/K7M2QX9TPA4B` (classique, envoyée), `/carte/3F8NRTVW2HJ
 programmée au 25 décembre), `/carte/9QZD4MXCB7NP` (anniversaire, programmée dans dix
 minutes, pour voir un envoi partir).
 
-## Tests
+## Tests et qualité
 ```bash
-symfony php bin/phpunit
+symfony composer qualite     # tout : style, analyse statique, lint Twig et conteneur, tests
+symfony php bin/phpunit      # la suite seule
+symfony composer stan        # l'analyse statique seule
+symfony composer fix         # applique les corrections de style
 ```
+`composer` passe par `symfony` comme le reste : le `php` du PATH est en 8.2, les dépendances
+exigent 8.3.
+
+243 tests, 1874 assertions. PHPStan tourne au **niveau max** sur `src/` et `tests/`, sans
+fichier de baseline : le projet compte deux `@phpstan-ignore`, chacun justifié sur sa ligne.
+Le style est tenu par PHP CS Fixer (`@Symfony`, `@PHP83Migration`, `declare(strict_types=1)`).
 
 ## Où se trouve quoi
 | Chemin | Contenu |

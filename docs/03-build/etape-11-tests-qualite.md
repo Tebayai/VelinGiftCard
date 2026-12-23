@@ -1,6 +1,6 @@
 # Étape 11 : tests et qualité
 
-**Statut** : brouillon · **Lit** : [`spec.md`](../02-design/spec.md),
+**Statut** : fait · **Lit** : [`spec.md`](../02-design/spec.md),
 [`strategie-de-tests.md`](../04-test/strategie-de-tests.md), [`REVIEW.md`](../../REVIEW.md),
 ligne 11 du [plan de réalisation](plan-de-realisation.md)
 
@@ -146,8 +146,81 @@ aucune animation. Si un gabarit changeait, c'est que l'étape aurait débordé.
 
 ## Écarts au plan
 
-*(à remplir pendant la réalisation)*
+### Une mise à jour de sécurité, non prévue, découverte par l'outillage
+`composer require` a refusé d'installer quoi que ce soit : son audit bloquait sur des paquets
+**déjà en place**. `composer audit` a répondu **63 avis de sécurité affectant 20 paquets**,
+tous publiés le 16 décembre 2026 — une semaine avant cette étape. Le projet était en Symfony
+7.4.25/7.4.26, les correctifs sont dans 7.4.27.
+
+`composer update` a tout rapporté, et l'audit dit maintenant *« No security vulnerability
+advisories found »*. Cinq tests ont ensuite échoué sur `Variable "repository" does not exist` :
+ce n'était pas une régression mais le cache Twig compilé, antérieur à la mise à jour. Un
+`rm -rf var/cache/test` a suffi.
+
+Cet écart vaut d'être noté pour lui-même : l'étape visait la qualité du code et a trouvé une
+faille de dépendances. C'est l'outillage qui l'a vue, pas la relecture.
+
+### Deux fautes réelles, trouvées par l'analyse statique
+PHPStan n'a pas seulement demandé des annotations. Il a trouvé :
+
+1. **Un garde-fou manquant dans `FormErrorExtension::errorSummary()`.** La boucle sur les
+   erreurs générales appelait `getMessage()` sans vérifier qu'elle tenait bien un `FormError`,
+   alors que `firstError()`, juste au-dessus, faisait ce test. Une erreur générale d'un autre
+   type aurait remplacé le formulaire par une page d'erreur.
+2. **Du code mort dans `Button::classes()`.** Le bras `ButtonVariant::Link => ''` du `match`
+   ne pouvait jamais s'exécuter : la variante sort en haut de la méthode.
+
+Aucun test ne les voyait, et aucun ne les aurait vus : le premier demande une donnée que le
+tunnel ne produit pas, le second est injoignable par construction.
+
+### `declare_strict_types` n'a presque rien changé
+Le plan prévoyait un risque de changement de comportement. Deux fichiers seulement en
+manquaient (`src/Kernel.php` et `tests/bootstrap.php`), et la suite est passée sans broncher.
+Le diff de style a touché **6 fichiers sur 82**, pas les 80 redoutés : le risque « le diff
+noie la revue » ne s'est pas matérialisé.
+
+### Le niveau max a été atteint d'emblée
+Le plan autorisait une montée par paliers. Elle n'a pas été nécessaire : 113 erreurs au
+départ, toutes traitées, dont 47 dans le seul `AccessibilityTest` — mon propre code de
+l'étape 9, qui typait en `\DOMNode` ce qui est en réalité du `\DOMElement` (`getAttribute()`
+n'existe que sur le second). Un passage typé, `elements()`, remplace dix boucles et **vérifie**
+l'affirmation au lieu de la supposer : la suite y a gagné 469 assertions.
+
+### Deux ajouts non prévus
+- **`tests/phpstan/`** : deux amorces (`object-manager.php`, `console-loader.php`) sans
+  lesquelles les extensions Doctrine et Symfony ne connaissent ni les entités ni les routes.
+  Exclues de l'analyse, ce n'est pas du code applicatif.
+- **`allowNullablePropertyForRequiredField`** dans la configuration Doctrine de PHPStan. Les
+  sept propriétés de `GiftCard` sont nullables pendant le tunnel alors que les colonnes sont
+  `NOT NULL` : c'est le motif de remplissage progressif décidé à l'étape 2. Rendre les colonnes
+  nullables pour faire taire l'outil aurait affaibli la base, qui est le dernier endroit où la
+  contrainte tient vraiment.
+
+### Une correction de la commande elle-même
+`composer qualite` échouait sur `platform_check.php` : le `composer` du PATH tourne en PHP
+8.2. La commande documentée est donc **`symfony composer qualite`**. Noté dans `CLAUDE.md`,
+le README et la stratégie de tests, parce que c'est exactement le genre de détail qui fait
+perdre un quart d'heure à qui clone le dépôt.
+
+### Le cinquième fichier de test, plutôt que cinq
+Le plan annonçait un fichier par composant restant. Les cinq tiennent dans
+`RemainingComponentsTest.php` : chacun n'a que deux ou trois règles à défendre, et cinq
+fichiers de vingt lignes auraient surtout fait cinq fichiers.
 
 ## Vérifications passées
 
-*(à remplir à la fin)*
+| Preuve annoncée | Résultat |
+|---|---|
+| `symfony composer qualite` de bout en bout | **passe**, sans erreur ni avertissement |
+| PHPStan niveau max, 0 erreur | **0 erreur** sur `src/` et `tests/` |
+| Nombre de `@phpstan-ignore`, justifiés | **2**, chacun avec sa raison sur sa ligne |
+| PHP CS Fixer sans fichier à corriger | **0 sur 86** |
+| Suite avec plus de tests qu'au début, aucun affaibli | **211 → 243 tests**, 1326 → **1874 assertions** |
+| `CardCreator`, `CardSender`, `FormErrorExtension` testés | 5, 3 et 9 tests |
+| `git ls-files \| grep env` | `.env` et `.env.test` seulement |
+| `lint:twig` | 37 fichiers valides |
+| `lint:container` | tous les services compatibles |
+| `composer audit` | aucun avis de sécurité |
+
+Aucun gabarit, aucune classe Tailwind, aucune animation n'a été touchée : l'étape n'a pas
+débordé sur le rendu, et aucune vérification visuelle n'était donc requise.
